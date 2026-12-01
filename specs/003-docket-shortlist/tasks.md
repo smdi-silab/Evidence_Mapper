@@ -16,7 +16,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T7:** `report.py`: `shortlist.jsonl`, `summary.md` and `run.json` under `data/manifests/shortlist/<run-id>/`, with request and download counts, `stopped_early` and reason, options, patterns, threshold and caveats. Incomplete dockets are marked by phase. Tests: `test_ac1_fixture_dockets_produce_expected_table`, `test_ac5_budget_caps_requests_and_reports_it`, `test_ac7_no_comment_or_attachment_text_or_key_in_outputs`. (covers FR-8, AC-1, AC-5, AC-7)
 - [x] **T8:** `evidence-mapper shortlist` command in `cli.py` with the plan's options and defaults. It checks the key first, catches `BudgetExhausted` and 429 stops, and prints the output paths and request use. Test: `test_ac8_shortlist_without_key_exits_nonzero_naming_variable`. (covers FR-1, AC-8)
 - [x] **T9:** Docs: `data/README.md` (`cache/`, `manifests/shortlist/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands. Add the new paths to `test_gitignore.py`. (covers plan, Data layout and docs)
-- [ ] **T10:** Live run (AC-9). Before running, estimate the request count from T1's measurement and confirm it with you. Run with the defaults, rerunning after an hour if the budget stops it. Check that the outputs contain metadata only, then commit `data/manifests/shortlist/<run-id>/`. Record the results below. (covers AC-9)
+- [x] **T10:** Live run (AC-9). Before running, estimate the request count from T1's measurement and confirm it with you. Run with the defaults, rerunning after an hour if the budget stops it. Check that the outputs contain metadata only, then commit `data/manifests/shortlist/<run-id>/`. Record the results below. (covers AC-9)
 - [ ] **T11:** Register: mark pre-development task 5 done; add the shortlist evidence to A-01 and A-02; note the PyMuPDF AGPL license next to DS-04. DS-01 stays Open for the people to decide (register task 7). Set the spec Status to Implemented. (covers spec Related)
 
 ## Definition of done
@@ -45,3 +45,29 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 3. **Restricted attachments.** In an old docket (EPA-HQ-OAR-1992-0084), all 3 sampled comments had an attachment with `restrictReasonType: "Other"` and `fileFormats: null`, meaning no download link. A recent docket's attachment was unrestricted. This bears on A-02.
 4. **New fields worth using:** `Rule` documents have a `subtype` (sample: none 81, `Final Rule` 19, `Direct Final Rule` 6, `Correction` 6, `Withdrawal` 1, `Interim Final Rule` 1). Comment detail has `duplicateComments` and `pageCount`.
 5. **Comment detail carries personal data** (`firstName`, `lastName`, `email`, `phone`, address fields). This confirms that outputs must exclude everything except IDs and counts.
+
+### T10: live run (2026-12-01)
+Two runs with the defaults; the second continued from the cache. Outputs committed under `data/manifests/shortlist/`.
+
+| Run | Requests | Result |
+|---|---|---|
+| `shortlist-20261201T153111Z` | 800 of 800, all HTTP 200 | Stopped early (budget spent) during phase 2, as planned: 794 of 940 dockets counted. |
+| `shortlist-20261201T172451Z` | 563 of 800 (800 cache hits), all HTTP 200; 37 downloads | Complete. No request was repeated across the two runs. |
+
+**AC-9 met:** 25 EPA dockets have 300–1,000 posted comments and a final rule posted 2022–2024. 23 of 25 have at least one RTC candidate by title; the top 10 were sampled.
+
+- **Discovery:** 1,405 `Rule` documents in 6 pages; 1,179 dockets, 239 excluded (`Pesticide Tolerances?` 209, `Approval and Promulgation of` 13, `Air Plan Approval` 9, subtype `Correction` 9, `Withdrawal` 1), 940 counted. T1's estimate of about 1,100 was high.
+- **Comment range:** 25 of 940 counted dockets (2.7%) are in range; 915 are outside it.
+- **Metadata only:** both runs' outputs were checked for submitter fields, email addresses and comment bodies. The only matches were "Address…" inside public rule and docket titles. The key is covered by the AC-7 tests (the `.env` file is not read, SP-04).
+
+**Differs from the plan (needs a decision before T11):**
+1. **Every attachment download was refused.** All 37 PDF downloads from `downloads.regulations.gov` returned HTTP 403 from CloudFront (`x-cache: Error from cloudfront`), starting with the first request of the run. A header-only check with curl also got 403, so the cause is the server refusing scripted downloads, not our rate or our client. T1 never tested a download. As a result, **no text-layer figures were measured** (FR-5 is unmet in the live run, though AC-6 passes on fixtures), and the ≥80% text-extractable criterion in DS-01 is still unanswered. We did not try to get around the block (for example, by sending a browser User-Agent).
+2. **Download links vs attachments (A-02):** some dockets have attachments on almost every sampled comment but no links. EPA-HQ-OAR-2003-0118: 30/30 comments with attachments, 0/30 with download links. EPA-HQ-OW-1987-0001: 30/30 and 1/30.
+3. **RTC title matching over-counts in some dockets.** EPA-HQ-OLEM-2022-0903 has 14 candidates, which are per-plant "Response to Comments" letters from a state permit program. EPA-HQ-OPPT-2020-0642 lists a methylene chloride RTC alongside the TCE one. Candidates still need a person to confirm them, as designed.
+4. **`duplicateComments` is often 1 per comment.** Many samples sum to exactly 30 over 30 comments, so the field probably counts the comment itself. It isn't evidence of campaigns.
+5. **Legacy dockets:** several in-range dockets are decades old (e.g. EPA-HQ-OW-1987-0001, EPA-HQ-OAR-1994-0099/0100, EPA-HQ-OAR-2002-0085) and only received a final rule in 2022–2024. Their comments may span many years.
+
+**Strongest candidates on the measured figures** (for the DS-01 review, register task 7; not a decision):
+- EPA-HQ-OAR-2002-0085 and EPA-HQ-OAR-2003-0051 (coke ovens): 712 and 658 posted comments. Attachments on 27/30 and 30/30 sampled comments, download links on 23/30 and 28/30. The RTC "Summary of Public Comments and Responses" is present in both.
+- EPA-HQ-OAR-2021-0668 (ozone transport FIP): 746 posted comments, attachments on 12/30, all 12 with download links, all PDF. RTC "Response to Public Comments on Proposed Rule" is present.
+- EPA-HQ-OPPT-2020-0642 (TCE): 486 posted comments, attachments on 9/30 (pdf 7, docx 3, jpg 1). RTC present.
