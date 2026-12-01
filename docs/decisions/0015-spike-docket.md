@@ -1,6 +1,6 @@
 # ADR 0015: Spike docket EPA-HQ-OW-2017-0010
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR 0016
 - **Date:** 2026-12-01
 - **Register:** DS-01 (decided), D-03 (amended), A-01, A-06, TX-05
 
