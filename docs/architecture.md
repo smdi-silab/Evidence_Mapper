@@ -21,6 +21,10 @@ Acquisition (`evidence_mapper/acquisition/`, a package since spec 003):
 - `shortlist.py`: the docket shortlist in four phases: discover EPA final rules in a date range (with title and subtype exclusions), count posted comments per docket, list documents for dockets in the comment range (final rule present, RTC candidates by title), then sample comments for the top N (attachment formats, restricted and downloadable attachments, `duplicateComments`, text layer).
 - `pdf_text.py`: text-layer check with PyMuPDF. Each sampled PDF is downloaded, measured and deleted; only page counts, size and SHA-256 are kept.
 - `manual_pdfs.py`: because scripted downloads get HTTP 403, lists the selected PDFs' URLs from the cache (`shortlist-pdfs`) and measures PDFs downloaded by hand (`measure-pdfs`).
+- `sources/`: source adapters (ADR 0014). `base.py` holds the normalized `DocketRecord` and the adapter protocol; `csv_export.py` reads a Regulations.gov bulk-download CSV plus attachments downloaded by hand (spec 004).
+- `freeze.py`: the freeze shared by every adapter. It copies source files as received (hashed, read-only) into a new `data/raw/<docket-id>.v<n>/`, writes `items.jsonl` and `pages.jsonl` to `data/extracted/`, and a metadata-only manifest and completeness report to `data/manifests/freezes/`.
+- `text.py`: per-page text extraction (PDF with PyMuPDF, TXT, comment bodies) and normalization v1 (AM-09). Pages with no text layer are excluded and listed.
+- `downloads.py`: browser-download helpers (`attachment-links`, `collect-attachments`), because scripted downloads get HTTP 403.
 - `report.py`: writes `shortlist.jsonl`, `summary.md` and `run.json` (metadata only) to `data/manifests/shortlist/<run-id>/`, which is committed as evidence for DS-01.
 - Command: `evidence-mapper shortlist` (spec 003). The client becomes the API source adapter when one is needed (ADR 0014).
 
