@@ -16,6 +16,7 @@ The lead picked EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic
   - 3 have attachments: 3 attachments in all, PDF (3) and DOCX (1), none restricted.
   - The sample's `duplicateComments` sum is 30, so there are no campaigns in the sample.
   - **Assumption:** scaled up from the sample, about 45 attachments in all. Not measured.
+  - **Measured later the same day** from the bulk-download CSV: 58 comments have 64 distinct attachments (80 download links, because 16 attachments are offered in two formats). 63 are available as PDF, none are restricted, and one campaign row stands for 1,163 submissions. Full profile: experiment design §2.1.
 
 ## Decision
 - **Primary spike docket:** EPA-HQ-OW-2023-0222. Its freeze, expected to be `EPA-HQ-OW-2023-0222.v1`, will be made with spec 004's `import` command once the bulk download and attachments arrive.
@@ -29,13 +30,13 @@ The lead picked EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic
 - **Larger holdout denominators.** With about 443 comments, the AM-05 minimums are more likely to be reached. This is not guaranteed: the number of genuine conflicts depends on the content, and is measured during annotation.
 - **Annotation waits for the freeze.** The bulk download takes about a day to arrive. After it arrives:
   1. Run `attachment-links`.
-  2. Download the estimated ~45 attachments by hand.
+  2. Download the 80 attachment links in a browser.
   3. Run `collect-attachments`, then `import`.
   4. Lock the holdout split before any prompt work begins.
 - **A-06 holds.** An RTC document exists, so issue coverage has an outside agency reference. TX-05 can still seed its issue taxonomy from the proposed rule's preamble, and can check it against the RTC.
-- **Work drafted for the Missouri docket needs retargeting.** That includes the annotation rubric's and experiment design's docket references.
+- **Work drafted for the Missouri docket needed retargeting.** The annotation rubric (v0.1) and the experiment design (v0.1) were retargeted on 2026-12-01.
 - **Shortlist gap.** The shortlist's 2022–2024 final-rule window missed this docket. That doesn't affect the decision, but any later shortlist run should widen the window.
 
 ## Alternatives considered
 - **Keep EPA-HQ-OW-2017-0010 (ADR 0015):** the data is ready now, but the small holdout risks a NARROW result. Rejected by the lead.
-- **TCE, EPA-HQ-OPPT-2020-0642 (shortlist rank 1):** also meets DS-01, but its sample suggests about 180 attachments, against about 45 here.
+- **TCE, EPA-HQ-OPPT-2020-0642 (shortlist rank 1):** also meets DS-01, but its sample suggests about 180 attachments, against 64 here.

@@ -1,6 +1,6 @@
 # ADR 0010: Spike relationship taxonomy and how it maps to the app model
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-01, with the experiment design v0.1)
 - **Date:** 2026-11-24
 - **Register:** TX-01, TX-02, TX-03, TX-07
 
