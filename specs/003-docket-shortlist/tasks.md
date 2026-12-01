@@ -18,7 +18,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T9:** Docs: `data/README.md` (`cache/`, `manifests/shortlist/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands. Add the new paths to `test_gitignore.py`. (covers plan, Data layout and docs)
 - [x] **T10:** Live run (AC-9). Before running, estimate the request count from T1's measurement and confirm it with you. Run with the defaults, rerunning after an hour if the budget stops it. Check that the outputs contain metadata only, then commit `data/manifests/shortlist/<run-id>/`. Record the results below. (covers AC-9)
 - [x] **T12:** FR-5a: move the PDF selection into `select_pdfs`; add `acquisition/manual_pdfs.py` with `shortlist-pdfs` and `measure-pdfs`; tests `test_ac10_*`, `test_ac11_*`; docs (`data/README.md`, `pipeline/README.md`, `CLAUDE.md`, `test_gitignore.py`). Generate `pdf_urls.md` for the leading candidates. (covers FR-5a, AC-10, AC-11)
-- [ ] **T13:** After the lead downloads the PDFs: run `measure-pdfs`, check the outputs hold figures only, commit them, and record the results below. (covers FR-5a)
+- [x] **T13:** After the lead downloads the PDFs: run `measure-pdfs`, check the outputs hold figures only, commit them, and record the results below. (covers FR-5a)
 - [ ] **T11:** Register: mark pre-development task 5 done; add the shortlist evidence to A-01 and A-02; note the PyMuPDF AGPL license next to DS-04. DS-01 stays Open for the people to decide (register task 7). Set the spec Status to Implemented. (covers spec Related)
 
 ## Definition of done
@@ -73,3 +73,17 @@ Two runs with the defaults; the second continued from the cache. Outputs committ
 - EPA-HQ-OAR-2002-0085 and EPA-HQ-OAR-2003-0051 (coke ovens): 712 and 658 posted comments. Attachments on 27/30 and 30/30 sampled comments, download links on 23/30 and 28/30. The RTC "Summary of Public Comments and Responses" is present in both.
 - EPA-HQ-OAR-2021-0668 (ozone transport FIP): 746 posted comments, attachments on 12/30, all 12 with download links, all PDF. RTC "Response to Public Comments on Proposed Rule" is present.
 - EPA-HQ-OPPT-2020-0642 (TCE): 486 posted comments, attachments on 9/30 (pdf 7, docx 3, jpg 1). RTC present.
+
+### T13: hand-downloaded PDFs (2026-12-01)
+The lead downloaded the PDFs listed in `pdf_urls.md` in a browser. `measure-pdfs` results are in `manual_text_layer.{json,md}` in the run folder. Outputs hold file names (comment IDs), SHA-256 hashes, sizes and page counts only.
+
+| Docket | PDFs measured | Pages with text | PDFs with ≥80% text pages |
+|---|---|---|---|
+| EPA-HQ-OPPT-2020-0642 (TCE) | 5 of 5 | 221/231 (96%) | 5/5 |
+| EPA-HQ-OAR-2002-0085 (coke ovens) | 5 of 5 | 5/5 | 5/5 |
+| EPA-HQ-OAR-2003-0051 (coke ovens) | 5 of 5 | 5/5 | 5/5 |
+| EPA-HQ-OAR-2021-0668 (ozone transport) | 0 of 5 (not downloaded) | n/a | n/a |
+
+- **All 15 measured PDFs have a text layer.** None needed OCR in this sample (D-02). With 5 PDFs per docket this is indicative only.
+- **The coke-oven PDFs are short.** Every one is a single page of 91–257 words (3–4 KB). The similar lengths may point to form letters. That needs campaign detection (DS-02) to confirm, so it is noted as a question, not a finding. TCE's PDFs run to 2–194 pages.
+- **The ozone docket is incomplete.** Its 5 PDFs weren't downloaded. Downloading them into `data/manual_pdfs/EPA-HQ-OAR-2021-0668/` and rerunning `measure-pdfs` updates the figures.
