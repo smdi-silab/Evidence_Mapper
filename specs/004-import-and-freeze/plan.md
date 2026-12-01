@@ -1,7 +1,7 @@
 # Plan 004: Import and freeze a docket
 
 - **Spec:** [spec.md](spec.md)
-- **Status:** Draft
+- **Status:** Approved
 
 ## Approach
 A docket arrives as a Regulations.gov bulk-download CSV (comment bodies and metadata) plus attachment files downloaded by hand in a browser, because scripted downloads get HTTP 403 (spec 003). Five steps, each a small command or module in the acquisition stage:
@@ -54,7 +54,7 @@ Only `comment` items' attachments are frozen and extracted. Supporting materials
 - Every row's `Docket ID` must equal the docket being imported.
 - `Attachment Files` is split on commas. Each URL must be on `downloads.regulations.gov` and match `/<comment-id>/attachment_<n>.<ext>`; anything else is recorded as an unparsable reference.
 - **Matching files:** a file in `attachments/` matches a reference by exact name `<comment-id>_attachment_<n>.<ext>` (case-insensitive extension). Browser duplicates such as `… (1).pdf` and any other names are listed as unmatched, not guessed.
-- **Truncation (assumption to verify in T1):** bodies of 4,990 characters or more are flagged `possibly_truncated` and counted in the report. T1 compares the CSV's and the API's body **lengths** for the longest few comments of the development docket (up to 5 API requests). If the CSV truncates, the plan stops for a decision (for example, an API fill-in step).
+- **Truncation (checked in T1, none found):** the CSV `Comment` field equals the API's `comment` attribute once the API's HTML (`<br/>`, entities) is removed and whitespace is normalized, for the five longest bodies. The CSV is the plain-text form, so no truncation flag or API fill-in is needed. Bodies are capped at 5,000 characters by the comment form, not by the export; longer submissions use attachments.
 
 ### Selection (FR-8a)
 `import --comments FILE` takes a file of comment IDs, one per line, and `--selection-note TEXT` says how they were chosen. Without `--comments`, the import is the whole CSV. The header records `selection: {is_selection, note, comment_ids_hash}`, and the completeness report counts the selection against the posted total.
@@ -62,14 +62,14 @@ Only `comment` items' attachments are frozen and extracted. Supporting materials
 ### Freeze (FR-3, FR-4, ADR 0007)
 - **Freeze ID** `<docket-id>.v<n>`: `n` is one more than the highest version under `data/raw/` or `data/manifests/freezes/`, so a deleted raw folder can't reuse a published number.
 - The freeze is written to a temporary folder next to the target, then renamed into place, so a failed import leaves nothing half-written. Files are copied as received (`shutil.copyfile`, then `chmod 0444`, read-only) and hashed while copying. An existing freeze folder is never opened for writing (AC-2).
-- **Manifest rows** (metadata only): the `header` (freeze ID, docket ID, source info, posted count and where it came from, selection, tool version, git commit, created at, normalization version, extractor, counts, completeness summary), then one `source_file` row, one row per `comment` (ID, dates, subtype, `duplicate_comments`, SHA-256 of the body text, body length, `possibly_truncated`), one row per `document` (metadata only), and one row per `attachment` (ID, file name, SHA-256, size, format, status `extracted`/`excluded`/`missing`/`unmatched`, reason, pages total, pages with text, and the excluded page numbers).
+- **Manifest rows** (metadata only): the `header` (freeze ID, docket ID, source info, posted count and where it came from, selection, tool version, git commit, created at, normalization version, extractor, counts, completeness summary), then one `source_file` row, one row per `comment` (ID, dates, subtype, `duplicate_comments`, SHA-256 of the body text, body length), one row per `document` (metadata only), and one row per `attachment` (ID, file name, SHA-256, size, format, status `extracted`/`excluded`/`missing`/`unmatched`, reason, pages total, pages with text, and the excluded page numbers).
 - **Never in the manifest:** comment bodies, titles, authors, submitter fields, attachment text. Titles are left out because they often contain the commenter's name (as in spec 003).
 
 ### Posted comment count (FR-5, spec default)
 In order: `--posted-count N`; then the docket's row in the latest complete spec 003 shortlist run; otherwise `unknown`. The header records which source the count came from.
 
 ### Completeness report (FR-5)
-Counts with numerators and denominators: comments in the import against the posted count; comments with attachment references; references with a matched file / missing; unmatched files; restricted items; possibly truncated bodies; attachments extracted / excluded by reason; pages with text / total pages. It lists the missing attachment IDs and unmatched file names, and gives a verdict: **complete** (every referenced attachment is present, and the comment count equals the posted count or the import is a labeled selection) or **incomplete** with the reasons (AC-3).
+Counts with numerators and denominators: comments in the import against the posted count; comments with attachment references; references with a matched file / missing; unmatched files; restricted items; attachments extracted / excluded by reason; pages with text / total pages. It lists the missing attachment IDs and unmatched file names, and gives a verdict: **complete** (every referenced attachment is present, and the comment count equals the posted count or the import is a labeled selection) or **incomplete** with the reasons (AC-3).
 
 ### Text extraction (FR-6, FR-7, AM-09, DS-04)
 - **PDF:** PyMuPDF `page.get_text("text")` per page. A page with fewer than 20 non-whitespace characters is excluded with reason `no_text_layer` (spec 003's threshold, an assumption). Encrypted, unreadable or non-PDF content (checked by the `%PDF-` signature) excludes the whole file with a reason.
@@ -124,12 +124,11 @@ Also: the CSV adapter on a fixture that mirrors the development docket's 60 colu
 ## Alternatives considered
 - **Scripted attachment downloads with browser-like headers:** would get around a deliberate block. Not done.
 - **Matching downloaded files by size or download order:** unnecessary, because the site names files by comment ID; exact names are verifiable and fail loudly.
-- **The API for comment bodies:** the CSV already carries them. Kept as a fallback if T1 finds truncation.
+- **The API for comment bodies:** the CSV already carries them, untruncated (T1), and as plain text rather than HTML.
 - **Downloading supporting materials** (`Content Files`): not needed for comment analysis. The RTC and final rule can be added as reference documents later.
 - **Keeping line breaks in normalized text:** preserves layout, but makes exact span matching fragile across extractors. AM-09 asks for collapsed whitespace.
 
 ## Risks
-- **Truncated comment bodies** in the CSV (the longest is 4,981 characters, near 5,000). T1 checks; if confirmed, a fill-in from the API is needed.
 - **The file-naming assumption:** spec 003's hand downloads arrived as `<comment-id>_attachment_<n>.pdf`. If a browser names them differently, `collect-attachments` reports every file as a near-miss and nothing is guessed. The fix is then a rename step, not silent matching.
 - **Hand-downloading at scale:** a large docket can have hundreds of attachments. For the spike, attachments for the 60–80 selected comments are enough (`--comments`), with the selection labeled.
 - **De-hyphenation joins real compounds** split at a line end. Documented. Span checks (AM-09) compare against this same normalized text, so they stay consistent.
