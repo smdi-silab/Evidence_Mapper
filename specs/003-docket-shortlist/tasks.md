@@ -1,7 +1,7 @@
 # Tasks 003: Docket shortlist
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress
+- **Status:** Done
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -19,14 +19,14 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T10:** Live run (AC-9). Before running, estimate the request count from T1's measurement and confirm it with you. Run with the defaults, rerunning after an hour if the budget stops it. Check that the outputs contain metadata only, then commit `data/manifests/shortlist/<run-id>/`. Record the results below. (covers AC-9)
 - [x] **T12:** FR-5a: move the PDF selection into `select_pdfs`; add `acquisition/manual_pdfs.py` with `shortlist-pdfs` and `measure-pdfs`; tests `test_ac10_*`, `test_ac11_*`; docs (`data/README.md`, `pipeline/README.md`, `CLAUDE.md`, `test_gitignore.py`). Generate `pdf_urls.md` for the leading candidates. (covers FR-5a, AC-10, AC-11)
 - [x] **T13:** After the lead downloads the PDFs: run `measure-pdfs`, check the outputs hold figures only, commit them, and record the results below. (covers FR-5a)
-- [ ] **T11:** Register: mark pre-development task 5 done; add the shortlist evidence to A-01 and A-02; note the PyMuPDF AGPL license next to DS-04. DS-01 stays Open for the people to decide (register task 7). Set the spec Status to Implemented. (covers spec Related)
+- [x] **T11:** Register: mark pre-development task 5 done; add the shortlist evidence to A-01 and A-02; note the PyMuPDF AGPL license next to DS-04. DS-01 stays Open for the people to decide (register task 7). Set the spec Status to Implemented. (covers spec Related)
 
 ## Definition of done
-- [ ] Every acceptance criterion has a passing test (AC-9: manual, recorded below)
-- [ ] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass (no type checker in scope; see plan 001)
+- [x] Every acceptance criterion has a passing test (AC-9: manual, recorded below)
+- [x] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass (no type checker in scope; see plan 001)
 - [x] `docs/architecture.md` updated
-- [ ] ADR written for any significant decision (none expected; PyMuPDF licensing goes to the register)
-- [ ] Spec Status set to Implemented
+- [x] ADR written for any significant decision (none expected; PyMuPDF licensing goes to the register)
+- [x] Spec Status set to Implemented
 
 ## Verification results
 

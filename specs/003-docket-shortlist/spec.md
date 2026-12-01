@@ -1,6 +1,6 @@
 # Spec 003: Docket shortlist
 
-- **Status:** Draft
+- **Status:** Implemented
 - **Owner:** Tony Lizza
 - **Created:** 2026-11-25
 - **Branch:** feat/003-docket-shortlist
