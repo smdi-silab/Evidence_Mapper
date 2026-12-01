@@ -19,7 +19,7 @@ Claude Code should treat only Decided entries as binding. Recommended entries be
 
 ## Decisions already made
 
-Four decisions are settled; the fifth is waiting on Bedrock access.
+Five decisions are settled; D-05 is waiting on Bedrock access.
 
 | ID | Decision | Rationale | Spec impact | Status | Captured in |
 | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,7 @@ Four decisions are settled; the fifth is waiting on Bedrock access.
 | D-03 | Target narrower EPA actions in the 300–1,000 comment range rather than major rules. | Major rules draw tens of thousands of mostly campaign comments. | §1, §7.4.1, §9.1. A DOT docket stays the backup option. | Decided | Register → docket-shortlist spec (future); project description |
 | D-04 | Work split: Claude (chat) produces design artifacts and analyzes results; Claude Code builds the repo, acquires data and runs models. | The chat sandbox cannot reach api.regulations.gov or Bedrock. | None. | Decided | CLAUDE.md (spike guardrails) |
 | D-05 | Bedrock account access for development. | Access request pending. | Gates any Bedrock run; see MI-04 for interim work. | Blocked | architecture.md (blocker) |
+| D-06 | Dockets are ingested through source adapters: local import of manually downloaded files first, the Regulations.gov API as one source among several, agency ETL or data-lake feeds after the gate. One shared freeze step; downstream stages read only frozen data. (Decided 2026-12-01.) | An agency deployment would likely receive comments through its own feeds, not the public API; the lead can download spike dockets directly. | None to semantics. §7.4's fetch step may use a manual download; DS-01 still governs docket choice. | Decided | ADR 0014; architecture.md |
 
 ## Data acquisition and sampling
 
@@ -41,7 +42,7 @@ The biggest data risk is choosing a docket whose substantive comments turn out t
 | DS-04 | How is PDF text extracted and located? | pdfplumber, PyMuPDF, pdftotext. | PyMuPDF for extraction; detect pages with no text layer and exclude them. Locator = document ID + page + character offset in that page's normalized text. Record extractor name and version. | Recommended | ADR 0007 |
 | DS-05 | When is data fetched? | Fetch live during experiments; fetch once and freeze. | Fetch once, store raw API JSON and files with SHA-256 hashes, and never re-fetch during the spike. The manifest lists IDs, hashes, selection reasons and exclusions. | Recommended | ADR 0007; CLAUDE.md |
 | DS-06 | How is the API accessed? | Personal api.data.gov key; organizational key. | Organizational key stored as a secret. Client throttles to the published limits (verify current limits in the GSA docs) and resumes from cache. | Recommended | Spec 001 (key from environment); docket-shortlist spec (future) |
-| DS-07 | Can attachments be stored and shown? | Internal copies only; link-out only. | Keep copies internal for analysis; demos show short excerpts with links to Regulations.gov. Some attachments are third-party copyrighted reports, so confirm with your organization. | Open | Register (Open) |
+| DS-07 | Can attachments be stored and shown? | Internal copies only; link-out only. | Keep copies internal for analysis; demos show short excerpts with links to Regulations.gov. Some attachments are third-party copyrighted reports, so confirm with your organization. **Decided 2026-12-01:** internal copies are kept in the gitignored `data/raw/`, never committed; the organizational copyright check is still to be done before any demo shows excerpts. | Decided | ADR 0014; ADR 0007; data/README.md |
 
 ## Annotation and measurement definitions
 
@@ -163,14 +164,14 @@ Most of this can proceed before Bedrock access arrives; only model selection and
 **Project lead**
 
 - [ ] 1\. Mark each Recommended entry Decided, or comment with changes.
-- [ ] 2\. Answer the Open entries: DS-01 (after the shortlist), DS-07, AM-10, MI-04, MI-05, ~~SP-03~~ (decided 2026-11-24, ADR 0012).
+- [ ] 2\. Answer the Open entries: DS-01 (after the shortlist), ~~DS-07~~ (decided 2026-12-01, ADR 0014), AM-10, MI-04, MI-05, ~~SP-03~~ (decided 2026-11-24, ADR 0012).
 - [ ] 3\. Obtain an organizational api.data.gov key; chase Bedrock access and ask which open-weight models are enabled in your region.
 - [ ] 4\. Confirm the second annotator and their available days.
 
 **Claude Code**
 
 - [ ] 5\. Repo skeleton, `CLAUDE.md` guardrails and a read-only Regulations.gov script that lists candidate EPA dockets with comment counts, attachment types and RTC availability.
-- [ ] 6\. Fetch-and-freeze for the chosen docket: raw JSON, files, text extraction, hashes, manifest.
+- [ ] 6\. Import-and-freeze for the chosen docket (spec 004): local import of a manual download first, through a source adapter (ADR 0014); files as received, text extraction, hashes, manifest.
 
 **Claude (chat)**
 
