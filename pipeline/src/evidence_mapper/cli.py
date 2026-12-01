@@ -3,13 +3,15 @@
 import logging
 from datetime import datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 import typer
 from pydantic import ValidationError
 
 from evidence_mapper import __version__
-from evidence_mapper.acquisition import report
+from evidence_mapper.acquisition import manual_pdfs, report
+from evidence_mapper.acquisition.regulations_gov import ResponseCache
 from evidence_mapper.acquisition.shortlist import DEFAULT_TITLE_EXCLUDES, ShortlistOptions
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
@@ -225,6 +227,109 @@ def shortlist(
         typer.echo("Complete: every phase finished.")
     for path in (paths.summary, paths.shortlist, paths.run):
         typer.echo(f"Wrote {path}")
+
+
+def _run_dir(settings: Settings, run: str | None) -> Path:
+    shortlist_dir = settings.data_dir / "manifests" / "shortlist"
+    try:
+        run_dir = shortlist_dir / run if run else manual_pdfs.latest_complete_run(shortlist_dir)
+    except FileNotFoundError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    if not (run_dir / "run.json").exists():
+        typer.echo(f"No shortlist run at {run_dir}", err=True)
+        raise typer.Exit(code=1)
+    return run_dir
+
+
+MANUAL_PDF_DIR = "manual_pdfs"
+
+
+@app.command("shortlist-pdfs")
+def shortlist_pdfs(
+    ctx: typer.Context,
+    run: Annotated[
+        str | None, typer.Option(help="Run ID (default: the latest complete run).")
+    ] = None,
+    docket: Annotated[
+        list[str] | None,
+        typer.Option(help="Docket ID to list. Repeatable (default: every sampled docket)."),
+    ] = None,
+) -> None:
+    """List the URLs of the PDFs a shortlist run selected, for download in a browser.
+
+    Reads the response cache only: no API key and no network requests (spec 003, FR-5a).
+    Writes pdf_urls.md to the run folder.
+    """
+    settings: Settings = ctx.obj
+    run_dir = _run_dir(settings, run)
+    data = manual_pdfs.load_run(run_dir)
+    rows = [r for r in data.rows if r.sample is not None]
+    if docket:
+        unknown = sorted(set(docket) - {r.docket_id for r in rows})
+        if unknown:
+            typer.echo(f"Not sampled in {run_dir.name}: {', '.join(unknown)}", err=True)
+            raise typer.Exit(code=1)
+        rows = [r for r in rows if r.docket_id in docket]
+    cache = ResponseCache(settings.data_dir / "cache" / "regulations_gov")
+    try:
+        listed = [manual_pdfs.list_pdfs(r, data.options, cache) for r in rows]
+    except manual_pdfs.CacheMiss as err:
+        typer.echo(f"Cache incomplete for {err}; rerun `shortlist` first.", err=True)
+        raise typer.Exit(code=1) from None
+    folder = settings.data_dir / MANUAL_PDF_DIR
+    try:
+        shown = str(folder.relative_to(settings.data_dir.parent))
+    except ValueError:
+        shown = str(folder)
+    path = run_dir / manual_pdfs.PDF_URLS_MD
+    path.write_text(manual_pdfs.render_pdf_list(run_dir.name, listed, shown), encoding="utf-8")
+    total = sum(len(d.selected) for d in listed)
+    typer.echo(f"{total} PDFs from {len(listed)} dockets")
+    typer.echo(f"Wrote {path}")
+
+
+@app.command("measure-pdfs")
+def measure_pdfs(
+    ctx: typer.Context,
+    run: Annotated[
+        str | None, typer.Option(help="Run ID (default: the latest complete run).")
+    ] = None,
+    folder: Annotated[
+        Path | None,
+        typer.Option(help="Folder with one sub-folder per docket (default: data/manual_pdfs)."),
+    ] = None,
+) -> None:
+    """Measure the text layer of hand-downloaded PDFs and add the figures to a shortlist run.
+
+    Expects <folder>/<docket-id>/*.pdf. Files are only read. Writes manual_text_layer.json and
+    manual_text_layer.md to the run folder (spec 003, FR-5a).
+    """
+    settings: Settings = ctx.obj
+    run_dir = _run_dir(settings, run)
+    data = manual_pdfs.load_run(run_dir)
+    folder = folder or settings.data_dir / MANUAL_PDF_DIR
+    if not folder.is_dir():
+        typer.echo(f"No folder at {folder}", err=True)
+        raise typer.Exit(code=1)
+    min_chars = data.options.text_min_chars
+    dockets = manual_pdfs.measure_folder(folder, min_chars)
+    known = {r.docket_id for r in data.rows}
+    for d in dockets:
+        if d.docket_id not in known:
+            typer.echo(f"Warning: {d.docket_id} is not in {run_dir.name}", err=True)
+    measurement = manual_pdfs.ManualMeasurement(
+        run_id=run_dir.name, folder=folder.name, text_min_chars=min_chars, dockets=dockets
+    )
+    json_path, md_path = manual_pdfs.write_measurements(run_dir, measurement)
+    for d in dockets:
+        typer.echo(
+            f"{d.docket_id}: {d.pdfs_measured} PDFs measured, "
+            f"{d.pages_with_text}/{d.pages} pages with text, "
+            f"{d.pdfs_mostly_text}/{d.pdfs_measured} PDFs mostly text"
+        )
+    typer.echo(f"Wrote {md_path}")
+    typer.echo(f"Wrote {json_path}")
 
 
 def main() -> None:

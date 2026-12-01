@@ -88,6 +88,12 @@ With all 10 candidates sampled, phase 4 costs about 10 × (2 + 30) ≈ 320 API r
 - Text is only measured, never stored or logged.
 - Reported per docket: PDFs checked, PDFs skipped (size or error), pages with text / total pages, and PDFs with ≥80% text pages / PDFs checked (the DS-01 criterion, on a small sample).
 
+### Hand-downloaded PDFs (FR-5a, added after T10)
+T10 found that every download from `downloads.regulations.gov` returns HTTP 403 from CloudFront, even a header-only request with curl. We don't work around it (for example, with a browser User-Agent). Instead, the lead downloads the selected PDFs in a browser, which fits the manual-download route in ADR 0014.
+- **`evidence-mapper shortlist-pdfs [--run RUN_ID] [--docket ID ...]`.** It reads `shortlist.jsonl` and `run.json` from the run (default: the latest complete run) and, for each sampled docket (default: all of them), reads the sampled comments' cached responses. It reads the cache directly, so it needs no key and makes no requests. It repeats the run's seeded PDF selection (`select_pdfs`, shared with phase 4) and writes `pdf_urls.md` to the run folder: one section per docket with clickable URLs, declared sizes, and the folder to save into (`data/manual_pdfs/<docket-id>/`, gitignored).
+- **`evidence-mapper measure-pdfs [--run RUN_ID] [--folder PATH]`.** It measures every PDF under `<folder>/<docket-id>/` with `measure_pdf` (same threshold), and writes `manual_text_layer.json` (per file: name, SHA-256, size, pages, pages with text, status; per docket: totals and PDFs mostly text) and `manual_text_layer.md` to the run folder. The lead's files are not deleted: DS-07 now allows internal copies, and they stay in the gitignored `data/`.
+- **Files are matched to dockets by folder, not by URL,** because browsers save every attachment as `attachment_N.pdf`. The JSON records a count of files per docket, so extra or missing files show.
+
 ### RTC detection (FR-3)
 Case-insensitive regular expressions over the titles of all documents in the docket, for example: `response[s]? to (public )?comments?`, `comment response`, `\bRTC\b`, `summary of (public )?comments`. Each match is listed with its document ID, document type and title for a person to confirm. If nothing matches, the report says "none found by title" (AC-2's "absent"), because the response may sit in the final rule's preamble. The patterns and the document types searched are written into the run record.
 
@@ -145,6 +151,8 @@ Fixtures are **hand-made JSON shaped like real responses**, not recordings. Real
 | AC-6 | `test_pdf_text.py::test_ac6_one_text_page_one_without`: a two-page PDF, one page with inserted text and one with only a drawn shape | unit |
 | AC-7 | `test_shortlist.py::test_ac7_no_comment_or_attachment_text_or_key_in_outputs`: sentinel strings in fixture comment text, comment titles and PDF text, plus a fake key; checks every output file, stdout, stderr and captured logs | unit |
 | AC-8 | `test_cli.py::test_ac8_shortlist_without_key_exits_nonzero_naming_variable` | unit |
+| AC-10 | `test_manual_pdfs.py::test_ac10_pdf_list_from_cache_matches_selection` (transport that fails on any request) | unit |
+| AC-11 | `test_manual_pdfs.py::test_ac11_measure_folder_reports_figures_without_text` | unit |
 | AC-9 | Manual live run (T-last); `run.json` and `summary.md` committed as evidence | manual |
 
 Also: a test that the download client never sends `X-Api-Key`.

@@ -10,7 +10,8 @@ data/
     freezes/<freeze-id>.jsonl      one row per document: IDs, SHA-256, selection reason, exclusions
     splits/<split-id>.json         dev/holdout comment IDs and hashes; the holdout lock (AM-06)
     runs/<run-id>.json             model, prompt version, input and output hashes
-    shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json
+    shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json,
+                                   pdf_urls.md and manual_text_layer.{json,md} (FR-5a)
   raw/<freeze-id>/                 IGNORED: as received from the source, never edited (ADR 0014)
     api/                           raw Regulations.gov JSON, or the source's own metadata files
     files/                         attachment copies (kept internally, DS-07)
@@ -22,6 +23,7 @@ data/
   cache/                           IGNORED: working files, not a freeze; safe to delete
     regulations_gov/               API response cache (holds comment text); makes reruns free
     attachments/                   sampled PDFs (deleted after measuring) and results.json
+  manual_pdfs/<docket-id>/         IGNORED: PDFs downloaded by hand for the text-layer check (spec 003, FR-5a)
 ```
 
 ## Rules

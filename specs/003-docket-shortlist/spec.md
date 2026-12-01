@@ -38,6 +38,7 @@ There is no api.data.gov key yet (register task 3). The command must be buildabl
 - **FR-3:** For each candidate, report: docket ID, title, total comment count, whether a final rule document exists, whether a document that looks like an RTC exists (with its document ID and title so a person can confirm), and how the matching was done.
 - **FR-4:** For the top candidates (a configurable number), sample a configurable number of comments and report attachment counts by file format and the share of comments that have attachments.
 - **FR-5:** For the same sample, download a small number of PDF attachments to a temporary cache outside the frozen data and report the share of pages with a text layer (PyMuPDF, per DS-04). Attachment content and extracted text are never written to the report or logs.
+- **FR-5a (added 2026-12-01, after T10):** The live run found that `downloads.regulations.gov` refuses scripted downloads (HTTP 403 from CloudFront), so FR-5 can't be met automatically. Instead: (1) a command lists the URLs of the PDFs the sample selected, read from the response cache with no new requests, so the lead can download them in a browser; (2) a command measures the text layer of the PDFs downloaded by hand and adds per-docket figures to the shortlist run's outputs. The figures are the same as FR-5's (pages with text, PDFs with ≥80% text pages), with numerators and denominators. Only figures and hashes are written, never text.
 - **FR-6:** Rate limiting: the client throttles to a configurable request budget, honors HTTP 429 and the `X-RateLimit-Remaining` header, and stops cleanly (not crashes) when the budget is spent.
 - **FR-7:** Response cache: every API response is cached on disk (gitignored), so a rerun or a resumed run makes no repeat requests for data it already has.
 - **FR-8:** Output: a machine-readable shortlist (CSV or JSONL) and a short Markdown summary, both containing metadata only (IDs, titles, counts, formats, rates), written to a location the plan defines. Each output records the run date, the query parameters, and the number of API requests used.
@@ -52,6 +53,8 @@ There is no api.data.gov key yet (register task 3). The command must be buildabl
 - **AC-6:** Given a sample PDF with a text layer and one without, then the text-extractability check reports one page with text and one without.
 - **AC-7:** The report and the logs contain no comment text or attachment text, and no API key (test checks the outputs against fixture text and a fake key).
 - **AC-8:** Given the API key is not set, when `evidence-mapper shortlist` runs, then it exits with a non-zero status and a message naming the missing variable.
+- **AC-10:** Given a cached sample, when the PDF list command runs, then it makes no network requests and lists exactly the PDFs the run's seeded selection chose, with their download URLs.
+- **AC-11:** Given a folder of hand-downloaded PDFs (one with a text layer, one without), when the measure command runs, then it reports the per-docket pages with text and PDFs mostly text, and its outputs contain no PDF text.
 - **AC-9 (manual):** Once a key exists, a live run produces a shortlist with at least one candidate, or states that no EPA docket met the criteria (which reopens A-01).
 
 ## Non-functional requirements
