@@ -1,6 +1,6 @@
 # ADR 0008: Collapse campaign and near-duplicate comments
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-01, with the experiment design v0.1)
 - **Date:** 2026-11-24
 - **Register:** DS-02
 
