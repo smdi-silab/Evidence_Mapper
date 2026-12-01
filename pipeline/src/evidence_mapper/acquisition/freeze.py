@@ -378,7 +378,12 @@ def assess(
 
 
 def _ratio(n: int, d: int) -> str:
-    return f"{n}/{d} ({n / d:.0%})" if d else f"{n}/{d}"
+    """`n/d (p%)`, with one decimal when rounding would show 100% for less than all."""
+    if not d:
+        return f"{n}/{d}"
+    share = n / d
+    pct = f"{share:.1%}" if n < d and round(share * 100) >= 100 else f"{share:.0%}"
+    return f"{n}/{d} ({pct})"
 
 
 def render_report(header: dict[str, Any], c: Completeness) -> str:

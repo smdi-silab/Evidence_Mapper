@@ -14,7 +14,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T5:** Freeze in `freeze.py`: next version number from `raw/` and `manifests/freezes/`, temporary folder and rename, read-only copies hashed while copying, symlink, outside-path and size checks, manifest rows, `items.jsonl`, posted-count precedence, selection labels, completeness report. Tests: `test_ac1_*`, `test_ac2_*`, `test_ac3_*`, `test_ac6_*`, `test_ac6a_*`, `test_ac7_*`. (covers FR-3, FR-4, FR-5, FR-7, FR-8, FR-8a, AC-1, AC-2, AC-3, AC-6, AC-6a, AC-7)
 - [x] **T6:** CLI: `import`, `attachment-links` and `collect-attachments`, with the plan's options. Tests for each command, including AC-7 through the CLI with DEBUG logging. (covers FR-1, FR-9)
 - [x] **T7:** Docs: `data/README.md` (`sources/`; `raw/` subfolders `source/` and `files/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands; new paths in `test_gitignore.py`.
-- [ ] **T8:** Development run on EPA-HQ-OW-2017-0010 (the bulk-download CSV and the 30 hand-downloaded PDFs in `data/sources/`). Check that the manifest and completeness report hold metadata only, commit them, and record the results below. This docket fails DS-01, so this is not AC-8.
+- [x] **T8:** Development run on EPA-HQ-OW-2017-0010 (the bulk-download CSV and the 30 hand-downloaded PDFs in `data/sources/`). Check that the manifest and completeness report hold metadata only, commit them, and record the results below. This docket fails DS-01, so this is not AC-8.
 - [ ] **T9 (blocked on DS-01):** AC-8: import the lead's download of the primary docket, check the outputs, commit the manifest and report, and record the results below.
 - [ ] **T10:** Register: pre-development task 6 status and any evidence for DS-01 and DS-02 (for example, campaign counts). Set the spec Status to Implemented after T9.
 
@@ -42,3 +42,19 @@ The bulk-download CSV for EPA-HQ-OW-2017-0010 is in `data/sources/EPA-HQ-OW-2017
 | EPA-HQ-OW-2017-0010-0184 | 4,824 | 4,844 | yes |
 
 **No truncation.** The API body contains `<br/>` tags and HTML entities; the CSV holds the same text as plain text. The plan's `possibly_truncated` flag was dropped as unneeded. Bodies near 5,000 characters reflect the comment form's limit, not the export.
+
+### T8: development run on EPA-HQ-OW-2017-0010 (2026-12-01)
+`uv run evidence-mapper import EPA-HQ-OW-2017-0010 --posted-count 139 --obtained-on 2026-12-01`, with the bulk-download CSV and the 30 hand-downloaded PDFs. No network, no key. Manifest and report committed under `data/manifests/freezes/`.
+
+| Measure | Result |
+|---|---|
+| Verdict | **Complete** |
+| Comments | 139 of 139 posted, all with a body |
+| Documents (metadata only) | 188, of which 82 are restricted (copyrighted) |
+| Attachments | 30 of 30 frozen, 30 of 30 extracted |
+| PDF pages with text | 244/245. One scanned page: EPA-HQ-OW-2017-0010-0306_attachment_1, page 1. |
+| `Duplicate Comments` summed | 1,295, from two mass-mail campaigns (57 and 1,101) plus 137 single comments |
+
+- **Checks:** all 30 attachment hashes in the manifest match the frozen files, and the frozen files are read-only. The manifest's row fields are IDs, dates, subtypes, counts, hashes, statuses and reasons only. No title, author, body or text fields appear in the manifest or the report.
+- **Report rounding:** the v1 report prints "244/245 (100%)". `_ratio` now shows one decimal when rounding would hide a shortfall ("99.6%"). The v1 report is left as written, because frozen outputs are never edited; its counts are correct.
+- This docket fails DS-01, so this run proves the importer on a real download. It is not AC-8.

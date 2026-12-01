@@ -318,3 +318,12 @@ def test_ac7_no_text_or_submitter_details_in_outputs_or_logs(
             assert sentinel not in text, f"{sentinel!r} in {name}"
     # The gitignored extracted text does hold them: that's where text belongs.
     assert BODY_SENTINEL in (result.extracted_dir / "pages.jsonl").read_text(encoding="utf-8")
+
+
+def test_ratio_never_rounds_up_to_100_percent() -> None:
+    from evidence_mapper.acquisition.freeze import _ratio
+
+    assert _ratio(244, 245) == "244/245 (99.6%)"
+    assert _ratio(245, 245) == "245/245 (100%)"
+    assert _ratio(1, 2) == "1/2 (50%)"
+    assert _ratio(0, 0) == "0/0"
