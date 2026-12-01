@@ -1,6 +1,6 @@
 # Spec 004: Import and freeze a docket
 
-- **Status:** Draft
+- **Status:** Approved
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-01
 - **Branch:** feat/004-import-and-freeze
