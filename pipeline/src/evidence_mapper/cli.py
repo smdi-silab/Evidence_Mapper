@@ -10,9 +10,11 @@ import typer
 from pydantic import ValidationError
 
 from evidence_mapper import __version__
-from evidence_mapper.acquisition import manual_pdfs, report
+from evidence_mapper.acquisition import downloads, freeze, manual_pdfs, report
 from evidence_mapper.acquisition.regulations_gov import ResponseCache
 from evidence_mapper.acquisition.shortlist import DEFAULT_TITLE_EXCLUDES, ShortlistOptions
+from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
+from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
 
@@ -330,6 +332,161 @@ def measure_pdfs(
         )
     typer.echo(f"Wrote {md_path}")
     typer.echo(f"Wrote {json_path}")
+
+
+def _source_dir(settings: Settings, docket_id: str, source: Path | None) -> Path:
+    return source or settings.data_dir / "sources" / docket_id
+
+
+DEFAULT_DOWNLOADS = Path.home() / "Downloads"
+
+
+def _read_record(root: Path, docket_id: str) -> DocketRecord:
+    try:
+        return CsvExportAdapter(root, docket_id).read()
+    except SourceError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+
+
+def _comment_ids(path: Path | None) -> list[str] | None:
+    if path is None:
+        return None
+    if not path.is_file():
+        typer.echo(f"No comment ID file at {path}", err=True)
+        raise typer.Exit(code=1)
+    return freeze.read_selection_file(path)
+
+
+SourceOption = Annotated[
+    Path | None, typer.Option(help="Source folder (default: data/sources/<docket-id>).")
+]
+CommentsOption = Annotated[
+    Path | None,
+    typer.Option(help="File of comment IDs, one per line: only these comments (a selection)."),
+]
+
+
+@app.command("attachment-links")
+def attachment_links(
+    ctx: typer.Context,
+    docket_id: Annotated[str, typer.Argument(help="Docket ID, e.g. EPA-HQ-OW-2017-0010.")],
+    source: SourceOption = None,
+    comments: CommentsOption = None,
+) -> None:
+    """Write links.html: a page of attachment links to click in a browser (spec 004).
+
+    Reads the bulk-download CSV only; no network. Files already in attachments/ are greyed out.
+    """
+    settings: Settings = ctx.obj
+    root = _source_dir(settings, docket_id, source)
+    record = _read_record(root, docket_id)
+    ids = _comment_ids(comments)
+    refs = downloads.wanted_refs(record, ids)
+    note = " (selected comments only)" if ids is not None else ""
+    path = root / "links.html"
+    path.write_text(downloads.render_links_html(record, refs, note), encoding="utf-8")
+    present = sum(1 for r in refs if r.file is not None)
+    typer.echo(f"{len(refs)} attachment links ({present} already downloaded)")
+    typer.echo(f"Wrote {path}")
+
+
+@app.command("collect-attachments")
+def collect_attachments(
+    ctx: typer.Context,
+    docket_id: Annotated[str, typer.Argument(help="Docket ID, e.g. EPA-HQ-OW-2017-0010.")],
+    from_dir: Annotated[
+        Path, typer.Option("--from", help="Folder the browser saved files to.")
+    ] = DEFAULT_DOWNLOADS,
+    source: SourceOption = None,
+    comments: CommentsOption = None,
+) -> None:
+    """Move downloaded attachments into the source folder, matched by exact file name.
+
+    Never overwrites, renames or guesses. Lists what is still missing and any browser
+    duplicates such as "... (1).pdf" for a person to check.
+    """
+    settings: Settings = ctx.obj
+    root = _source_dir(settings, docket_id, source)
+    record = _read_record(root, docket_id)
+    refs = downloads.wanted_refs(record, _comment_ids(comments))
+    result = downloads.collect(record, refs, from_dir)
+    typer.echo(f"Moved {len(result.moved)} file(s) into {root / 'attachments'}")
+    if result.already_present:
+        typer.echo(f"Already present, left in place: {len(result.already_present)}")
+    for name in result.near_misses:
+        typer.echo(f"Not moved (looks like a browser duplicate): {name}")
+    typer.echo(f"Still missing: {len(result.still_missing)} of {len(refs)}")
+    for name in result.still_missing:
+        typer.echo(f"  {name}")
+
+
+@app.command("import")
+def import_docket(
+    ctx: typer.Context,
+    docket_id: Annotated[str, typer.Argument(help="Docket ID, e.g. EPA-HQ-OW-2017-0010.")],
+    source: SourceOption = None,
+    posted_count: Annotated[
+        int | None,
+        typer.Option(min=0, help="Posted comment count to check against (default: shortlist)."),
+    ] = None,
+    comments: CommentsOption = None,
+    selection_note: Annotated[
+        str | None, typer.Option(help="How the --comments selection was made (required with it).")
+    ] = None,
+    obtained_on: Annotated[
+        datetime | None,
+        typer.Option(formats=DATE_FORMATS, help="Date the bulk download was received."),
+    ] = None,
+    max_file_mb: Annotated[
+        float, typer.Option(min=0.001, help="Skip attachment files larger than this (MB).")
+    ] = freeze.DEFAULT_MAX_FILE_MB,
+) -> None:
+    """Import a docket from its source folder and freeze it (spec 004).
+
+    Copies the CSV and attachments as received into data/raw/<docket-id>.v<n>/, extracts
+    per-page text into data/extracted/, and writes a metadata-only manifest and completeness
+    report to data/manifests/freezes/. No network, no API key.
+    """
+    settings: Settings = ctx.obj
+    ids = _comment_ids(comments)
+    if ids is not None and not selection_note:
+        typer.echo("--selection-note is required with --comments", err=True)
+        raise typer.Exit(code=2)
+    root = _source_dir(settings, docket_id, source)
+    record = _read_record(root, docket_id)
+    posted = freeze.resolve_posted_count(posted_count, settings.data_dir, docket_id)
+    selection = (
+        freeze.Selection(comment_ids=ids, note=selection_note or "") if ids is not None else None
+    )
+    try:
+        result = freeze.freeze_record(
+            record,
+            settings.data_dir,
+            posted=posted,
+            selection=selection,
+            obtained_on=obtained_on.date().isoformat() if obtained_on else None,
+            max_file_mb=max_file_mb,
+            commit=freeze.default_commit(),
+        )
+    except freeze.FreezeError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    c = result.completeness
+    typer.echo(f"Freeze {result.freeze_id}")
+    typer.echo(
+        f"Comments: {c.comments_in_freeze}"
+        + (" (selection)" if c.is_selection else "")
+        + f"; posted: {c.posted.value if c.posted.value is not None else 'unknown'}"
+        + f" ({c.posted.source})"
+    )
+    typer.echo(
+        f"Attachments: {c.attachments_present}/{c.attachments_referenced} frozen, "
+        f"{c.attachments_extracted} extracted; pages with text {c.pages_with_text}/{c.pages_total}"
+    )
+    typer.echo("Complete." if c.complete else "Incomplete: " + "; ".join(c.reasons))
+    typer.echo(f"Wrote {result.report}")
+    typer.echo(f"Wrote {result.manifest}")
 
 
 def main() -> None:
