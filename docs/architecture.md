@@ -16,10 +16,20 @@ Package skeleton (spec 001):
 - `evidence_mapper/log.py`: logging to stderr under SP-01, with a redaction filter for secret settings as a backstop.
 - One module per stage: `acquisition`, `extraction`, `canonicalization`, `retrieval`, `classification`, `evaluation`.
 
+Acquisition (`evidence_mapper/acquisition/`, a package since spec 003):
+- `regulations_gov.py`: read-only Regulations.gov v4 client. The key goes only in the `X-Api-Key` header to `api.regulations.gov`. A request budget, a minimum interval between requests, a stop at an `X-Ratelimit-Remaining` reserve, and 429 handling (stop or wait) keep it inside the hourly limit. Every 200 response is cached on disk under `data/cache/regulations_gov/`, so a rerun repeats no finished request. A separate download client for `downloads.regulations.gov` never carries the key.
+- `shortlist.py`: the docket shortlist in four phases: discover EPA final rules in a date range (with title and subtype exclusions), count posted comments per docket, list documents for dockets in the comment range (final rule present, RTC candidates by title), then sample comments for the top N (attachment formats, restricted and downloadable attachments, `duplicateComments`, text layer).
+- `pdf_text.py`: text-layer check with PyMuPDF. Each sampled PDF is downloaded, measured and deleted; only page counts, size and SHA-256 are kept.
+- `manual_pdfs.py`: because scripted downloads get HTTP 403, lists the selected PDFs' URLs from the cache (`shortlist-pdfs`) and measures PDFs downloaded by hand (`measure-pdfs`).
+- `report.py`: writes `shortlist.jsonl`, `summary.md` and `run.json` (metadata only) to `data/manifests/shortlist/<run-id>/`, which is committed as evidence for DS-01.
+- Command: `evidence-mapper shortlist` (spec 003). The client becomes the API source adapter when one is needed (ADR 0014).
+
+Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
+
 ```text
 Regulations.gov API (read-only)
   -> 1. Docket shortlist          candidate EPA dockets with comment counts, attachment types, RTC availability
-  -> 2. Fetch and freeze          raw API JSON + files, SHA-256 hashes, manifest (ADR 0007)
+  -> 2. Ingest and freeze         source adapter (manual download first, API later) -> files as received, SHA-256, manifest (ADR 0007, ADR 0014)
   -> 3. Text extraction           PyMuPDF; pages with no text layer excluded; page + offset locators
   -> 4. Near-duplicate collapse   MinHash; one representative per cluster, all member IDs kept (ADR 0008)
   -> 5. Extraction                claims and recommendations with verbatim spans
@@ -33,7 +43,7 @@ Regulations.gov API (read-only)
 
 | Piece | Where it runs | Notes |
 |-------|---------------|-------|
-| Source data | Regulations.gov API v4 | Public data. Requires an api.data.gov key from the environment. The client throttles to the published rate limits (DS-06). |
+| Source data | Regulations.gov (API v4, or files downloaded by hand) | Public data. The API needs an api.data.gov key from the environment and is throttled to the published rate limits (DS-06). Any source enters through an adapter (ADR 0014); an agency deployment would add its own feed. |
 | Frozen dataset | `data/` on the developer machine | Everything is gitignored except `data/manifests/` and the README. Layout (spike only) in [`data/README.md`](../data/README.md). |
 | LLM inference | AWS Bedrock (open-weight models) or a local runtime (Ollama/vLLM) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). Claude may be used during the pilot (ADR 0012). |
 | Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |

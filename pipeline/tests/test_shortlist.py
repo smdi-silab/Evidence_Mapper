@@ -1,10 +1,24 @@
-"""Tests for the shortlist phases (spec 003: FR-2, FR-3, AC-2). No network."""
+"""Tests for the shortlist phases and outputs (spec 003: FR-2, FR-3, FR-8; AC-1, AC-2, AC-5,
+AC-7). No network."""
 
+import json
+import logging
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 import pytest
-from fake_api import FakeDoc, FakeRegulationsGov, standard_dockets
+from fake_api import (
+    PDF_SENTINEL,
+    SENTINEL_COMMENT_TEXT,
+    SENTINEL_COMMENT_TITLE,
+    SENTINEL_NAME,
+    FakeDoc,
+    FakeDownloads,
+    FakeRegulationsGov,
+    small_docket,
+    standard_dockets,
+)
 
 from evidence_mapper.acquisition.regulations_gov import (
     RegulationsGovClient,
@@ -12,6 +26,7 @@ from evidence_mapper.acquisition.regulations_gov import (
     ResponseCache,
     Throttle,
 )
+from evidence_mapper.acquisition.report import ReportPaths, RunRecord, run_and_report
 from evidence_mapper.acquisition.shortlist import (
     Phase,
     ShortlistOptions,
@@ -229,3 +244,143 @@ def test_budget_stop_keeps_partial_results(tmp_path: Path) -> None:
     }
     assert state.ranked() == []
     assert len(api.requests) == 3
+
+
+# Outputs (T7): AC-1, AC-5, AC-7
+
+FIXTURES = Path(__file__).parent / "fixtures"
+RUN_ID = "shortlist-20990101T000000Z"
+NOW = datetime(2099, 1, 1, tzinfo=UTC)
+
+
+def report(
+    tmp_path: Path,
+    api: FakeRegulationsGov,
+    downloads: FakeDownloads | None = None,
+    key: str = FAKE_KEY,
+    **opts: object,
+) -> tuple[ShortlistState, ReportPaths, RunRecord]:
+    options = ShortlistOptions(min_interval=0, **opts)  # type: ignore[arg-type]
+    return run_and_report(
+        key,
+        options,
+        tmp_path / "data",
+        run_id=RUN_ID,
+        now=NOW,
+        api_transport=api.transport,
+        download_transport=httpx.MockTransport(downloads or FakeDownloads({})),
+        sleep=lambda s: None,
+    )
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_ac1_fixture_dockets_produce_expected_table(tmp_path: Path) -> None:
+    """AC-1: fixture dockets (in range with RTC, in range without, out of range, excluded by
+    title and by subtype) produce the expected shortlist, with no key or network."""
+    _, paths, record = report(tmp_path, FakeRegulationsGov(standard_dockets()), sample_comments=3)
+    assert paths.out_dir == tmp_path / "data" / "manifests" / "shortlist" / RUN_ID
+    assert read_jsonl(paths.shortlist) == read_jsonl(FIXTURES / "expected_shortlist.jsonl")
+    assert record.phase_counts.out_of_comment_range == 1
+    assert record.exclusions.dockets_excluded == 2
+    assert record.shortlist_rows == record.ranked == 2
+    assert record.request_use.requests_used == 19
+    assert record.stopped_early is False
+    assert record.options.sample_comments == 3
+    assert record.run_date == "2099-01-01T00:00:00+00:00"
+    summary = paths.summary.read_text(encoding="utf-8")
+    assert "| 1 | EPA-HQ-OAR-2099-0001 | Fake Emission Standards" in summary
+    assert "| 2 | EPA-HQ-OW-2099-0002 |" in summary
+    assert "none found by title" in summary
+    assert "EPA-HQ-OLEM-2099-0003" not in paths.shortlist.read_text(encoding="utf-8")
+    assert "**posted** comments" in summary  # caveat (plan, Outputs)
+
+
+def test_ac5_budget_caps_requests_and_reports_it(tmp_path: Path) -> None:
+    """AC-5: with a budget of N, at most N requests are made, and run.json and summary.md say
+    how many were used and that the run stopped early."""
+    api = FakeRegulationsGov(standard_dockets())
+    state, paths, record = report(tmp_path, api, budget=10)  # a full run needs more
+    assert len(api.requests) == 10
+    run = json.loads(paths.run.read_text(encoding="utf-8"))
+    assert run["request_use"]["requests_used"] == 10
+    assert run["request_use"]["budget"] == 10
+    assert run["stopped_early"] is True
+    assert run["stop_reason"] == "request budget spent"
+    summary = paths.summary.read_text(encoding="utf-8")
+    assert "API requests: **10 of 10** budget" in summary
+    assert "Stopped early: **yes** (request budget spent)" in summary
+    # Phases 1-3 finished (8 requests); phase 4 stopped part-way, so nothing was sampled.
+    assert record.ranked == 2
+    assert record.phase_counts.sampled == 0
+    assert "run stopped before phase 4 reached this docket" in summary
+
+
+def test_ac5_incomplete_dockets_marked_by_phase(tmp_path: Path) -> None:
+    api = FakeRegulationsGov(standard_dockets())
+    _, paths, record = report(tmp_path, api, budget=2)  # discovery + one count
+    rows = {r["docket_id"]: r for r in read_jsonl(paths.shortlist)}
+    assert {d: r["phase_completed"] for d, r in rows.items()} == {
+        "EPA-HQ-OAR-2099-0001": "counted",
+        "EPA-HQ-OLEM-2099-0003": "discovered",
+        "EPA-HQ-OW-2099-0002": "discovered",
+    }
+    assert record.phase_counts.not_counted == 2
+    assert record.phase_counts.in_range_documents_pending == 1
+    summary = paths.summary.read_text(encoding="utf-8")
+    assert "## Incomplete or failed dockets" in summary
+    assert "| EPA-HQ-OW-2099-0002 | discovered |" in summary
+
+
+def test_rerun_after_stop_completes_from_cache(tmp_path: Path) -> None:
+    api = FakeRegulationsGov(standard_dockets())
+    report(tmp_path, api, budget=10, sample_comments=3)
+    _, _, record = report(tmp_path, api, budget=10, sample_comments=3)
+    assert record.stopped_early is False
+    assert record.request_use.requests_used == 9  # 19 in all, 10 of them cached
+    assert record.request_use.cache_hits == 10
+    urls = [str(r.url) for r in api.requests]
+    assert len(urls) == len(set(urls)) == 19
+
+
+def test_ac7_no_comment_or_attachment_text_or_key_in_outputs(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-7: outputs and logs hold no comment text, comment titles, submitter names, PDF text
+    or API key. The fixtures put sentinel strings in all of those."""
+    caplog.set_level(logging.DEBUG)
+    docket, files = small_docket()
+    key = "FAKE-KEY-ac7-5e1f9d"
+    _, paths, record = report(
+        tmp_path,
+        FakeRegulationsGov([docket, *standard_dockets()]),
+        FakeDownloads(files),
+        key=key,
+        min_comments=1,
+        sample_comments=6,
+    )
+    assert record.request_use.downloads == 2  # PDF text was really extracted and measured
+    out = capsys.readouterr()
+    texts = {p.name: p.read_text(encoding="utf-8") for p in paths.out_dir.iterdir()}
+    assert set(texts) == {"shortlist.jsonl", "summary.md", "run.json"}
+    texts["logs"] = caplog.text
+    texts["stdout"] = out.out
+    texts["stderr"] = out.err
+    texts["text-layer results"] = (
+        tmp_path / "data" / "cache" / "attachments" / "results.json"
+    ).read_text(encoding="utf-8")
+    for name, text in texts.items():
+        for sentinel in (
+            SENTINEL_COMMENT_TEXT,
+            SENTINEL_COMMENT_TITLE,
+            SENTINEL_NAME,
+            PDF_SENTINEL,
+            "SENTINEL",
+            key,
+        ):
+            assert sentinel not in text, f"{sentinel!r} found in {name}"
+    # The cache is gitignored and holds comment bodies, but never the key.
+    for file in (tmp_path / "data" / "cache").rglob("*.json"):
+        assert key not in file.read_text(encoding="utf-8")

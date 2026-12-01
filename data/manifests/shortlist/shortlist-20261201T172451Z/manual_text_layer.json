@@ -1,0 +1,212 @@
+{
+  "run_id": "shortlist-20261201T172451Z",
+  "folder": "manual_pdfs",
+  "extractor": "pymupdf 1.28.2",
+  "text_min_chars": 20,
+  "dockets": [
+    {
+      "docket_id": "EPA-HQ-OAR-2002-0085",
+      "files": [
+        {
+          "file": "EPA-HQ-OAR-2002-0085-1061_attachment_1.pdf",
+          "sha256": "de6dc266ab752db1fe1501735928186c2612b0bec56ca33e30e24eb0d470af35",
+          "size_bytes": 3273,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2002-0085-1068_attachment_1.pdf",
+          "sha256": "85dbe856604fc46a58533ece58836c8ab4d7fa6ef056c910f46f5197c5e22b9e",
+          "size_bytes": 3551,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2002-0085-1254_attachment_1.pdf",
+          "sha256": "1442c8090e389295decb4681d02f953f06a9b47fa065913f91b0fc6d8933b2b2",
+          "size_bytes": 3057,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2002-0085-1399_attachment_1.pdf",
+          "sha256": "d66650f33e8be8bf2211fef3c10c596e16ca9bda00d9eb971b32136761158217",
+          "size_bytes": 3505,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2002-0085-1461_attachment_1.pdf",
+          "sha256": "4c6fe4f376b256bb5d1875b540c8db7fd2066c901ebbef5a823629304153483c",
+          "size_bytes": 3314,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        }
+      ],
+      "text_min_chars": 20,
+      "mostly_text_share": 0.8,
+      "pdfs_measured": 5,
+      "pages": 5,
+      "pages_with_text": 5,
+      "pdfs_mostly_text": 5
+    },
+    {
+      "docket_id": "EPA-HQ-OAR-2003-0051",
+      "files": [
+        {
+          "file": "EPA-HQ-OAR-2003-0051-1467_attachment_1.pdf",
+          "sha256": "110847c051f850a3343d1627835241ecf941a237d7821e4e8ab66752d3411d27",
+          "size_bytes": 3622,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2003-0051-1517_attachment_1.pdf",
+          "sha256": "393732e33b0e3965a6a8b1b1b97babb69143fbdc30d3cb27f7b8e92152126d44",
+          "size_bytes": 3638,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2003-0051-1530_attachment_1.pdf",
+          "sha256": "f175597c8226a3d881f2d79b1a486c0e1c5ffbcd794e2bb313edd9a30f6f661f",
+          "size_bytes": 3765,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2003-0051-1581_attachment_1.pdf",
+          "sha256": "17e2aa2e5f3e63038cd63bb599b1ce69b4f2dcc3dcbdd6d5eab756676f7770d6",
+          "size_bytes": 3482,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        },
+        {
+          "file": "EPA-HQ-OAR-2003-0051-1846_attachment_1.pdf",
+          "sha256": "47ae50a370d3a11b2d286931b7f53c0ffda11e01588ba067b6c7b14d9e5d166d",
+          "size_bytes": 3590,
+          "status": "measured",
+          "pages": 1,
+          "pages_with_text": 1
+        }
+      ],
+      "text_min_chars": 20,
+      "mostly_text_share": 0.8,
+      "pdfs_measured": 5,
+      "pages": 5,
+      "pages_with_text": 5,
+      "pdfs_mostly_text": 5
+    },
+    {
+      "docket_id": "EPA-HQ-OAR-2021-0668",
+      "files": [
+        {
+          "file": "EPA-HQ-OAR-2021-0668-0004_attachment_1.pdf",
+          "sha256": "9300f104d2edc39d91a94b483da2997707c7918c1a72a478fbbc4b4edbd13f1f",
+          "size_bytes": 361885,
+          "status": "measured",
+          "pages": 21,
+          "pages_with_text": 21
+        },
+        {
+          "file": "EPA-HQ-OAR-2021-0668-0224_attachment_1.pdf",
+          "sha256": "32bcfad5cb85c00cd9272f47d80c20eaa2446e7af862b46b5ee517591b833ab4",
+          "size_bytes": 329881,
+          "status": "measured",
+          "pages": 2,
+          "pages_with_text": 2
+        },
+        {
+          "file": "EPA-HQ-OAR-2021-0668-0320_attachment_1.pdf",
+          "sha256": "353f39b800ca36f92d8019de2a0d6cc0298cee20425282ba92fc0b64abe93692",
+          "size_bytes": 3170798,
+          "status": "measured",
+          "pages": 17,
+          "pages_with_text": 0
+        },
+        {
+          "file": "EPA-HQ-OAR-2021-0668-0538_attachment_1.pdf",
+          "sha256": "5ff113adee1d786e2fd4e6cdac7857aafd87f07df57d7ed1c8a67c9b8072ea61",
+          "size_bytes": 391593,
+          "status": "measured",
+          "pages": 15,
+          "pages_with_text": 15
+        },
+        {
+          "file": "EPA-HQ-OAR-2021-0668-1201_attachment_1.pdf",
+          "sha256": "67bfe5f9464fb379fc43acc9944a0c20ba43e6e03b433fcbb505f279a7a77265",
+          "size_bytes": 6625031,
+          "status": "measured",
+          "pages": 262,
+          "pages_with_text": 261
+        }
+      ],
+      "text_min_chars": 20,
+      "mostly_text_share": 0.8,
+      "pdfs_measured": 5,
+      "pages": 317,
+      "pages_with_text": 299,
+      "pdfs_mostly_text": 4
+    },
+    {
+      "docket_id": "EPA-HQ-OPPT-2020-0642",
+      "files": [
+        {
+          "file": "EPA-HQ-OPPT-2020-0642-0268_attachment_1.pdf",
+          "sha256": "64d8919266053723eb03d6d650087c051b500e443db61a1e80f7c22b2c465f33",
+          "size_bytes": 198950,
+          "status": "measured",
+          "pages": 2,
+          "pages_with_text": 2
+        },
+        {
+          "file": "EPA-HQ-OPPT-2020-0642-0284_attachment_1.pdf",
+          "sha256": "f1bf9ca4b09f599783f5088bed5911a95e8f7de763d9746ced7ff05dea8778e2",
+          "size_bytes": 259635,
+          "status": "measured",
+          "pages": 2,
+          "pages_with_text": 2
+        },
+        {
+          "file": "EPA-HQ-OPPT-2020-0642-0315_attachment_1.pdf",
+          "sha256": "dd93b7504964b7bca90b6afcdd56cf2189514d791e2ff742e298c46272243034",
+          "size_bytes": 447757,
+          "status": "measured",
+          "pages": 16,
+          "pages_with_text": 16
+        },
+        {
+          "file": "EPA-HQ-OPPT-2020-0642-0315_attachment_2.pdf",
+          "sha256": "26ac16edbd987af5fe5b74c745c5f3f9a6051b1e1b6643af199c2d54ac5db3c5",
+          "size_bytes": 6523054,
+          "status": "measured",
+          "pages": 194,
+          "pages_with_text": 184
+        },
+        {
+          "file": "EPA-HQ-OPPT-2020-0642-0318_attachment_1.pdf",
+          "sha256": "25cae6d6fb27770f24adde79dd9e01325e539cccc91a434d9067d6182b6a5924",
+          "size_bytes": 630892,
+          "status": "measured",
+          "pages": 17,
+          "pages_with_text": 17
+        }
+      ],
+      "text_min_chars": 20,
+      "mostly_text_share": 0.8,
+      "pdfs_measured": 5,
+      "pages": 231,
+      "pages_with_text": 221,
+      "pdfs_mostly_text": 5
+    }
+  ]
+}

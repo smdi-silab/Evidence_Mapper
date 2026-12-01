@@ -10,18 +10,27 @@ data/
     freezes/<freeze-id>.jsonl      one row per document: IDs, SHA-256, selection reason, exclusions
     splits/<split-id>.json         dev/holdout comment IDs and hashes; the holdout lock (AM-06)
     runs/<run-id>.json             model, prompt version, input and output hashes
-  raw/<freeze-id>/                 IGNORED: as fetched, never edited
-    api/                           raw Regulations.gov JSON
-    files/                         downloaded attachments
+    shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json,
+                                   pdf_urls.md and manual_text_layer.{json,md} (FR-5a)
+  raw/<freeze-id>/                 IGNORED: as received from the source, never edited (ADR 0014)
+    api/                           raw Regulations.gov JSON, or the source's own metadata files
+    files/                         attachment copies (kept internally, DS-07)
   extracted/<freeze-id>/           IGNORED: normalized per-page text JSONL
   annotations/                     IGNORED: contains quoted comment spans
     dev/
     holdout/                       never read while developing prompts, thresholds or rubrics (AM-06)
   runs/<run-id>/                   IGNORED: stage outputs as JSONL
+  cache/                           IGNORED: working files, not a freeze; safe to delete
+    regulations_gov/               API response cache (holds comment text); makes reruns free
+    attachments/                   sampled PDFs (deleted after measuring) and results.json
+  manual_pdfs/<docket-id>/         IGNORED: PDFs downloaded by hand for the text-layer check (spec 003, FR-5a)
 ```
 
 ## Rules
 - **Freeze IDs** are `<docket-id>.v<n>`, for example `EPA-HQ-OAR-2021-0317.v1`.
+- **Any source, same freeze.** A manual download, the API or a later agency feed enters through a source adapter; the freeze manifest records which (ADR 0014).
+- **Attachment copies** may be kept here for analysis (DS-07), never committed. Demos show short excerpts with links to Regulations.gov, after the organizational copyright check.
 - **Never re-fetch, edit or overwrite** anything under `raw/` or `extracted/`. A correction becomes a new freeze (`.v2`) next to the old one.
 - The stage that writes a folder creates it. Only `manifests/` exists in a fresh clone.
+- **`cache/` is not a freeze.** Nothing in it may be used as spike data. Spec 004 fetches the chosen docket from scratch into `raw/` (ADR 0007).
 - The location can be changed with `EVIDENCE_MAPPER_DATA_DIR`.

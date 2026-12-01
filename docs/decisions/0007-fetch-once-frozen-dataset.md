@@ -17,7 +17,8 @@ Spike results must be reproducible against frozen inputs (SiLab §7.4 item 4, §
 - Every result can be traced to exact, hashed inputs.
 - Quoted spans can be checked by exact match against frozen normalized text (AM-09).
 - If a fetch was incomplete, the fix is a new, versioned freeze, not a quiet re-fetch.
-- Whether attachment copies may be kept and shown is still open (DS-07).
+- Attachment copies may be kept internally (DS-07, decided 2026-12-01).
+- **Refined by ADR 0014:** "fetch" now means ingest through a source adapter. A freeze may come from a manual download or the API; it stores the files as received, and the manifest records the source.
 
 ## Alternatives considered
 - Fetching live during experiments: not reproducible, and exposed to rate limits.

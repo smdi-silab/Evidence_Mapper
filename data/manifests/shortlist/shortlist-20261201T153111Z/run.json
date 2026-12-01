@@ -1,0 +1,101 @@
+{
+  "run_id": "shortlist-20261201T153111Z",
+  "run_date": "2026-12-01T15:31:11+00:00",
+  "tool": "evidence-mapper shortlist",
+  "tool_version": "0.1.0",
+  "git_commit": "9653838229d9b58dcc06e95e01f7eeb08e52d740",
+  "options": {
+    "posted_from": "2022-01-01",
+    "posted_to": "2024-12-31",
+    "min_comments": 300,
+    "max_comments": 1000,
+    "top": 10,
+    "sample_comments": 30,
+    "sample_pdfs": 5,
+    "max_pdf_mb": 25.0,
+    "seed": 0,
+    "budget": 800,
+    "min_interval": 4.0,
+    "rate_limit_reserve": 25,
+    "on_rate_limit": "stop",
+    "exclude_title_patterns": [
+      "Air Plan Approval",
+      "Approval and Promulgation of",
+      "Pesticide Tolerances?"
+    ],
+    "exclude_subtypes": [
+      "Correction",
+      "Withdrawal"
+    ],
+    "rtc_patterns": [
+      "responses?\\s+to\\s+(?:the\\s+)?(?:public\\s+)?comments?",
+      "comments?\\s+(?:and|&)\\s+responses?",
+      "comment\\s+responses?",
+      "summary\\s+of\\s+(?:the\\s+)?(?:public\\s+)?comments?",
+      "\\bRTC\\b"
+    ],
+    "text_min_chars": 20
+  },
+  "request_use": {
+    "budget": 800,
+    "requests_used": 800,
+    "cache_hits": 0,
+    "downloads": 0,
+    "retries": 0,
+    "rate_limit_waits": 0,
+    "rate_limit_remaining": 377,
+    "status_counts": {
+      "200": 800
+    }
+  },
+  "stopped_early": true,
+  "stop_reason": "request budget spent",
+  "discovery": {
+    "rule_documents": 1405,
+    "total_elements": 1405,
+    "pages": 6,
+    "dockets_found": 1179,
+    "dockets_kept": 940,
+    "complete": true
+  },
+  "exclusions": {
+    "dockets_excluded": 239,
+    "by_title_pattern": {
+      "Air Plan Approval": 9,
+      "Approval and Promulgation of": 13,
+      "Pesticide Tolerances?": 209
+    },
+    "by_subtype": {
+      "Correction": 9,
+      "Withdrawal": 1
+    }
+  },
+  "phase_counts": {
+    "dockets": 940,
+    "errors": 0,
+    "not_counted": 146,
+    "out_of_comment_range": 769,
+    "in_range_documents_pending": 25,
+    "in_range_documents_listed": 0,
+    "sampled": 0
+  },
+  "shortlist_rows": 171,
+  "ranked": 0,
+  "text_layer_threshold_chars": 20,
+  "mostly_text_share": 0.8,
+  "pdf_extractor": "pymupdf 1.28.2",
+  "warnings": [],
+  "caveats": [
+    "Comment counts are **posted** comments (`meta.totalElements`), before campaign collapse. They are not DS-01's unique submissions, which need the full comment set (spec 004).",
+    "EPA sometimes posts one representative of a mass campaign, so comments received can be higher than comments posted. `duplicateComments` summed over the sample is a sample figure, not a count of unique submissions.",
+    "RTC candidates are matched by document title for a person to confirm. \"None found by title\" does not mean there is no response: it may sit in the final rule's preamble.",
+    "Every candidate has a final rule by construction: discovery starts from EPA `Rule` documents posted in the date range, so the date range is the final rule's posted date.",
+    "Title and subtype exclusions can hide a relevant docket. The patterns and how many dockets each excluded are listed above.",
+    "Attachment and text-layer figures come from a small seeded sample per docket and are indicative only. A page counts as text when it has at least the threshold of non-whitespace characters (an assumption)."
+  ],
+  "outputs": [
+    "shortlist.jsonl",
+    "summary.md",
+    "run.json"
+  ]
+}

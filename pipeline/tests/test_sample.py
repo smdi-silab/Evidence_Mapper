@@ -5,17 +5,16 @@ import json
 from pathlib import Path
 
 import httpx
-import pymupdf
 from fake_api import (
+    PDF_SENTINEL,
     SENTINEL_COMMENT_TEXT,
     SENTINEL_COMMENT_TITLE,
     SENTINEL_NAME,
-    FakeAttachment,
-    FakeComment,
-    FakeDoc,
-    FakeDocket,
+    SMALL,
+    FakeDownloads,
     FakeRegulationsGov,
     pdf_format,
+    small_docket,
     standard_dockets,
 )
 
@@ -35,76 +34,6 @@ from evidence_mapper.acquisition.shortlist import (
 )
 
 FAKE_KEY = "FAKE-KEY-sample-0001"
-PDF_SENTINEL = "SENTINEL-ATTACHMENT-TEXT-c2d8 the commenter supplies data showing"
-SMALL = "EPA-HQ-OAR-2099-0010"
-
-
-def pdf_bytes(pages: list[str | None]) -> bytes:
-    doc = pymupdf.open()
-    for content in pages:
-        page = doc.new_page()
-        if content is None:
-            page.draw_rect(pymupdf.Rect(50, 50, 300, 300), color=(0, 0, 0), fill=(0.5, 0.5, 0.5))
-        else:
-            page.insert_text((72, 72), content)
-    data = doc.tobytes()
-    doc.close()
-    return data
-
-
-class FakeDownloads:
-    """Serves PDFs by URL and records every request."""
-
-    def __init__(self, files: dict[str, bytes]) -> None:
-        self.files = files
-        self.requests: list[httpx.Request] = []
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(request)
-        body = self.files.get(str(request.url))
-        if body is None:
-            return httpx.Response(404)
-        return httpx.Response(200, content=body)
-
-
-def small_docket() -> tuple[FakeDocket, dict[str, bytes]]:
-    """Six comments, all sampled with `sample_comments=6`:
-
-    1. a PDF with two text pages, also offered as DOCX
-    2. a scanned PDF (one page, no text)
-    3. a restricted attachment with no file formats (as seen in T1)
-    4. no attachments, 40 duplicate comments
-    5. a PDF whose declared size is over the cap
-    6. served as HTTP 500 by the test handler (fails after retries)
-    """
-    d = SMALL
-    text_pdf = pdf_format(d, 1, 1)
-    docx = {**pdf_format(d, 1, 1), "format": "docx"}
-    docx["fileUrl"] = docx["fileUrl"].removesuffix(".pdf") + ".docx"
-    scanned_pdf = pdf_format(d, 2, 1)
-    big_pdf = pdf_format(d, 5, 1, size=30 * 1024 * 1024)
-    comments = {
-        f"{d}-0001": FakeComment(f"{d}-0001", [FakeAttachment([text_pdf, docx])]),
-        f"{d}-0002": FakeComment(f"{d}-0002", [FakeAttachment([scanned_pdf])]),
-        f"{d}-0003": FakeComment(f"{d}-0003", [FakeAttachment(None, restricted=True)]),
-        f"{d}-0004": FakeComment(f"{d}-0004", duplicate_comments=40),
-        f"{d}-0005": FakeComment(f"{d}-0005", [FakeAttachment([big_pdf])]),
-    }
-    docket = FakeDocket(
-        id=d,
-        title="Fake Small Docket",
-        comment_count=6,
-        comments=comments,
-        documents=[
-            FakeDoc(f"{d}-0100", "Rule", "Fake Small Rule; Final Rule", "2023-03-03T05:00:00Z"),
-        ],
-    )
-    files = {
-        text_pdf["fileUrl"]: pdf_bytes([PDF_SENTINEL, PDF_SENTINEL]),
-        scanned_pdf["fileUrl"]: pdf_bytes([None]),
-        big_pdf["fileUrl"]: pdf_bytes([PDF_SENTINEL]),
-    }
-    return docket, files
 
 
 class Env:

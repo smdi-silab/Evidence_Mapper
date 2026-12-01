@@ -20,12 +20,13 @@ import logging
 import random
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from enum import IntEnum
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, computed_field, field_serializer, field_validator
 
 from evidence_mapper.acquisition.pdf_text import (
     PdfStatus,
@@ -91,6 +92,17 @@ class Phase(IntEnum):
     COUNTED = 2
     DOCUMENTS = 3
     SAMPLED = 4
+
+    @property
+    def label(self) -> str:
+        return self.name.lower()
+
+
+Progress = Callable[[str], None]
+
+
+def _no_progress(message: str) -> None:
+    pass
 
 
 class FinalRuleDoc(BaseModel):
@@ -194,6 +206,18 @@ class DocketRow(BaseModel):
     phase_completed: Phase = Phase.DISCOVERED
     error: str | None = None
     sample: SampleSummary | None = None
+
+    @field_serializer("phase_completed")
+    def _phase_label(self, phase: Phase) -> str:
+        return phase.label
+
+    @field_validator("phase_completed", mode="before")
+    @classmethod
+    def _phase_from_label(cls, value: object) -> object:
+        """Read back the label written to shortlist.jsonl (e.g. "sampled")."""
+        if isinstance(value, str) and value.upper() in Phase.__members__:
+            return Phase[value.upper()]
+        return value
 
     @property
     def latest_final_rule_date(self) -> str:
@@ -487,13 +511,20 @@ def rank(state: ShortlistState) -> None:
 
 
 def run_phases_1_to_3(
-    client: RegulationsGovClient, state: ShortlistState, page_size: int = PAGE_SIZE
+    client: RegulationsGovClient,
+    state: ShortlistState,
+    page_size: int = PAGE_SIZE,
+    progress: Progress = _no_progress,
 ) -> None:
     """Run discovery, counting and documents, then rank. Stops cleanly on `ApiStop`."""
     try:
         if not state.discovery.complete:
+            progress("phase 1: discovering EPA final rules")
             discover(client, state, page_size)
+        progress(f"phase 2: counting comments for {len(state.rows)} dockets")
         count_comments(client, state)
+        in_range = sum(1 for r in state.rows.values() if r.in_comment_range)
+        progress(f"phase 3: listing documents for {in_range} dockets in the comment range")
         list_documents(client, state, page_size)
     except ApiStop as stop:
         state.stop_reason = stop.reason
@@ -510,9 +541,37 @@ def _seeded_rng(seed: int, docket_id: str, purpose: str) -> random.Random:
     return random.Random(f"{seed}:{docket_id}:{purpose}")
 
 
-class _PdfCandidate(BaseModel):
+class PdfCandidate(BaseModel):
     url: str
     size: int | None
+
+
+class PdfSelection(BaseModel):
+    """The PDFs of one docket's sample, and the seeded choice among those under the size cap."""
+
+    candidates: list[PdfCandidate]
+    over_size_cap: int
+    selected: list[PdfCandidate]
+
+
+def select_pdfs(
+    pdfs: list[PdfCandidate], docket_id: str, options: ShortlistOptions
+) -> PdfSelection:
+    """Deduplicate by URL, drop PDFs over the size cap, then choose up to `sample_pdfs`.
+
+    Shared by phase 4 and `shortlist-pdfs`, so the hand-download list names the same files.
+    """
+    max_bytes = int(options.max_pdf_mb * MB)
+    unique = {p.url: p for p in pdfs}
+    candidates = [unique[u] for u in sorted(unique)]
+    within_cap = [p for p in candidates if p.size is None or p.size <= max_bytes]
+    rng = _seeded_rng(options.seed, docket_id, "pdfs")
+    selected = rng.sample(within_cap, min(options.sample_pdfs, len(within_cap)))
+    return PdfSelection(
+        candidates=candidates,
+        over_size_cap=len(candidates) - len(within_cap),
+        selected=selected,
+    )
 
 
 def _attachments(body: dict[str, Any]) -> list[dict[str, Any]]:
@@ -522,7 +581,7 @@ def _attachments(body: dict[str, Any]) -> list[dict[str, Any]]:
     return [i for i in included if isinstance(i, dict) and i.get("type") == "attachments"]
 
 
-def tally_comment(body: dict[str, Any], sample: SampleSummary, pdfs: list[_PdfCandidate]) -> None:
+def tally_comment(body: dict[str, Any], sample: SampleSummary, pdfs: list[PdfCandidate]) -> None:
     """Add one comment's attachment figures to `sample`, and its PDF attachments to `pdfs`.
 
     Reads only `duplicateComments` and the attachments' `fileFormats` and
@@ -552,7 +611,7 @@ def tally_comment(body: dict[str, Any], sample: SampleSummary, pdfs: list[_PdfCa
             if str(f.get("format") or "").lower() == "pdf":
                 size = f.get("size")
                 pdfs.append(
-                    _PdfCandidate(url=f["fileUrl"], size=size if isinstance(size, int) else None)
+                    PdfCandidate(url=f["fileUrl"], size=size if isinstance(size, int) else None)
                 )
     sample.attachments += len(attachments)
     sample.attachment_formats = dict(sorted(formats.items()))
@@ -563,7 +622,7 @@ def tally_comment(body: dict[str, Any], sample: SampleSummary, pdfs: list[_PdfCa
 
 
 def check_text_layer(
-    pdfs: list[_PdfCandidate],
+    pdfs: list[PdfCandidate],
     docket_id: str,
     options: ShortlistOptions,
     downloader: DownloadClient,
@@ -572,16 +631,14 @@ def check_text_layer(
 ) -> TextLayerSummary:
     """Choose up to `sample_pdfs` PDFs under the size cap (seeded), measure them, sum figures."""
     max_bytes = int(options.max_pdf_mb * MB)
-    unique = {p.url: p for p in pdfs}
-    candidates = [unique[u] for u in sorted(unique)]
+    selection = select_pdfs(pdfs, docket_id, options)
+    selected = selection.selected
     summary = TextLayerSummary(
-        pdf_attachments=len(candidates), text_min_chars=options.text_min_chars
+        pdf_attachments=len(selection.candidates),
+        pdfs_over_size_cap=selection.over_size_cap,
+        pdfs_selected=len(selected),
+        text_min_chars=options.text_min_chars,
     )
-    within_cap = [p for p in candidates if p.size is None or p.size <= max_bytes]
-    summary.pdfs_over_size_cap = len(candidates) - len(within_cap)
-    rng = _seeded_rng(options.seed, docket_id, "pdfs")
-    selected = rng.sample(within_cap, min(options.sample_pdfs, len(within_cap)))
-    summary.pdfs_selected = len(selected)
 
     not_measured: Counter[str] = Counter()
     for pdf in selected:
@@ -626,7 +683,7 @@ def sample_docket(
         sampled_comment_ids=sampled,
         text_layer=TextLayerSummary(text_min_chars=options.text_min_chars),
     )
-    pdfs: list[_PdfCandidate] = []
+    pdfs: list[PdfCandidate] = []
     for comment_id in sampled:
         try:
             body = client.get_json(f"/comments/{comment_id}", {"include": "attachments"})
@@ -686,12 +743,14 @@ def run_shortlist(
     work_dir: Path,
     state: ShortlistState,
     page_size: int = PAGE_SIZE,
+    progress: Progress = _no_progress,
 ) -> None:
     """All four phases. Phase 4 runs only when phases 1-3 finished, because a partial ranking
     could spend the sample budget on dockets that later drop out of the top N."""
-    run_phases_1_to_3(client, state, page_size)
+    run_phases_1_to_3(client, state, page_size, progress)
     if state.stopped_early:
         return
+    progress(f"phase 4: sampling comments for the top {len(state.top_rows())} dockets")
     try:
         sample_top(client, downloader, store, work_dir, state, page_size)
     except ApiStop as stop:
