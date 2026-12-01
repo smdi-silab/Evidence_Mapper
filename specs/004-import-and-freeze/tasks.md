@@ -1,7 +1,7 @@
 # Tasks 004: Import and freeze a docket
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress
+- **Status:** Done
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -15,15 +15,15 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T6:** CLI: `import`, `attachment-links` and `collect-attachments`, with the plan's options. Tests for each command, including AC-7 through the CLI with DEBUG logging. (covers FR-1, FR-9)
 - [x] **T7:** Docs: `data/README.md` (`sources/`; `raw/` subfolders `source/` and `files/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands; new paths in `test_gitignore.py`.
 - [x] **T8:** Development run on EPA-HQ-OW-2017-0010 (the bulk-download CSV and the 30 hand-downloaded PDFs in `data/sources/`). Check that the manifest and completeness report hold metadata only, commit them, and record the results below. This docket fails DS-01, so this is not AC-8.
-- [ ] **T9 (blocked on DS-01):** AC-8: import the lead's download of the primary docket, check the outputs, commit the manifest and report, and record the results below.
-- [ ] **T10:** Register: pre-development task 6 status and any evidence for DS-01 and DS-02 (for example, campaign counts). Set the spec Status to Implemented after T9.
+- [x] **T9:** AC-8: import the lead's download of the primary docket, check the outputs, commit the manifest and report, and record the results below.
+- [x] **T10:** Register: pre-development task 6 status and any evidence for DS-01 and DS-02 (for example, campaign counts). Set the spec Status to Implemented after T9.
 
 ## Definition of done
-- [ ] Every acceptance criterion has a passing test (AC-8: manual, recorded below)
-- [ ] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass
+- [x] Every acceptance criterion has a passing test (AC-8: manual, recorded below)
+- [x] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass
 - [x] `docs/architecture.md` updated
-- [ ] ADR written for any significant decision (none expected beyond ADR 0014)
-- [ ] Spec Status set to Implemented
+- [x] ADR written for any significant decision (none expected beyond ADR 0014)
+- [x] Spec Status set to Implemented
 
 ## Verification results
 
@@ -57,4 +57,15 @@ The bulk-download CSV for EPA-HQ-OW-2017-0010 is in `data/sources/EPA-HQ-OW-2017
 
 - **Checks:** all 30 attachment hashes in the manifest match the frozen files, and the frozen files are read-only. The manifest's row fields are IDs, dates, subtypes, counts, hashes, statuses and reasons only. No title, author, body or text fields appear in the manifest or the report.
 - **Report rounding:** the v1 report prints "244/245 (100%)". `_ratio` now shows one decimal when rounding would hide a shortfall ("99.6%"). The v1 report is left as written, because frozen outputs are never edited; its counts are correct.
-- This docket fails DS-01, so this run proves the importer on a real download. It is not AC-8.
+- This docket failed DS-01 at the time, so the run was first a development run. See T9.
+
+### T9: AC-8, the primary docket (2026-12-01)
+After this run, the lead decided DS-01: the spike uses EPA-HQ-OW-2017-0010 (ADR 0015). The T8 freeze `EPA-HQ-OW-2017-0010.v1` is therefore the primary docket's freeze, imported from the lead's download with the finished command and no code changes since. **AC-8 is met by `.v1`.** It wasn't imported again, because a second import would only add an identical `.v2`.
+
+### T10: register (2026-12-01)
+- Pre-development task 6 is done (freeze `.v1`). Task 7 is superseded by the lead's choice (ADR 0015).
+- DS-01 is Decided (ADR 0015), and D-03 is amended to apply after the spike.
+- DS-02 now has the spike docket's campaign evidence: two campaigns standing for 57 and 1,101 submissions; 103 distinct bodies among 139.
+- A-01 is not needed for the spike; A-06 fails for the spike docket (no RTC).
+- ADR 0015 records the choice and its costs, chiefly smaller holdout denominators (AM-05).
+

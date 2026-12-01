@@ -1,6 +1,6 @@
 # Spec 004: Import and freeze a docket
 
-- **Status:** Approved
+- **Status:** Implemented
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-01
 - **Branch:** feat/004-import-and-freeze
@@ -69,7 +69,7 @@ DS-01 (which docket) is still Open. The command can be built and tested on fixtu
 Public comments on one EPA docket: comment bodies, PDF attachments (and possibly other formats), and docket and document metadata, downloaded by hand from Regulations.gov. Comment text and attachments are kept internally (DS-07) and never committed. Only manifests (IDs, hashes, counts, reasons) are committed.
 
 ## Open questions
-- [x] **What does the manual download look like?** *(Answered 2026-12-01 from the development docket's bulk download, inspected for structure only; no comment text was printed.)* The bulk download for EPA-HQ-OW-2017-0010 (Missouri lakes nutrient criteria: 139 posted comments, a 2017 proposed rule, no final rule, no RTC by title) is **one CSV file** with one row per docket item and 60 columns. That docket fails DS-01, so it is the **development docket** for fitting the adapter; the import runs unchanged on the chosen docket later.
+- [x] **What does the manual download look like?** *(Answered 2026-12-01 from the development docket's bulk download, inspected for structure only; no comment text was printed.)* The bulk download for EPA-HQ-OW-2017-0010 (Missouri lakes nutrient criteria: 139 posted comments, a 2017 proposed rule, no final rule, no RTC by title) is **one CSV file** with one row per docket item and 60 columns. That docket fails DS-01, so it was first the **development docket** for fitting the adapter. *(Superseded 2026-12-01: the lead chose it as the spike docket, ADR 0015.)*
   - **Rows:** 327 = 1 proposed rule + 139 public submissions + 187 supporting materials. The counts match the API.
   - **Comment bodies are included:** the `Comment` column is filled for all 139 submissions. Bodies run from 12 to 4,981 characters (median 621). The maximum sits just under 5,000, so long bodies may be **truncated**; this needs checking against the API (assumption). The longer content usually sits in attachments.
   - **Attachments are links, not files:** `Attachment Files` holds comma-separated `downloads.regulations.gov` URLs (`<comment-id>/attachment_<n>.pdf`). 27 of 139 comments have attachments, 30 PDFs in all. Supporting materials use `Content Files` instead (106 PDFs, 1 HTM). Because scripted downloads get HTTP 403 (spec 003), attachment files are downloaded by hand and placed next to the CSV.
