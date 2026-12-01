@@ -124,8 +124,9 @@ def parse_attachment_refs(
 
 
 def list_attachment_files(root: Path) -> tuple[dict[str, Path], list[SourceProblem]]:
-    """Regular files in `root/attachments/`, keyed by lower-cased name. Symbolic links (to the
-    folder or to files) are reported and never followed."""
+    """Entries in `root/attachments/`, keyed by lower-cased name. A symbolic link is returned as
+    the link itself, never followed; the freeze excludes it with reason `symlink`. A symlinked
+    attachments folder is reported and not listed."""
     folder = root / ATTACHMENTS_DIR
     problems: list[SourceProblem] = []
     if folder.is_symlink():
@@ -134,9 +135,7 @@ def list_attachment_files(root: Path) -> tuple[dict[str, Path], list[SourceProbl
         return {}, []
     files: dict[str, Path] = {}
     for path in sorted(folder.iterdir()):
-        if path.is_symlink():
-            problems.append(SourceProblem(kind="symlink", name=path.name))
-        elif path.is_file():
+        if path.is_symlink() or path.is_file():
             files[path.name.lower()] = path
         else:
             problems.append(SourceProblem(kind="unmatched_file", name=path.name))
@@ -203,6 +202,9 @@ class CsvExportAdapter:
         }
         for key, path in files.items():
             if key in matched:
+                continue
+            if path.is_symlink():
+                problems.append(SourceProblem(kind="symlink", name=path.name))
                 continue
             base = _BROWSER_DUPLICATE.sub("", key)
             kind = "near_miss" if base in expected else "unmatched_file"

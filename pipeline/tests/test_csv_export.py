@@ -69,15 +69,17 @@ def test_file_match_ignores_case_of_extension(tmp_path: Path) -> None:
     assert record.comments()[0].attachments[0].file is not None
 
 
-def test_symlinked_attachment_is_reported_and_not_used(tmp_path: Path) -> None:
+def test_symlinked_attachment_is_passed_through_unfollowed(tmp_path: Path) -> None:
     cs = [FakeComment(3, attachments=["pdf"])]
     root = build_source(tmp_path / "src", cs)
     outside = tmp_path / "outside.pdf"
     outside.write_bytes(b"%PDF-outside")
     (root / "attachments" / cs[0].file_name(1)).symlink_to(outside)
+    (root / "attachments" / "stray-link.pdf").symlink_to(outside)
     record = CsvExportAdapter(root, DOCKET).read()
-    assert record.comments()[0].attachments[0].file is None
-    assert [(p.kind, p.name) for p in record.problems] == [("symlink", cs[0].file_name(1))]
+    link = record.comments()[0].attachments[0].file
+    assert link is not None and link.is_symlink()  # passed through, never followed
+    assert [(p.kind, p.name) for p in record.problems] == [("symlink", "stray-link.pdf")]
 
 
 def test_bad_urls_are_unparsable_references(tmp_path: Path) -> None:
