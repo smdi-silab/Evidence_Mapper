@@ -13,7 +13,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T4:** Text extraction in `text.py`: normalization v1 (line endings, NFC, soft hyphens and non-breaking spaces, de-hyphenation, whitespace), PDF pages with the 20-character threshold, TXT with encoding fallback, comment bodies, exclusions with reasons, `pages.jsonl` rows. Tests: `test_ac4_*`, `test_ac5_*`. (covers FR-6, FR-7, AC-4, AC-5)
 - [x] **T5:** Freeze in `freeze.py`: next version number from `raw/` and `manifests/freezes/`, temporary folder and rename, read-only copies hashed while copying, symlink, outside-path and size checks, manifest rows, `items.jsonl`, posted-count precedence, selection labels, completeness report. Tests: `test_ac1_*`, `test_ac2_*`, `test_ac3_*`, `test_ac6_*`, `test_ac6a_*`, `test_ac7_*`. (covers FR-3, FR-4, FR-5, FR-7, FR-8, FR-8a, AC-1, AC-2, AC-3, AC-6, AC-6a, AC-7)
 - [x] **T6:** CLI: `import`, `attachment-links` and `collect-attachments`, with the plan's options. Tests for each command, including AC-7 through the CLI with DEBUG logging. (covers FR-1, FR-9)
-- [ ] **T7:** Docs: `data/README.md` (`sources/`; `raw/` subfolders `source/` and `files/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands; new paths in `test_gitignore.py`.
+- [x] **T7:** Docs: `data/README.md` (`sources/`; `raw/` subfolders `source/` and `files/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands; new paths in `test_gitignore.py`.
 - [ ] **T8:** Development run on EPA-HQ-OW-2017-0010 (the bulk-download CSV and the 30 hand-downloaded PDFs in `data/sources/`). Check that the manifest and completeness report hold metadata only, commit them, and record the results below. This docket fails DS-01, so this is not AC-8.
 - [ ] **T9 (blocked on DS-01):** AC-8: import the lead's download of the primary docket, check the outputs, commit the manifest and report, and record the results below.
 - [ ] **T10:** Register: pre-development task 6 status and any evidence for DS-01 and DS-02 (for example, campaign counts). Set the spec Status to Implemented after T9.
@@ -21,7 +21,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 ## Definition of done
 - [ ] Every acceptance criterion has a passing test (AC-8: manual, recorded below)
 - [ ] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass
-- [ ] `docs/architecture.md` updated
+- [x] `docs/architecture.md` updated
 - [ ] ADR written for any significant decision (none expected beyond ADR 0014)
 - [ ] Spec Status set to Implemented
 

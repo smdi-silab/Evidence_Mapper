@@ -18,6 +18,10 @@ IGNORED = [
     "data/cache/attachments/results.json",
     "data/cache/attachments/EPA-HQ-OAR-2099-0001/abc.pdf",
     "data/manual_pdfs/EPA-HQ-OAR-2099-0001/attachment_1.pdf",
+    "data/sources/EPA-HQ-OW-2099-0010/export.csv",
+    "data/sources/EPA-HQ-OW-2099-0010/attachments/EPA-HQ-OW-2099-0010-0003_attachment_1.pdf",
+    "data/raw/EPA-HQ-OW-2099-0010.v1/source/export.csv",
+    "data/extracted/EPA-HQ-OW-2099-0010.v1/pages.jsonl",
 ]
 TRACKED = [
     "data/README.md",
@@ -29,6 +33,7 @@ TRACKED = [
     "data/manifests/shortlist/shortlist-20990101T000000Z/run.json",
     "data/manifests/shortlist/shortlist-20990101T000000Z/pdf_urls.md",
     "data/manifests/shortlist/shortlist-20990101T000000Z/manual_text_layer.json",
+    "data/manifests/freezes/EPA-HQ-OW-2099-0010.v1.completeness.md",
 ]
 
 

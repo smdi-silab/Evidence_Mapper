@@ -8,6 +8,9 @@ The feasibility-spike pipeline for the Regulatory Evidence Mapper. See the repos
 
 - `uv run evidence-mapper shortlist-pdfs [--docket ID ...]`: list the URLs of the PDFs the latest complete run selected, as `pdf_urls.md` in the run folder. Reads the cache only; no key, no requests.
 - `uv run evidence-mapper measure-pdfs`: measure the text layer of PDFs saved by hand under `data/manual_pdfs/<docket-id>/`, and add `manual_text_layer.{json,md}` to the run folder.
+- `uv run evidence-mapper attachment-links <docket-id>`: write `data/sources/<docket-id>/links.html`, the attachment links from the bulk-download CSV, to click in a browser ([spec 004](../specs/004-import-and-freeze/spec.md)).
+- `uv run evidence-mapper collect-attachments <docket-id> [--from DIR]`: move downloaded attachments from `~/Downloads` (or `DIR`) into the source folder, by exact file name.
+- `uv run evidence-mapper import <docket-id> [--posted-count N] [--comments FILE --selection-note TEXT]`: freeze the docket into `data/raw/<docket-id>.v<n>/`, extract per-page text into `data/extracted/`, and write the manifest and completeness report to `data/manifests/freezes/`.
 
 ### Shortlist runs
 - A run stops cleanly when its request budget (default 800) or the API's rate-limit reserve is reached, writes what finished, and says so. Rerun the same command (about an hour later, once the hourly limit has recovered) to continue: cached responses cost nothing.

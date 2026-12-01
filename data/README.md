@@ -7,15 +7,22 @@ Everything here is gitignored except this README and `manifests/`. Comment text,
 ```
 data/
   manifests/                       TRACKED: IDs, hashes, settings; never comment text
-    freezes/<freeze-id>.jsonl      one row per document: IDs, SHA-256, selection reason, exclusions
+    freezes/<freeze-id>.jsonl      header + one row per item and file: IDs, SHA-256, statuses, reasons (spec 004)
+    freezes/<freeze-id>.completeness.md  what the freeze holds and what is missing
     splits/<split-id>.json         dev/holdout comment IDs and hashes; the holdout lock (AM-06)
     runs/<run-id>.json             model, prompt version, input and output hashes
     shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json,
                                    pdf_urls.md and manual_text_layer.{json,md} (FR-5a)
-  raw/<freeze-id>/                 IGNORED: as received from the source, never edited (ADR 0014)
-    api/                           raw Regulations.gov JSON, or the source's own metadata files
+  sources/<docket-id>/             IGNORED: what the lead downloaded; the import reads it (spec 004)
+    <any-name>.csv                 the Regulations.gov bulk download, exactly one CSV
+    attachments/                   files saved from the browser, named <comment-id>_attachment_<n>.<ext>
+    links.html                     written by attachment-links
+  raw/<freeze-id>/                 IGNORED: as received from the source, read-only, never edited (ADR 0014)
+    source/                        the source's metadata files (the CSV now; API JSON later)
     files/                         attachment copies (kept internally, DS-07)
-  extracted/<freeze-id>/           IGNORED: normalized per-page text JSONL
+  extracted/<freeze-id>/           IGNORED
+    items.jsonl                    normalized record, one row per docket item (holds comment bodies)
+    pages.jsonl                    normalized text per page with locators (normalization v1)
   annotations/                     IGNORED: contains quoted comment spans
     dev/
     holdout/                       never read while developing prompts, thresholds or rubrics (AM-06)
@@ -27,6 +34,7 @@ data/
 ```
 
 ## Rules
+- **Import a docket** with `uv run evidence-mapper import <docket-id>` (spec 004). `attachment-links` writes a page of links to click; `collect-attachments` moves the browser's downloads into `sources/<docket-id>/attachments/`.
 - **Freeze IDs** are `<docket-id>.v<n>`, for example `EPA-HQ-OAR-2021-0317.v1`.
 - **Any source, same freeze.** A manual download, the API or a later agency feed enters through a source adapter; the freeze manifest records which (ADR 0014).
 - **Attachment copies** may be kept here for analysis (DS-07), never committed. Demos show short excerpts with links to Regulations.gov, after the organizational copyright check.
