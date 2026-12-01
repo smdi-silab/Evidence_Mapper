@@ -16,6 +16,13 @@ Package skeleton (spec 001):
 - `evidence_mapper/log.py`: logging to stderr under SP-01, with a redaction filter for secret settings as a backstop.
 - One module per stage: `acquisition`, `extraction`, `canonicalization`, `retrieval`, `classification`, `evaluation`.
 
+Acquisition (`evidence_mapper/acquisition/`, a package since spec 003):
+- `regulations_gov.py`: read-only Regulations.gov v4 client. The key goes only in the `X-Api-Key` header to `api.regulations.gov`. A request budget, a minimum interval between requests, a stop at an `X-Ratelimit-Remaining` reserve, and 429 handling (stop or wait) keep it inside the hourly limit. Every 200 response is cached on disk under `data/cache/regulations_gov/`, so a rerun repeats no finished request. A separate download client for `downloads.regulations.gov` never carries the key.
+- `shortlist.py`: the docket shortlist in four phases: discover EPA final rules in a date range (with title and subtype exclusions), count posted comments per docket, list documents for dockets in the comment range (final rule present, RTC candidates by title), then sample comments for the top N (attachment formats, restricted and downloadable attachments, `duplicateComments`, text layer).
+- `pdf_text.py`: text-layer check with PyMuPDF. Each sampled PDF is downloaded, measured and deleted; only page counts, size and SHA-256 are kept.
+- `report.py`: writes `shortlist.jsonl`, `summary.md` and `run.json` (metadata only) to `data/manifests/shortlist/<run-id>/`, which is committed as evidence for DS-01.
+- Command: `evidence-mapper shortlist` (spec 003). Spec 004 (fetch and freeze) will reuse the client.
+
 ```text
 Regulations.gov API (read-only)
   -> 1. Docket shortlist          candidate EPA dockets with comment counts, attachment types, RTC availability

@@ -15,14 +15,14 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T6:** Phase 4 in `shortlist.py`: seeded sample of comment IDs, attachment details, format tallies, share with attachments, share with download links, restricted and downloadable attachment counts, summed `duplicateComments`, PDF selection with the size cap, text-layer figures per docket. Tests on fixtures. (covers FR-4, FR-5)
 - [x] **T7:** `report.py`: `shortlist.jsonl`, `summary.md` and `run.json` under `data/manifests/shortlist/<run-id>/`, with request and download counts, `stopped_early` and reason, options, patterns, threshold and caveats. Incomplete dockets are marked by phase. Tests: `test_ac1_fixture_dockets_produce_expected_table`, `test_ac5_budget_caps_requests_and_reports_it`, `test_ac7_no_comment_or_attachment_text_or_key_in_outputs`. (covers FR-8, AC-1, AC-5, AC-7)
 - [x] **T8:** `evidence-mapper shortlist` command in `cli.py` with the plan's options and defaults. It checks the key first, catches `BudgetExhausted` and 429 stops, and prints the output paths and request use. Test: `test_ac8_shortlist_without_key_exits_nonzero_naming_variable`. (covers FR-1, AC-8)
-- [ ] **T9:** Docs: `data/README.md` (`cache/`, `manifests/shortlist/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands. Add the new paths to `test_gitignore.py`. (covers plan, Data layout and docs)
+- [x] **T9:** Docs: `data/README.md` (`cache/`, `manifests/shortlist/`), `docs/architecture.md`, `pipeline/README.md`, `CLAUDE.md` Commands. Add the new paths to `test_gitignore.py`. (covers plan, Data layout and docs)
 - [ ] **T10:** Live run (AC-9). Before running, estimate the request count from T1's measurement and confirm it with you. Run with the defaults, rerunning after an hour if the budget stops it. Check that the outputs contain metadata only, then commit `data/manifests/shortlist/<run-id>/`. Record the results below. (covers AC-9)
 - [ ] **T11:** Register: mark pre-development task 5 done; add the shortlist evidence to A-01 and A-02; note the PyMuPDF AGPL license next to DS-04. DS-01 stays Open for the people to decide (register task 7). Set the spec Status to Implemented. (covers spec Related)
 
 ## Definition of done
 - [ ] Every acceptance criterion has a passing test (AC-9: manual, recorded below)
 - [ ] `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` pass (no type checker in scope; see plan 001)
-- [ ] `docs/architecture.md` updated
+- [x] `docs/architecture.md` updated
 - [ ] ADR written for any significant decision (none expected; PyMuPDF licensing goes to the register)
 - [ ] Spec Status set to Implemented
 

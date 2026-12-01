@@ -14,12 +14,18 @@ IGNORED = [
     "data/annotations/holdout/labels.jsonl",
     "data/runs/run-001/claims.jsonl",
     "data/anything-new/file.txt",
+    "data/cache/regulations_gov/ab/abcdef.json",
+    "data/cache/attachments/results.json",
+    "data/cache/attachments/EPA-HQ-OAR-2099-0001/abc.pdf",
 ]
 TRACKED = [
     "data/README.md",
     "data/manifests/freezes/EPA-HQ-OAR-2021-0317.v1.jsonl",
     "data/manifests/splits/split-v1.json",
     "data/manifests/runs/run-001.json",
+    "data/manifests/shortlist/shortlist-20990101T000000Z/shortlist.jsonl",
+    "data/manifests/shortlist/shortlist-20990101T000000Z/summary.md",
+    "data/manifests/shortlist/shortlist-20990101T000000Z/run.json",
 ]
 
 

@@ -10,6 +10,7 @@ data/
     freezes/<freeze-id>.jsonl      one row per document: IDs, SHA-256, selection reason, exclusions
     splits/<split-id>.json         dev/holdout comment IDs and hashes; the holdout lock (AM-06)
     runs/<run-id>.json             model, prompt version, input and output hashes
+    shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json
   raw/<freeze-id>/                 IGNORED: as fetched, never edited
     api/                           raw Regulations.gov JSON
     files/                         downloaded attachments
@@ -18,10 +19,14 @@ data/
     dev/
     holdout/                       never read while developing prompts, thresholds or rubrics (AM-06)
   runs/<run-id>/                   IGNORED: stage outputs as JSONL
+  cache/                           IGNORED: working files, not a freeze; safe to delete
+    regulations_gov/               API response cache (holds comment text); makes reruns free
+    attachments/                   sampled PDFs (deleted after measuring) and results.json
 ```
 
 ## Rules
 - **Freeze IDs** are `<docket-id>.v<n>`, for example `EPA-HQ-OAR-2021-0317.v1`.
 - **Never re-fetch, edit or overwrite** anything under `raw/` or `extracted/`. A correction becomes a new freeze (`.v2`) next to the old one.
 - The stage that writes a folder creates it. Only `manifests/` exists in a fresh clone.
+- **`cache/` is not a freeze.** Nothing in it may be used as spike data. Spec 004 fetches the chosen docket from scratch into `raw/` (ADR 0007).
 - The location can be changed with `EVIDENCE_MAPPER_DATA_DIR`.
