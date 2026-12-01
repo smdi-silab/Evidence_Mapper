@@ -82,8 +82,8 @@ The lead downloaded the PDFs listed in `pdf_urls.md` in a browser. `measure-pdfs
 | EPA-HQ-OPPT-2020-0642 (TCE) | 5 of 5 | 221/231 (96%) | 5/5 |
 | EPA-HQ-OAR-2002-0085 (coke ovens) | 5 of 5 | 5/5 | 5/5 |
 | EPA-HQ-OAR-2003-0051 (coke ovens) | 5 of 5 | 5/5 | 5/5 |
-| EPA-HQ-OAR-2021-0668 (ozone transport) | 0 of 5 (not downloaded) | n/a | n/a |
+| EPA-HQ-OAR-2021-0668 (ozone transport) | 5 of 5 | 299/317 (94%) | 4/5 |
 
-- **All 15 measured PDFs have a text layer.** None needed OCR in this sample (D-02). With 5 PDFs per docket this is indicative only.
+- **19 of 20 PDFs are mostly text.** The exception is a 17-page scan in the ozone docket (EPA-HQ-OAR-2021-0668-0320, 0/17 pages with text), which would be excluded under D-02. With 5 PDFs per docket this is indicative only.
 - **The coke-oven PDFs are short.** Every one is a single page of 91–257 words (3–4 KB). The similar lengths may point to form letters. That needs campaign detection (DS-02) to confirm, so it is noted as a question, not a finding. TCE's PDFs run to 2–194 pages.
-- **The ozone docket is incomplete.** Its 5 PDFs weren't downloaded. Downloading them into `data/manual_pdfs/EPA-HQ-OAR-2021-0668/` and rerunning `measure-pdfs` updates the figures.
+- **The ozone PDFs arrived later** and were measured in a second `measure-pdfs` run, which rewrote the same two files.
