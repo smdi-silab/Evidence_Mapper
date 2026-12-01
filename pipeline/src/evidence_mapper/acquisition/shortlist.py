@@ -20,12 +20,13 @@ import logging
 import random
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from enum import IntEnum
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, computed_field, field_serializer
 
 from evidence_mapper.acquisition.pdf_text import (
     PdfStatus,
@@ -91,6 +92,17 @@ class Phase(IntEnum):
     COUNTED = 2
     DOCUMENTS = 3
     SAMPLED = 4
+
+    @property
+    def label(self) -> str:
+        return self.name.lower()
+
+
+Progress = Callable[[str], None]
+
+
+def _no_progress(message: str) -> None:
+    pass
 
 
 class FinalRuleDoc(BaseModel):
@@ -194,6 +206,10 @@ class DocketRow(BaseModel):
     phase_completed: Phase = Phase.DISCOVERED
     error: str | None = None
     sample: SampleSummary | None = None
+
+    @field_serializer("phase_completed")
+    def _phase_label(self, phase: Phase) -> str:
+        return phase.label
 
     @property
     def latest_final_rule_date(self) -> str:
@@ -487,13 +503,20 @@ def rank(state: ShortlistState) -> None:
 
 
 def run_phases_1_to_3(
-    client: RegulationsGovClient, state: ShortlistState, page_size: int = PAGE_SIZE
+    client: RegulationsGovClient,
+    state: ShortlistState,
+    page_size: int = PAGE_SIZE,
+    progress: Progress = _no_progress,
 ) -> None:
     """Run discovery, counting and documents, then rank. Stops cleanly on `ApiStop`."""
     try:
         if not state.discovery.complete:
+            progress("phase 1: discovering EPA final rules")
             discover(client, state, page_size)
+        progress(f"phase 2: counting comments for {len(state.rows)} dockets")
         count_comments(client, state)
+        in_range = sum(1 for r in state.rows.values() if r.in_comment_range)
+        progress(f"phase 3: listing documents for {in_range} dockets in the comment range")
         list_documents(client, state, page_size)
     except ApiStop as stop:
         state.stop_reason = stop.reason
@@ -686,12 +709,14 @@ def run_shortlist(
     work_dir: Path,
     state: ShortlistState,
     page_size: int = PAGE_SIZE,
+    progress: Progress = _no_progress,
 ) -> None:
     """All four phases. Phase 4 runs only when phases 1-3 finished, because a partial ranking
     could spend the sample budget on dockets that later drop out of the top N."""
-    run_phases_1_to_3(client, state, page_size)
+    run_phases_1_to_3(client, state, page_size, progress)
     if state.stopped_early:
         return
+    progress(f"phase 4: sampling comments for the top {len(state.top_rows())} dockets")
     try:
         sample_top(client, downloader, store, work_dir, state, page_size)
     except ApiStop as stop:
