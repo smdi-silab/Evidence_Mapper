@@ -19,7 +19,7 @@ Claude Code should treat only Decided entries as binding. Recommended entries be
 
 ## Decisions already made
 
-Five decisions are settled; D-05 is waiting on Bedrock access.
+Six decisions are settled; D-05 (Bedrock access) was settled on 2026-12-02.
 
 | ID | Decision | Rationale | Spec impact | Status | Captured in |
 | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Five decisions are settled; D-05 is waiting on Bedrock access.
 | D-02 | Text-extractable PDF attachments are in scope for the spike sample. Scanned PDFs needing OCR stay out. | Substantive EPA comments often sit in attachments; a text-field-only sample would be skewed toward short or form comments. | §7.4.2 amended; §3.2 OCR exclusion unchanged. | Decided | Register → fetch-and-freeze spec (future) |
 | D-03 | Target narrower EPA actions in the 300–1,000 comment range rather than major rules. | Major rules draw tens of thousands of mostly campaign comments. | §1, §7.4.1, §9.1. A DOT docket stays the backup option. **Amended 2026-12-01 (ADR 0015):** applies to the larger docket after the spike; the spike itself uses EPA-HQ-OW-2017-0010 (139 posted comments). **Amendment withdrawn 2026-12-01 (ADR 0016):** the spike docket EPA-HQ-OW-2023-0222 has 443 posted comments, so the range applies to the spike again. | Decided | Register → spec 003 (docket shortlist); ADR 0015; ADR 0016; project description |
 | D-04 | Work split: Claude (chat) produces design artifacts and analyzes results; Claude Code builds the repo, acquires data and runs models. | The chat sandbox cannot reach api.regulations.gov or Bedrock. | None. | Decided | CLAUDE.md (spike guardrails) |
-| D-05 | Bedrock account access for development. | Access request pending. | Gates any Bedrock run; see MI-04 for interim work. | Blocked | architecture.md (blocker) |
+| D-05 | Bedrock account access for development. | Access request pending. | Gates any Bedrock run; see MI-04 for interim work. **Granted (2026-12-02):** the lead confirmed access; AWS profile `silab`, region us-east-1. A read-only `aws bedrock list-foundation-models` lists on-demand open-weight families including gpt-oss (20B, 120B), Llama 3 (8B, 70B), Qwen3 (32B, Next 80B), Mistral, Gemma 3 and others. A first model invocation has not been run yet. | Decided | architecture.md |
 | D-06 | Dockets are ingested through source adapters: local import of manually downloaded files first, the Regulations.gov API as one source among several, agency ETL or data-lake feeds after the gate. One shared freeze step; downstream stages read only frozen data. (Decided 2026-12-01.) | An agency deployment would likely receive comments through its own feeds, not the public API; the lead can download spike dockets directly. | None to semantics. §7.4's fetch step may use a manual download; DS-01 still governs docket choice. | Decided | ADR 0014; architecture.md |
 
 ## Data acquisition and sampling
@@ -98,10 +98,10 @@ D-01 means every model in the pipeline, including embeddings, must be open-weigh
 
 | ID | Question | Options | Recommendation | Status | Captured in |
 | --- | --- | --- | --- | --- | --- |
-| MI-01 | Which open-weight models are candidates? | Bedrock's catalog of open-weight families (e.g., Llama, Mistral, Qwen, gpt-oss; availability varies by region and changes). | Shortlist 2–3 models of different sizes once access is granted; select on the development set only. Prefer permissive licenses (e.g., Apache 2.0); check custom licenses such as Llama's for government-use and redistribution terms. | Blocked | Register (Blocked) |
+| MI-01 | Which open-weight models are candidates? | Bedrock's catalog of open-weight families (e.g., Llama, Mistral, Qwen, gpt-oss; availability varies by region and changes). | Shortlist 2–3 models of different sizes once access is granted; select on the development set only. Prefer permissive licenses (e.g., Apache 2.0); check custom licenses such as Llama's for government-use and redistribution terms. | Open | Register (Open; unblocked 2026-12-02 by D-05) |
 | MI-02 | How is structured output enforced? | Native JSON/tool mode; validation + bounded retry; constrained decoding. | Validation against the Pydantic schema with bounded retry on Bedrock; constrained decoding (e.g., vLLM guided JSON) when local. Schema-validity rate is logged per runtime. | Recommended | ADR 0005 |
 | MI-03 | Which embedding model? | Bedrock-hosted embeddings (some are proprietary); self-hosted open model. | Self-hosted open embedding model from the start (sentence-transformers class). It runs on CPU, avoids a proprietary dependency and works before Bedrock access arrives. | Recommended | ADR 0004 |
-| MI-04 | What can run before Bedrock access? | Wait; run the same open weights locally (Ollama/vLLM); use another host. | Provider-agnostic client interface now; develop against a small open-weight model locally. Results from interim runs are development only and never count toward the gate. | Open | Register (Open); ADR 0005 (interface); CLAUDE.md (interim results rule) |
+| MI-04 | What can run before Bedrock access? | Wait; run the same open weights locally (Ollama/vLLM); use another host. | Provider-agnostic client interface now; develop against a small open-weight model locally. Results from interim runs are development only and never count toward the gate. **Moot (2026-12-02):** Bedrock access arrived before any interim development, so development runs on Bedrock; local runs remain for the MI-06 parity test (MI-05). The interim-results rule still applies to any local or Claude runs. | Decided | Register (Open); ADR 0005 (interface); CLAUDE.md (interim results rule) |
 | MI-05 | What hardware will a local deployment have? | CPU-only server; single GPU (24–48 GB); multi-GPU. | Needed from the lead: it bounds feasible model size and the cost-per-1,000-comments projection. | Open | Register (Open) |
 | MI-06 | Will Bedrock and local runs behave the same? | Assume parity; test parity. | Test it: same weights and precision, one parity run on a holdout slice before the gate. Quantized local models are evaluated as separate variants. | Decided | Register (evaluation method); decided 2026-12-01 (experiment design v0.1 §10) |
 | MI-07 | How is run-to-run stability handled? | Single run; repeated runs. | Temperature 0, fixed seeds where supported, three repeat runs on the holdout; report cluster and pair-label agreement across runs. | Decided | Register (evaluation method); decided 2026-12-01 (experiment design v0.1 §10) |
@@ -159,13 +159,13 @@ Before building the spike pipeline, run a small manual pilot (8–12 comments, a
 
 ## Pre-development work
 
-Most of this can proceed before Bedrock access arrives; only model selection and gate-counting runs are blocked on it. Development of the pipeline itself starts once items 1–6 are done.
+Bedrock access arrived on 2026-12-02 (D-05), so model selection and gate-counting runs are no longer blocked. Development of the pipeline itself starts once items 1–6 are done.
 
 **Project lead**
 
 - [ ] 1\. Mark each Recommended entry Decided, or comment with changes. *(2026-12-01: the entries the rubric and experiment design depend on are Decided: DS-02, DS-03, AM-01 to AM-09, TX-01 to TX-07, MI-06, MI-07; ADR 0008 and ADR 0010 Accepted. Others remain.)*
-- [ ] 2\. Answer the Open entries: ~~DS-01~~ (decided 2026-12-01, ADR 0015; revised ADR 0016), ~~DS-07~~ (decided 2026-12-01, ADR 0014), AM-10, MI-04, MI-05, ~~SP-03~~ (decided 2026-11-24, ADR 0012).
-- [ ] 3\. Obtain an organizational api.data.gov key; chase Bedrock access and ask which open-weight models are enabled in your region.
+- [ ] 2\. Answer the Open entries: ~~DS-01~~ (decided 2026-12-01, ADR 0015; revised ADR 0016), ~~DS-07~~ (decided 2026-12-01, ADR 0014), AM-10, ~~MI-04~~ (moot 2026-12-02, D-05), MI-05, MI-01 (unblocked), ~~SP-03~~ (decided 2026-11-24, ADR 0012).
+- [ ] 3\. Obtain an organizational api.data.gov key; ~~chase Bedrock access and ask which open-weight models are enabled in your region~~ *(Bedrock granted 2026-12-02, D-05)*.
 - [ ] 4\. Confirm the second annotator and their available days.
 
 **Claude Code**

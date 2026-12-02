@@ -53,7 +53,7 @@ Regulations.gov API (read-only)
 | Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |
 | Annotation | To be decided (AM-10; Label Studio recommended) | Self-hostable. Must be permitted on the network. |
 
-**Blocker:** AWS Bedrock account access is pending (D-05). Until it arrives, model selection (MI-01) and any run that counts toward the gate are blocked. Whether to develop against a local model in the meantime is still open (MI-04).
+**Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) is unblocked and is made on the development set only. MI-04 is moot: development runs on Bedrock.
 
 ## Portability
 D-01 requires that the app can be hosted on local hardware, not only in AWS. Rules that follow from that:

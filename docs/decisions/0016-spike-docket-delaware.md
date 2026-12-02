@@ -28,7 +28,8 @@ The lead picked EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic
 
 ## Consequences
 - **Larger holdout denominators.** With about 443 comments, the AM-05 minimums are more likely to be reached. This is not guaranteed: the number of genuine conflicts depends on the content, and is measured during annotation.
-- **Annotation waits for the freeze.** The bulk download takes about a day to arrive. After it arrives:
+- **Freeze done (2026-12-02):** `EPA-HQ-OW-2023-0222.v1` is complete: 443 of 443 comments and 80 of 80 attachment files. 56 of 63 PDFs (89%) have text, which meets DS-01's 80% threshold, and 643 of 753 pages have text. Seven scanned PDFs aren't annotated; one is 55 pages long.
+- **Annotation waited for the freeze.** The bulk download takes about a day to arrive. After it arrives:
   1. Run `attachment-links`.
   2. Download the 80 attachment links in a browser.
   3. Run `collect-attachments`, then `import`.
