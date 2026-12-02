@@ -1,0 +1,27 @@
+# Tasks 005: Cluster near-duplicates and lock the holdout split
+
+- **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
+- **Status:** In progress
+
+Work top to bottom, one task at a time. Check off each task when its code and tests are done.
+Each task names the requirements (FR) or acceptance criteria (AC) it covers.
+
+## Tasks
+- [ ] **T1:** Package skeleton (`evidence_mapper.split`) and a frozen fixture docket for tests (built with `fake_docket` and the real import). Clustering text and exact keys. (covers FR-1, FR-2, AC-1)
+- [ ] **T2:** Bottom-k MinHash: shingles, keyed hashing, sketches, estimate, exact pruning bound. (covers FR-3)
+- [ ] **T3:** Merges in falling-similarity order with cannot-link (also through a third comment), cluster IDs and representatives. (covers FR-3, FR-6, AC-2, AC-3)
+- [ ] **T4:** `split sweep` command and the committed sweep report. (covers FR-4, FR-14)
+- [ ] **T5:** `split review`: band pairs with exact Jaccard, local escaped HTML, committed review file that keeps earlier decisions. (covers FR-5, FR-14)
+- [ ] **T6:** `split headings`: table of contents or font-size headings to a local file; committed sections file. (covers FR-10, FR-14)
+- [ ] **T7:** Strata with the explicit subtype table (built from the freeze's subtypes); seeded 40/60 split with controlled rounding; annotation order and targets. (covers FR-7, FR-8, FR-9, AC-5)
+- [ ] **T8:** `split make`: enforce review and sections files, write the manifest with exclusive create, git and design hashes. (covers FR-11, FR-12 lock, FR-14, AC-4, AC-6, AC-10)
+- [ ] **T9:** `split verify` and the lookup function. (covers FR-12, FR-13, AC-7, AC-9)
+- [ ] **T10:** Privacy and frozen-data tests (sentinels with DEBUG logging; text only in ignored paths; frozen trees unchanged). Docs: `data/README.md`, `pipeline/README.md`, `docs/architecture.md`, `CLAUDE.md` Commands. (covers AC-8, NFRs)
+- [ ] **T11:** Manual run on `EPA-HQ-OW-2023-0222.v1` with the lead: sweep, threshold choice, review, headings and sections, make, verify; commit the split manifest (the lock).
+
+## Definition of done
+- [ ] Every acceptance criterion has a passing test
+- [ ] Lint and type checks pass
+- [ ] `docs/architecture.md` updated if the architecture changed
+- [ ] ADR written for any significant decision
+- [ ] Spec Status set to Implemented

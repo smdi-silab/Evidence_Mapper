@@ -1,7 +1,7 @@
 # Plan 005: Cluster near-duplicates and lock the holdout split
 
 - **Spec:** [spec.md](spec.md)
-- **Status:** Draft
+- **Status:** Approved (2026-12-02)
 
 ## Approach
 This plan works entirely offline, from the frozen `EPA-HQ-OW-2023-0222.v1` (spec 004), and calls no model. A new pipeline package, `evidence_mapper.split`, adds five commands, run in this order:

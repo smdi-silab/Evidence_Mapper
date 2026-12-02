@@ -45,7 +45,7 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
 - **FR-2 Exact grouping.** Comments whose normalized clustering text **and** set of attachment file hashes are identical form one group. Body text alone never groups comments (experiment design §2.1).
 - **FR-3 Near-duplicate grouping.**
   - Groups are merged when their texts' MinHash similarity estimate reaches a threshold.
-  - The shingle size, number of permutations, threshold and seed are parameters, and each is recorded.
+  - The shingle size, sketch size (bottom-k MinHash; approved with the plan, 2026-12-02), threshold and seed are parameters, and each is recorded.
   - Clusters are the connected components of those merges.
 - **FR-4 Threshold sweep.**
   - A command reports, for a list of thresholds, the number of clusters, the cluster sizes and the merges added at each step.
@@ -82,7 +82,7 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
   - Scanned attachments (no text layer) aren't listed and are excluded.
 - **FR-11 Split manifest.** One JSON file, `data/manifests/splits/<split-id>.json`, records:
   - the freeze ID and the freeze manifest's SHA-256;
-  - all parameters (shingle size, permutations, threshold, seeds, stratum rules, annotation targets);
+  - all parameters (shingle size, sketch size, threshold, seeds, stratum rules, annotation targets);
   - the review file's and sections file's SHA-256;
   - the git commit of the code and of `docs/experiment-design.md`;
   - for every cluster: its ID, representative ID, member IDs, the SHA-256 of each member's clustering text and the attachment hashes, its stratum, its side, its position in its side's order, and its selected sections.
