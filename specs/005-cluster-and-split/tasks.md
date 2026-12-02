@@ -15,7 +15,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T6:** `split headings`: table of contents or font-size headings to a local file; committed sections file. (covers FR-10, FR-14)
 - [x] **T7:** Strata with the explicit subtype table (built from the freeze's subtypes); seeded 40/60 split with controlled rounding; annotation order and targets. (covers FR-7, FR-8, FR-9, AC-5)
 - [x] **T8:** `split make`: enforce review and sections files, write the manifest with exclusive create, git and design hashes. (covers FR-11, FR-12 lock, FR-14, AC-4, AC-6, AC-10)
-- [ ] **T9:** `split verify` and the lookup function. (covers FR-12, FR-13, AC-7, AC-9)
+- [x] **T9:** `split verify` and the lookup function. (covers FR-12, FR-13, AC-7, AC-9)
 - [ ] **T10:** Privacy and frozen-data tests (sentinels with DEBUG logging; text only in ignored paths; frozen trees unchanged). Docs: `data/README.md`, `pipeline/README.md`, `docs/architecture.md`, `CLAUDE.md` Commands. (covers AC-8, NFRs)
 - [ ] **T11:** Manual run on `EPA-HQ-OW-2023-0222.v1` with the lead: sweep, threshold choice, review, headings and sections, make, verify; commit the split manifest (the lock).
 

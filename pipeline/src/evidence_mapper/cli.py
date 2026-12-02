@@ -702,5 +702,26 @@ def split_make_command(
     typer.echo(f"Wrote {path}. Commit it: that commit is the lock.")
 
 
+@split_app.command("verify")
+def split_verify_command(
+    ctx: typer.Context,
+    split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
+) -> None:
+    """Check a split manifest against the freeze, by hashes only (FR-12). Exit 1 if any differ."""
+    settings: Settings = ctx.obj
+    try:
+        report = split_manifest.verify_split(settings.data_dir, split_id)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    if report.ok:
+        typer.echo(f"Split {split_id}: OK ({report.checked_comments} comments checked)")
+        return
+    typer.echo(f"Split {split_id}: {len(report.problems)} problems", err=True)
+    for problem in report.problems:
+        typer.echo(f"  {problem}", err=True)
+    raise typer.Exit(code=1)
+
+
 def main() -> None:
     app()

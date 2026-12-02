@@ -335,3 +335,67 @@ def _counts(freeze: Freeze, index: GroupIndex, records: list[ClusterRecord]) -> 
         "sides": sides,
         "strata": dict(sorted(per_stratum.items())),
     }
+
+
+# Verify
+
+
+class VerifyReport(BaseModel):
+    split_id: str
+    checked_comments: int
+    problems: list[str]
+
+    @property
+    def ok(self) -> bool:
+        return not self.problems
+
+
+def load_manifest(path: Path) -> SplitManifest:
+    if not path.is_file():
+        raise SplitInputError(f"No split manifest at {path}")
+    try:
+        return SplitManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValueError as err:
+        raise SplitInputError(f"Split manifest {path} is not valid: {err}") from None
+
+
+def verify_split(data_dir: Path, split_id: str) -> VerifyReport:
+    """Recompute hashes from the freeze and compare them with the manifest (FR-12).
+
+    Reads clustering text only to hash it; reports differences by comment ID.
+    """
+    m = load_manifest(split_path(splits_dir(data_dir), split_id))
+    freeze = load_freeze(data_dir, m.freeze_id)
+    problems: list[str] = []
+    if freeze.manifest_sha256 != m.freeze_manifest_sha256:
+        problems.append(f"freeze manifest {freeze.manifest_path.name}: SHA-256 differs")
+    texts = clustering_texts(freeze)
+    seen: Counter[str] = Counter()
+    for cluster in m.clusters:
+        for member in cluster.members:
+            cid = member.comment_id
+            seen[cid] += 1
+            comment = freeze.comments.get(cid)
+            if comment is None:
+                problems.append(f"{cid}: in the split but not in the freeze")
+                continue
+            if texts[cid].text_sha256 != member.clustering_text_sha256:
+                problems.append(f"{cid}: clustering text SHA-256 differs")
+            for att, recorded in zip(comment.attachments, member.attachment_sha256, strict=False):
+                if att.file is None:
+                    if recorded != attachment_key(att):
+                        problems.append(f"{cid}: attachment {att.n} differs from the split")
+                    continue
+                path = freeze.files_dir / att.file
+                if not path.is_file():
+                    problems.append(f"{cid}: attachment {att.n} file is missing")
+                elif sha256_file(path) != recorded:
+                    problems.append(f"{cid}: attachment {att.n} file SHA-256 differs")
+            if len(comment.attachments) != len(member.attachment_sha256):
+                problems.append(f"{cid}: attachment count differs")
+    for cid in sorted(freeze.comments):
+        if seen[cid] == 0:
+            problems.append(f"{cid}: in the freeze but in no cluster")
+        elif seen[cid] > 1:
+            problems.append(f"{cid}: in {seen[cid]} clusters")
+    return VerifyReport(split_id=split_id, checked_comments=sum(seen.values()), problems=problems)
