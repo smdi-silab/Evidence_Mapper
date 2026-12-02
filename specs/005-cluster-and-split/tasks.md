@@ -7,7 +7,7 @@ Work top to bottom, one task at a time. Check off each task when its code and te
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 
 ## Tasks
-- [ ] **T1:** Package skeleton (`evidence_mapper.split`) and a frozen fixture docket for tests (built with `fake_docket` and the real import). Clustering text and exact keys. (covers FR-1, FR-2, AC-1)
+- [x] **T1:** Package skeleton (`evidence_mapper.split`) and a frozen fixture docket for tests (built with `fake_docket` and the real import). Clustering text and exact keys. (covers FR-1, FR-2, AC-1)
 - [ ] **T2:** Bottom-k MinHash: shingles, keyed hashing, sketches, estimate, exact pruning bound. (covers FR-3)
 - [ ] **T3:** Merges in falling-similarity order with cannot-link (also through a third comment), cluster IDs and representatives. (covers FR-3, FR-6, AC-2, AC-3)
 - [ ] **T4:** `split sweep` command and the committed sweep report. (covers FR-4, FR-14)
