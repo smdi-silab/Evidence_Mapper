@@ -26,7 +26,7 @@
 
 ### 2.1 What the source holds (from the bulk-download CSV's metadata; no comment text was read)
 
-Measured 2026-12-01 from `data/sources/EPA-HQ-OW-2023-0222/` before the freeze. Page counts, text-layer figures and attachment hashes come from the freeze manifest and are added here once it exists.
+Measured 2026-12-01 from `data/sources/EPA-HQ-OW-2023-0222/`. The attachment rows are from the freeze manifest `data/manifests/freezes/EPA-HQ-OW-2023-0222.v1.jsonl` (2026-12-02), which is complete: 443 of 443 comments and 80 of 80 attachment files.
 
 | Measure | Value |
 |---|---|
@@ -35,6 +35,10 @@ Measured 2026-12-01 from `data/sources/EPA-HQ-OW-2023-0222/` before the freeze. 
 | Exact-duplicate bodies (comments without attachments) | groups of 6, 2, 2, 2 and 2, so **at most about 434 distinct submissions**. Attachment hashes may merge more, and MinHash (ADR 0008) may find near-duplicates |
 | Comments with attachments | 58: 37 with one, 20 with two, 1 with three |
 | Attachments | 64 distinct. 63 are available as PDF, and 16 of those are also offered as DOCX or JPG. 1 is XLSX only, which isn't extracted (spec 004). None are restricted |
+| PDF text layer | 56 of 63 PDFs extracted (89%); 643 of 753 pages have text (85%) |
+| PDFs with no text layer (not annotated) | 7: six of 1 to 3 pages, and one of 55 pages (comment -0319). One has a JPG copy, which isn't extracted either |
+| PDFs with some pages lacking text | 4: 26 of 27, 97 of 100, 11 of 12 and 124 of 164 pages with text |
+| PDFs over 15 pages (DS-03) | 10: 21, 25, 27, 44, 48, 51, 54, 55 (scanned), 100 and 164 pages |
 | Body length (all 443) | < 200 characters: 142 (92 of them with no attachment); 200 to 1,000: 204; 1,000 to 5,000: 97; over 5,000: none |
 | Body text volume | about 305,700 characters |
 | Submitter subtype (posted) | 394 public, 25 local government, 13 company or organization, 5 mass-mail campaign, 4 state government, 1 federal government, 1 late |
@@ -92,7 +96,7 @@ The current plan pilots the rubric on 5 comments and then locks the holdout. But
 | 8 | Claude Code + annotators | Pool (§5.3) | Pass 3 labels, blind to source |
 | 9 | Claude (chat) + team | Everything | Scorecard, error taxonomy, gate report (SiLab §7.9) |
 
-**Annotation budget (A-05; an assumption until Task 10 times it).** A random 100 holdout clusters carry about 23% of roughly 305,000 body characters, about 25 page-equivalents at about 2,900 characters a page. They also carry attachments from about 13 comments: perhaps 100 pages with long attachments capped at 15 pages, but page counts come from the freeze. That makes about 125 page-equivalents in all. At 4 to 6 minutes a page for pass 1, that's 8 to 12 hours per annotator, plus adjudication. Pass 3 is estimated at 400 to 600 pairs (§5.3). If Task 10's timing projects past the spike window, the stopping rule in §3.2 applies: fewer clusters, still random. If it projects well inside the window, the holdout prefix may be extended in order, decided before holdout annotation starts.
+**Annotation budget (A-05; an assumption until Task 10 times it).** A random 100 holdout clusters carry about 23% of roughly 305,000 body characters, about 25 page-equivalents at about 2,900 characters a page. They also carry attachments from about 13 comments. The freeze holds 643 text pages, and 9 extracted PDFs run past 15 pages; with long attachments capped at 15 pages, a random 23% share comes to roughly 70 to 100 pages. That makes about 125 page-equivalents in all. At 4 to 6 minutes a page for pass 1, that's 8 to 12 hours per annotator, plus adjudication. Pass 3 is estimated at 400 to 600 pairs (§5.3). If Task 10's timing projects past the spike window, the stopping rule in §3.2 applies: fewer clusters, still random. If it projects well inside the window, the holdout prefix may be extended in order, decided before holdout annotation starts.
 
 ---
 
@@ -247,5 +251,5 @@ The gate report contains everything in SiLab §7.9, plus:
 3. **Holdout annotation is sequential** (§3.3, option a): prompt and threshold work finishes on dev and every config is frozen before holdout annotation starts. This is the safe choice whichever annotator ends up reviewing model output. Switching to parallel needs a recorded decision before holdout annotation.
 4. **The 60% holdout share** (§3.2), the annotated sample sizes (§3.2 step 5), and the proposed minimums and coverage floor (§6.2, §8.1) are adopted.
 5. **No expected outcome** (§8.3). This replaces v0's "expected NARROW reading", which belonged to the first docket.
-6. **Still open:** Task 9a (keep it, or fold it into dev annotation), and the Bedrock housekeeping (MI-04, D-05, MI-01). The register still records Bedrock access as pending, so those entries change only once access is confirmed.
+6. **Still open:** Task 9a (keep it, or fold it into dev annotation). The Bedrock housekeeping is done (2026-12-02): D-05 Decided, MI-04 moot, MI-01 unblocked.
 7. **The 117-unique correction for ADR 0015 is moot:** ADR 0016 supersedes ADR 0015.
