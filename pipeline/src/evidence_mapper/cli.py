@@ -588,13 +588,16 @@ def split_review_command(
 ) -> None:
     """Put borderline pairs up for review at a threshold (FR-5).
 
-    Writes the side-by-side texts to data/work/splits/<freeze-id>/ (local, gitignored) and
-    adds the pairs to data/manifests/splits/<freeze-id>.review.json (committed), keeping
-    earlier decisions. Mark each pair "same" or "different" in that file.
+    Lists the merges that would join two clusters and the closest near-miss between
+    clusters, at the current decisions. Writes the side-by-side texts to
+    data/work/splits/<freeze-id>/ (local, gitignored) and the items to
+    data/manifests/splits/<freeze-id>.review.json (committed), keeping earlier decisions.
+    Mark each item "same" (merge) or "different" (keep apart), then rerun until nothing is
+    undecided.
     """
     settings: Settings = ctx.obj
     params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
-    _, index = _load_index(settings, freeze_id, params)
+    frozen, index = _load_index(settings, freeze_id, params)
     path = split_review.review_path(splits_dir(settings.data_dir), freeze_id)
     try:
         existing = split_review.load_review(path)
@@ -604,7 +607,7 @@ def split_review_command(
             threshold,
             band,
             params,
-            split_review.band_pairs(index, threshold, band),
+            split_review.review_items(index, frozen, threshold, band, existing),
         )
     except SplitInputError as err:
         typer.echo(str(err), err=True)
@@ -613,12 +616,20 @@ def split_review_command(
     page = work_dir(settings.data_dir, freeze_id) / f"review-{threshold:.2f}.html"
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(split_review.render_html(index, review), encoding="utf-8")
-    in_band = [p for p in review.pairs if p.in_band]
+    items = [p for p in review.pairs if p.in_band]
+    merges = sum(p.kind == "merge" for p in items)
     typer.echo(
-        f"Pairs in band [{threshold - band:.2f}, {threshold + band:.2f}): {len(in_band)}; "
-        f"undecided: {len(review.undecided())}; earlier decisions kept outside the band: "
-        f"{len(review.pairs) - len(in_band)}"
+        f"Review items at {threshold:.2f} (band ±{band:.2f}): {len(items)} "
+        f"({merges} merges, {len(items) - merges} near-misses); "
+        f"undecided: {len(review.undecided())}"
     )
+    decided = [p for p in review.pairs if p.decision]
+    typer.echo(
+        f"Decisions kept: {sum(p.decision == 'same' for p in decided)} same (merge), "
+        f"{sum(p.decision == 'different' for p in decided)} different (keep apart)"
+    )
+    if not review.undecided():
+        typer.echo("Nothing undecided: ready for `split make`.")
     typer.echo(f"Wrote {path} (committed: IDs, scores and decisions)")
     typer.echo(f"Wrote {page} (local only: holds comment text)")
 
@@ -696,7 +707,10 @@ def split_make_command(
             f"  {side}: {s['clusters']} clusters ({s['comments']} comments), "
             f"{s['annotate']} marked for annotation"
         )
-    typer.echo(f"Skipped merges (cannot-link): {len(m.skipped_merges)}")
+    typer.echo(
+        f"Forced merges (same): {len(m.forced_merges)}; "
+        f"skipped merges (different): {len(m.skipped_merges)}"
+    )
     if not m.git.worktree_clean:
         typer.echo("Note: the working tree had uncommitted changes (recorded in the manifest).")
     typer.echo(f"Wrote {path}. Commit it: that commit is the lock.")

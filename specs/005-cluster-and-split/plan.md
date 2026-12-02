@@ -92,17 +92,25 @@ data/work/splits/<freeze-id>/                        IGNORED: holds text
 - It prints a summary and writes `<freeze-id>.sweep.md`, committed. The file holds IDs and scores only, and is the evidence for the threshold choice.
 - The lead then fixes τ. `split review` and `split make` take `--threshold` as a **required** option, so the choice is always explicit.
 
-### Merge review (FR-5)
-- **Band:** every pair with τ − 0.10 ≤ estimate < τ + 0.10. That covers merges near the line and near-misses just below it.
-- For these few pairs, the **exact** Jaccard is also computed and shown, so the review doesn't rest on an estimate.
-- **Local HTML** (`review-<τ>.html`): for each pair, the IDs, both scores, and the two clustering texts side by side, with differing words highlighted (`difflib` over tokens).
+### Merge review (FR-5, amended 2026-12-02)
+The first review at 0.80 showed form letters with personal details scoring 0.70 to 0.80, and confirming them did nothing, because only `different` had an effect. Reviewing every pair in the band also grew too fast (238 pairs at 0.70, 592 at 0.60) to lower the threshold. So review now covers only the decisions that change the clusters, and both decisions take effect.
+
+- **Clusters at the current decisions:** `same` pairs are applied first as forced merges (must-link), then candidate merges at τ, both under the cannot-link pairs. A must-link that would join a cannot-link pair stops with an error naming both.
+- **Review items,** recomputed on every run:
+  - **merge:** each merge the union-find applies with τ ≤ estimate < τ + band, that is, each one that joins two clusters (not the redundant pairs inside one);
+  - **near-miss:** for each pair of clusters linked by a candidate pair with τ − band ≤ estimate < τ, the closest such pair. Cluster pairs already separated by a `different` decision are not listed again.
+  - Each item records `kind` and the two clusters' sizes (`size_a`, `size_b`) at that point.
+- For each item, the **exact** Jaccard is also computed and shown, so the review doesn't rest on an estimate.
+- **Local HTML** (`review-<τ>.html`): for each item, its kind, the IDs, the cluster sizes, both scores, and the two clustering texts side by side, with differing words highlighted (`difflib` over tokens).
   - All text is HTML-escaped, and the page has no scripts or remote resources (SP-02).
   - Texts over 20,000 tokens are shown without highlighting.
 - **Committed `<freeze-id>.review.json`:**
-  - `freeze_id`, `threshold`, the MinHash parameters, and `pairs: [{a, b, estimate, exact, decision}]`.
-  - `decision` is `same`, `different` or `null`. Rerunning keeps existing decisions and adds new pairs as `null`. A decided pair is kept even when a new threshold moves it out of the band (marked `in_band: false`), so a `different` decision survives a lower threshold.
-  - `different` makes a cannot-link pair.
-- **`split make` refuses** when the review file's threshold or parameters differ from its own, or when any pair in the band is still `null`. So the review can't be skipped.
+  - `freeze_id`, `threshold`, `band`, the MinHash parameters, and `pairs: [{a, b, kind, size_a, size_b, estimate, exact, in_band, decision}]`.
+  - `decision` is `same`, `different` or `null`. `same` makes a must-link pair; `different` makes a cannot-link pair.
+  - Rerunning keeps every decided pair (marked `in_band: false` when it is no longer a review item) and replaces undecided pairs with the current items.
+  - Decisions change the clusters, so new items can appear: rerun `split review` until it reports none undecided.
+- **`split make` refuses** when the review file's threshold or parameters differ from its own, or when the review items **recomputed at the current decisions** include any not decided in the file (AC-12). So the review can't be skipped or left stale.
+- The manifest records the forced (must-link) merges alongside the skipped (cannot-link) ones.
 - Spec decision 1 covers the reading of text here.
 
 ### Representative (FR-6, spec decision 2)
@@ -209,6 +217,8 @@ All five commands are offline and need no API key. They print IDs, counts, score
 | AC-8 | `test_split_make.py::test_ac8_no_sentinel_in_outputs_or_logs_and_text_only_in_ignored_paths` | unit |
 | AC-9 | `test_split_lookup.py::test_ac9_lookup_returns_side_and_representative_and_rejects_unknown_id` | unit |
 | AC-10 | `test_split_make.py::test_ac10_selected_pages_recorded_and_others_excluded` | unit |
+| AC-11 | `test_split_review.py::test_ac11_same_merges_below_threshold_and_item_is_resolved`; `test_ac11_must_link_joining_a_cannot_link_pair_is_an_error` | unit |
+| AC-12 | `test_split_make.py::test_ac12_make_recomputes_review_items_at_current_decisions` | unit |
 
 Also tested:
 - the MinHash estimate is within 0.1 of exact Jaccard on generated texts, is deterministic, and handles empty and short texts;

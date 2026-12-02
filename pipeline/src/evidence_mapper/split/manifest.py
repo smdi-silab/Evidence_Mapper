@@ -5,8 +5,8 @@ orders each side and writes `data/manifests/splits/<split-id>.json` with exclusi
 an existing split ID is refused and nothing changes. Committing the file is the lock.
 
 It refuses when:
-- the review file is missing, is for another threshold or MinHash parameters, or has a band
-  pair with no decision;
+- the review file is missing, or is for another threshold or MinHash parameters;
+- the review items recomputed at the file's decisions include any not yet decided (AC-12);
 - a text-bearing attachment over 15 pages has no page ranges in the sections file;
 - `docs/experiment-design.md` has uncommitted changes (the manifest cites its commit).
 
@@ -110,6 +110,7 @@ class SplitManifest(BaseModel):
     notes: str | None = None
     counts: dict[str, object]
     skipped_merges: list[Merge]
+    forced_merges: list[Merge] = []
     clusters: list[ClusterRecord]
 
 
@@ -191,11 +192,6 @@ def _checked_inputs(
             f"Review file is for threshold {review.threshold} and {review.minhash}; "
             f"rerun `split review` at {threshold}"
         )
-    if undecided := review.undecided():
-        raise SplitInputError(
-            f"{len(undecided)} review pairs have no decision, e.g. {undecided[0].a} / "
-            f"{undecided[0].b}"
-        )
     spath = headings_mod.sections_path(splits, freeze.freeze_id)
     long_atts = headings_mod.long_attachments(freeze)
     if not long_atts:
@@ -234,7 +230,18 @@ def make_split(
 
     texts = clustering_texts(freeze)
     index = GroupIndex(texts, params)
-    clustering = build_clusters(index, freeze, threshold, cannot_link=review.cannot_link())
+    if open_items := review_mod.review_items(index, freeze, threshold, review.band, review):
+        raise SplitInputError(
+            f"{len(open_items)} review items are undecided at the current decisions, e.g. "
+            f"{open_items[0].a} / {open_items[0].b}: rerun `split review` and decide them"
+        )
+    clustering = build_clusters(
+        index,
+        freeze,
+        threshold,
+        cannot_link=review.cannot_link(),
+        must_link=review.must_link(),
+    )
     strata = {
         c.cluster_id: stratum_for(c.representative, texts, freeze) for c in clustering.clusters
     }
@@ -299,6 +306,7 @@ def make_split(
         notes=notes,
         counts=_counts(freeze, index, records),
         skipped_merges=clustering.skipped,
+        forced_merges=clustering.forced,
         clusters=records,
     )
     splits.mkdir(parents=True, exist_ok=True)

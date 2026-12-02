@@ -1,11 +1,14 @@
-"""Near-duplicate clusters (spec 005, FR-3, FR-6; AC-2, AC-3).
+"""Near-duplicate clusters (spec 005, FR-3, FR-5, FR-6; AC-2, AC-3, AC-11).
 
 - Exact groups (FR-2) are the starting units. A group's ID is its lowest comment ID; its
   members share one clustering text, so one sketch stands for the group.
 - Candidate merges are group pairs whose MinHash estimate is >= the threshold. They are
   applied in order of falling similarity, ties broken by IDs, into a union-find.
+- Must-link pairs (`same` review decisions) are applied first, as forced merges, whatever
+  their similarity. A must-link that would join a cannot-link pair is an error.
 - A merge is skipped if it would put any cannot-link pair into one cluster, including through
   a third comment. Skipped merges are recorded.
+- Each applied merge records the sizes of the two clusters it joined.
 - A cannot-link pair inside one exact group is an error: identical text can't be split.
 - Cluster ID: `cl:<lowest member comment ID>`.
 - Representative: longest clustering text, then earliest posted date, then lowest ID.
@@ -16,7 +19,14 @@ from collections.abc import Iterable
 
 from pydantic import BaseModel
 
-from evidence_mapper.split.minhash import SHINGLE_WORDS, SKETCH_SIZE, Sketch, similar_pairs, sketch
+from evidence_mapper.split.minhash import (
+    SHINGLE_WORDS,
+    SKETCH_SIZE,
+    Sketch,
+    estimate,
+    similar_pairs,
+    sketch,
+)
 from evidence_mapper.split.text import CommentText, Freeze, SplitInputError, exact_groups
 
 DEFAULT_SEED = 20261202  # fixed by plan 005; never re-rolled
@@ -34,6 +44,8 @@ class Merge(BaseModel):
     a: str
     b: str
     similarity: float
+    size_a: int | None = None
+    size_b: int | None = None
 
 
 class Cluster(BaseModel):
@@ -47,6 +59,7 @@ class Clustering(BaseModel):
     clusters: list[Cluster]
     applied: list[Merge]
     skipped: list[Merge]
+    forced: list[Merge] = []
 
 
 class GroupIndex:
@@ -89,8 +102,9 @@ def build_clusters(
     *,
     candidates: list[Merge] | None = None,
     cannot_link: Iterable[tuple[str, str]] = (),
+    must_link: Iterable[tuple[str, str]] = (),
 ) -> Clustering:
-    """Merge exact groups at `threshold`, honouring cannot-link pairs of comment IDs."""
+    """Merge exact groups at `threshold`, honouring must-link and cannot-link comment pairs."""
     partners: dict[str, set[str]] = defaultdict(set)
     for x, y in cannot_link:
         for cid in (x, y):
@@ -112,6 +126,38 @@ def build_clusters(
             g = parent[g]
         return g
 
+    def blocking(ra: str, rb: str) -> tuple[str, str] | None:
+        """A cannot-link pair that joining these two clusters would put together, if any."""
+        small, large = sorted((ra, rb), key=lambda r: len(comps[r]))
+        for c in comps[small]:
+            for p in partners.get(c, ()):
+                if find(index.group_of[p]) == large:
+                    return (c, p)
+        return None
+
+    def join(ra: str, rb: str, m: Merge) -> Merge:
+        small, large = sorted((ra, rb), key=lambda r: len(comps[r]))
+        record = m.model_copy(update={"size_a": len(comps[ra]), "size_b": len(comps[rb])})
+        parent[small] = large
+        comps[large].extend(comps.pop(small))
+        return record
+
+    forced: list[Merge] = []
+    for x, y in sorted(tuple(sorted(pair)) for pair in must_link):
+        for cid in (x, y):
+            if cid not in index.group_of:
+                raise SplitInputError(f"Must-link pair names unknown comment {cid}")
+        ga, gb = index.group_of[x], index.group_of[y]
+        ra, rb = find(ga), find(gb)
+        if ra == rb:
+            continue
+        if clash := blocking(ra, rb):
+            raise SplitInputError(
+                f"Must-link pair {x} / {y} would join cannot-link pair {clash[0]} / {clash[1]}"
+            )
+        est = estimate(index.sketches[ga], index.sketches[gb], index.params.sketch_size)
+        forced.append(join(ra, rb, Merge(a=x, b=y, similarity=round(est, 4))))
+
     pairs = candidates if candidates is not None else index.candidate_pairs(threshold)
     applied: list[Merge] = []
     skipped: list[Merge] = []
@@ -121,16 +167,10 @@ def build_clusters(
         ra, rb = find(m.a), find(m.b)
         if ra == rb:
             continue
-        small, large = sorted((ra, rb), key=lambda r: len(comps[r]))
-        blocked = any(
-            find(index.group_of[p]) == large for c in comps[small] for p in partners.get(c, ())
-        )
-        if blocked:
+        if blocking(ra, rb):
             skipped.append(m)
             continue
-        parent[small] = large
-        comps[large].extend(comps.pop(small))
-        applied.append(m)
+        applied.append(join(ra, rb, m))
 
     clusters = []
     for members in comps.values():
@@ -143,4 +183,6 @@ def build_clusters(
             )
         )
     clusters.sort(key=lambda c: c.cluster_id)
-    return Clustering(threshold=threshold, clusters=clusters, applied=applied, skipped=skipped)
+    return Clustering(
+        threshold=threshold, clusters=clusters, applied=applied, skipped=skipped, forced=forced
+    )

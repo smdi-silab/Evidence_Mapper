@@ -50,10 +50,15 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
 - **FR-4 Threshold sweep.**
   - A command reports, for a list of thresholds, the number of clusters, the cluster sizes and the merges added at each step.
   - Each merge is shown as comment IDs and a similarity score, never text.
-- **FR-5 Merge review.**
-  - The lead can see the borderline merges at the chosen threshold side by side, in a local file only, to confirm or reject them by hand.
-  - Rejected merges are recorded as **cannot-link** pairs.
-  - Confirmed or rejected pairs are recorded by comment ID in a committed review file.
+- **FR-5 Merge review** (amended 2026-12-02, after the first review at 0.80).
+  - The lead reviews, side by side in a local file only, the decisions that change the clustering at the chosen threshold:
+    - every merge that joins two clusters, with a similarity below the threshold plus the band;
+    - for each pair of clusters that a merge just below the threshold (within the band) would join, the closest such pair.
+  - Each item shows both clusters' sizes, so the lead sees what a merge would combine.
+  - A **rejected** pair (`different`) is a **cannot-link** pair: its comments never end in one cluster.
+  - A **confirmed** pair (`same`) is a **must-link** pair: its comments end in one cluster, even below the threshold.
+  - A must-link that would join a cannot-link pair is an error naming both pairs.
+  - Decisions are recorded by comment ID in a committed review file and persist across reruns. Decisions change the clusters, so the review is rerun until no item is undecided.
   - Review happens **before** the split exists, so no reviewer knows which side a comment will land on.
 - **FR-6 Representative.**
   - Each cluster's representative is the member with the longest clustering text. Ties go to the earliest posted date, then the lowest comment ID.
@@ -114,6 +119,8 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
   - the local review and headings files are written only under gitignored paths.
 - **AC-9:** Given a split, the lookup function returns the recorded side and representative for each comment, and raises an error for an ID not in the split.
 - **AC-10:** Given an attachment over 15 pages and a sections file selecting pages 3 to 7, the split manifest records pages 3 to 7 for it, and records the attachment's other pages as excluded.
+- **AC-11:** Given a `same` pair whose similarity is below the threshold, when clustering runs, then the two comments are in one cluster. Given a `same` pair that would join a `different` pair, clustering stops with an error naming them.
+- **AC-12:** Given decisions that change the clusters, when `split make` runs, then it refuses while any review item at the current decisions is undecided.
 
 ## Non-functional requirements
 - **Privacy and logging (SP-01):**

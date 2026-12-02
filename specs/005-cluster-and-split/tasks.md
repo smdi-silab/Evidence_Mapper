@@ -17,6 +17,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T8:** `split make`: enforce review and sections files, write the manifest with exclusive create, git and design hashes. (covers FR-11, FR-12 lock, FR-14, AC-4, AC-6, AC-10)
 - [x] **T9:** `split verify` and the lookup function. (covers FR-12, FR-13, AC-7, AC-9)
 - [x] **T10:** Privacy and frozen-data tests (sentinels with DEBUG logging; text only in ignored paths; frozen trees unchanged). Docs: `data/README.md`, `pipeline/README.md`, `docs/architecture.md`, `CLAUDE.md` Commands. (covers AC-8, NFRs)
+- [x] **T12:** Must-link from `same` decisions; review recomputed as joining merges and closest near-misses with cluster sizes; `split make` checks the recomputed items (amended FR-5; covers AC-11, AC-12). Done before T11, from the first review at 0.80.
 - [ ] **T11:** Manual run on `EPA-HQ-OW-2023-0222.v1` with the lead: sweep, threshold choice, review, headings and sections, make, verify; commit the split manifest (the lock).
 
 ## Definition of done

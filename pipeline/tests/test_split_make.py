@@ -27,15 +27,20 @@ def _fake_git(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def review(data_dir: Path, freeze_id: str, tau: float = TAU, decision: str = "same") -> Path:
-    """Run `split review` and decide every band pair."""
-    result = runner.invoke(app, ["split", "review", freeze_id, "--threshold", str(tau)])
-    assert result.exit_code == 0, result.output
+    """Run `split review` and decide every open item, rerunning until none is undecided
+    (decisions change the clusters, so new items can appear)."""
     path = data_dir / "manifests" / "splits" / f"{freeze_id}.review.json"
-    data = json.loads(path.read_text())
-    for p in data["pairs"]:
-        p["decision"] = decision
-    path.write_text(json.dumps(data))
-    return path
+    for _ in range(10):
+        result = runner.invoke(app, ["split", "review", freeze_id, "--threshold", str(tau)])
+        assert result.exit_code == 0, result.output
+        data = json.loads(path.read_text())
+        open_items = [p for p in data["pairs"] if p["in_band"] and p["decision"] is None]
+        if not open_items:
+            return path
+        for p in open_items:
+            p["decision"] = decision
+        path.write_text(json.dumps(data))
+    raise AssertionError("review did not settle")
 
 
 def make(freeze_id: str, *extra: str, tau: float = TAU) -> object:
@@ -120,7 +125,7 @@ def test_cannot_link_from_review_applies(split_env: SplitEnv) -> None:
 @pytest.mark.parametrize("problem", ["no-review", "undecided", "other-threshold"])
 def test_make_refuses_without_a_complete_review(split_env: SplitEnv, problem: str) -> None:
     data_dir, freeze_id, _ = split_env
-    tau = 0.9  # the campaign's edited copies fall in this band
+    tau = 0.9  # the campaign's edited copies give review items here
     if problem == "undecided":
         runner.invoke(app, ["split", "review", freeze_id, "--threshold", str(tau)])
     if problem == "other-threshold":
@@ -128,6 +133,31 @@ def test_make_refuses_without_a_complete_review(split_env: SplitEnv, problem: st
     result = make(freeze_id, tau=tau)
     assert result.exit_code == 1
     assert not list((data_dir / "manifests" / "splits").glob("*.split*.json"))
+
+
+def test_ac12_make_recomputes_review_items_at_current_decisions(split_env: SplitEnv) -> None:
+    """AC-12: make refuses while items recomputed at the current decisions are undecided,
+    even if the review file itself lists nothing open."""
+    data_dir, freeze_id, _ = split_env
+    path = review(data_dir, freeze_id, tau=0.9, decision="same")
+    assert make(freeze_id, "--split-id", "settled", tau=0.9).exit_code == 0
+
+    # Drop every decision from the file: the items it hides are recomputed, and make refuses.
+    data = json.loads(path.read_text())
+    data["pairs"] = []
+    path.write_text(json.dumps(data))
+    result = make(freeze_id, "--split-id", "stale", tau=0.9)
+    assert result.exit_code == 1 and "undecided at the current decisions" in result.output
+
+
+def test_same_decisions_force_merges_recorded_in_manifest(split_env: SplitEnv) -> None:
+    data_dir, freeze_id, ids = split_env
+    review(data_dir, freeze_id, tau=0.9, decision="same")
+    assert make(freeze_id, "--split-id", "forced", tau=0.9).exit_code == 0
+    m = load(data_dir, "forced")
+    assert m["forced_merges"]  # the near-misses below 0.9, confirmed as same
+    campaign = next(c for c in m["clusters"] if c["size"] > 1)
+    assert sorted(x["comment_id"] for x in campaign["members"]) == sorted(ids["campaign"])
 
 
 def test_make_refuses_when_design_has_uncommitted_changes(split_env: SplitEnv) -> None:
