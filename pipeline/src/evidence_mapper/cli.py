@@ -17,6 +17,7 @@ from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
 from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
+from evidence_mapper.split import review as split_review
 from evidence_mapper.split import sweep as split_sweep
 from evidence_mapper.split.cluster import DEFAULT_SEED, GroupIndex, MinHashParams
 from evidence_mapper.split.minhash import SHINGLE_WORDS, SKETCH_SIZE
@@ -26,6 +27,7 @@ from evidence_mapper.split.text import (
     clustering_texts,
     load_freeze,
     splits_dir,
+    work_dir,
 )
 
 logger = logging.getLogger(__name__)
@@ -563,6 +565,60 @@ def split_sweep_command(
     for r in rows:
         typer.echo(f"{r.threshold:9.2f}  {r.clusters:8d}  {max(r.sizes):7d}  {len(r.added):12d}")
     typer.echo(f"Wrote {out}")
+
+
+ThresholdOption = Annotated[
+    float, typer.Option(min=0.01, max=1.0, help="The chosen similarity threshold (required).")
+]
+
+
+@split_app.command("review")
+def split_review_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    threshold: ThresholdOption,
+    band: Annotated[
+        float, typer.Option(min=0.0, max=0.5, help="Review pairs within this of the threshold.")
+    ] = split_review.REVIEW_BAND,
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Put borderline pairs up for review at a threshold (FR-5).
+
+    Writes the side-by-side texts to data/work/splits/<freeze-id>/ (local, gitignored) and
+    adds the pairs to data/manifests/splits/<freeze-id>.review.json (committed), keeping
+    earlier decisions. Mark each pair "same" or "different" in that file.
+    """
+    settings: Settings = ctx.obj
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    _, index = _load_index(settings, freeze_id, params)
+    path = split_review.review_path(splits_dir(settings.data_dir), freeze_id)
+    try:
+        existing = split_review.load_review(path)
+        review = split_review.update_review(
+            existing,
+            freeze_id,
+            threshold,
+            band,
+            params,
+            split_review.band_pairs(index, threshold, band),
+        )
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    split_review.write_review(path, review)
+    page = work_dir(settings.data_dir, freeze_id) / f"review-{threshold:.2f}.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(split_review.render_html(index, review), encoding="utf-8")
+    in_band = [p for p in review.pairs if p.in_band]
+    typer.echo(
+        f"Pairs in band [{threshold - band:.2f}, {threshold + band:.2f}): {len(in_band)}; "
+        f"undecided: {len(review.undecided())}; earlier decisions kept outside the band: "
+        f"{len(review.pairs) - len(in_band)}"
+    )
+    typer.echo(f"Wrote {path} (committed: IDs, scores and decisions)")
+    typer.echo(f"Wrote {page} (local only: holds comment text)")
 
 
 def main() -> None:

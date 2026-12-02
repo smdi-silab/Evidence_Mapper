@@ -1,36 +1,18 @@
 """Tests for `split sweep` (spec 005: FR-4, FR-14)."""
 
-from pathlib import Path
-
-import httpx
-import pytest
-from fake_freeze import TEXT_SENTINEL, campaign_freeze
+from conftest import SplitEnv
+from fake_freeze import TEXT_SENTINEL
 from typer.testing import CliRunner
 
 from evidence_mapper.cli import app
-from evidence_mapper.config import Settings
 
 runner = CliRunner()
 
 
-@pytest.fixture
-def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, str, dict[str, list[str]]]:
-    data_dir, freeze_id, ids = campaign_freeze(tmp_path)
-    for name in Settings.env_names():
-        monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("EVIDENCE_MAPPER_DATA_DIR", str(data_dir))
-
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise AssertionError("network request attempted")
-
-    monkeypatch.setattr(httpx.Client, "send", refuse)
-    return data_dir, freeze_id, ids
-
-
 def test_sweep_writes_report_with_ids_and_scores_only(
-    env: tuple[Path, str, dict[str, list[str]]],
+    split_env: SplitEnv,
 ) -> None:
-    data_dir, freeze_id, ids = env
+    data_dir, freeze_id, ids = split_env
     result = runner.invoke(app, ["split", "sweep", freeze_id, "--thresholds", "0.6,0.9,0.99"])
     assert result.exit_code == 0, result.output
     report = data_dir / "manifests" / "splits" / f"{freeze_id}.sweep.md"
@@ -49,8 +31,8 @@ def test_sweep_writes_report_with_ids_and_scores_only(
     assert f"(6): {', '.join(sorted(ids['campaign']))}" in section
 
 
-def test_sweep_rerun_is_identical(env: tuple[Path, str, dict[str, list[str]]]) -> None:
-    data_dir, freeze_id, _ = env
+def test_sweep_rerun_is_identical(split_env: SplitEnv) -> None:
+    data_dir, freeze_id, _ = split_env
     report = data_dir / "manifests" / "splits" / f"{freeze_id}.sweep.md"
     assert runner.invoke(app, ["split", "sweep", freeze_id]).exit_code == 0
     first = report.read_bytes()
@@ -59,9 +41,9 @@ def test_sweep_rerun_is_identical(env: tuple[Path, str, dict[str, list[str]]]) -
 
 
 def test_sweep_rejects_bad_thresholds_and_unknown_freeze(
-    env: tuple[Path, str, dict[str, list[str]]],
+    split_env: SplitEnv,
 ) -> None:
-    _, freeze_id, _ = env
+    _, freeze_id, _ = split_env
     assert runner.invoke(app, ["split", "sweep", freeze_id, "--thresholds", "1.5"]).exit_code == 2
     result = runner.invoke(app, ["split", "sweep", "EPA-HQ-OW-2099-0010.v9"])
     assert result.exit_code == 1

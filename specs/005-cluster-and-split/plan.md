@@ -100,7 +100,7 @@ data/work/splits/<freeze-id>/                        IGNORED: holds text
   - Texts over 20,000 tokens are shown without highlighting.
 - **Committed `<freeze-id>.review.json`:**
   - `freeze_id`, `threshold`, the MinHash parameters, and `pairs: [{a, b, estimate, exact, decision}]`.
-  - `decision` is `same`, `different` or `null`. Rerunning keeps existing decisions and adds new pairs as `null`.
+  - `decision` is `same`, `different` or `null`. Rerunning keeps existing decisions and adds new pairs as `null`. A decided pair is kept even when a new threshold moves it out of the band (marked `in_band: false`), so a `different` decision survives a lower threshold.
   - `different` makes a cannot-link pair.
 - **`split make` refuses** when the review file's threshold or parameters differ from its own, or when any pair in the band is still `null`. So the review can't be skipped.
 - Spec decision 1 covers the reading of text here.
