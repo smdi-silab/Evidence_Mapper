@@ -7,6 +7,7 @@ that no comment text reaches committed outputs, stdout or logs.
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pymupdf
 from fake_api import pdf_bytes
 from fake_docket import DOCKET, FakeComment, build_source
 
@@ -96,3 +97,31 @@ def campaign_freeze(tmp_path: Path) -> tuple[Path, str, dict[str, list[str]]]:
     data_dir, freeze_id = build_freeze(tmp_path, cs, files)
     ids = {"campaign": [c.id for c in cs[:6]], "unrelated": [c.id for c in cs[6:]]}
     return data_dir, freeze_id, ids
+
+
+HEADING_SENTINEL = "SENTINEL-HEADING-5e0c"
+RUNNING_HEADER = "Comments of the River Utility Authority"
+
+
+def long_pdf(pages: int, headings: dict[int, str], *, toc: bool, scanned: bool = False) -> bytes:
+    """A PDF of `pages` pages. Headings (page -> text) are in 20-point type over 11-point body
+    text, with a 14-point running header on every page. With `toc`, the headings also go in
+    the table of contents. With `scanned`, pages hold only a drawn shape (no text layer)."""
+    doc = pymupdf.open()
+    for n in range(1, pages + 1):
+        page = doc.new_page()
+        if scanned:
+            page.draw_rect(pymupdf.Rect(50, 50, 300, 300), color=(0, 0, 0), fill=(0.5, 0.5, 0.5))
+            continue
+        page.insert_text((72, 40), RUNNING_HEADER, fontsize=14)
+        y = 72
+        if n in headings:
+            page.insert_text((72, y), headings[n], fontsize=20)
+            y += 30
+        for i in range(6):
+            page.insert_text((72, y + 16 * i), f"Body line {i} on page {n} about river flows.")
+    if toc and not scanned:
+        doc.set_toc([[1, text, n] for n, text in sorted(headings.items())])
+    data = doc.tobytes()
+    doc.close()
+    return data

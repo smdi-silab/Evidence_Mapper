@@ -17,6 +17,7 @@ from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
 from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
+from evidence_mapper.split import headings as split_headings
 from evidence_mapper.split import review as split_review
 from evidence_mapper.split import sweep as split_sweep
 from evidence_mapper.split.cluster import DEFAULT_SEED, GroupIndex, MinHashParams
@@ -619,6 +620,38 @@ def split_review_command(
     )
     typer.echo(f"Wrote {path} (committed: IDs, scores and decisions)")
     typer.echo(f"Wrote {page} (local only: holds comment text)")
+
+
+@split_app.command("headings")
+def split_headings_command(ctx: typer.Context, freeze_id: FreezeIdArg) -> None:
+    """List headings of attachments over 15 pages, for choosing sections (FR-10, DS-03).
+
+    Writes the headings to data/work/splits/<freeze-id>/headings.md (local, gitignored) and
+    adds each long attachment to data/manifests/splits/<freeze-id>.sections.json (committed),
+    keeping page ranges already entered. Enter "pages" as inclusive ranges, e.g. [[3, 7]].
+    """
+    settings: Settings = ctx.obj
+    try:
+        frozen = load_freeze(settings.data_dir, freeze_id)
+        path = split_headings.sections_path(splits_dir(settings.data_dir), freeze_id)
+        sections = split_headings.build_sections(frozen, split_headings.load_sections(path))
+        text, sources = split_headings.render_headings(frozen)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    split_headings.write_sections(path, sections)
+    local = work_dir(settings.data_dir, freeze_id) / "headings.md"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_text(text, encoding="utf-8")
+    for att_id, source in sources.items():
+        entry = sections.attachments[att_id]
+        state = "excluded" if entry.excluded else ("filled" if entry.pages else "to fill")
+        typer.echo(f"{att_id}: {entry.pages_total} pages, headings from {source}, {state}")
+    typer.echo(
+        f"Long attachments: {len(sections.attachments)}; to fill: {len(sections.unfilled())}"
+    )
+    typer.echo(f"Wrote {path} (committed: page numbers only)")
+    typer.echo(f"Wrote {local} (local only: holds headings)")
 
 
 def main() -> None:
