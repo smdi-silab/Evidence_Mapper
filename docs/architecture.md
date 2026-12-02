@@ -28,6 +28,15 @@ Acquisition (`evidence_mapper/acquisition/`, a package since spec 003):
 - `report.py`: writes `shortlist.jsonl`, `summary.md` and `run.json` (metadata only) to `data/manifests/shortlist/<run-id>/`, which is committed as evidence for DS-01.
 - Command: `evidence-mapper shortlist` (spec 003). The client becomes the API source adapter when one is needed (ADR 0014).
 
+Split (`evidence_mapper/split/`, spec 005): reads a freeze and never writes to it.
+- `text.py`: freeze metadata, clustering text (body, then attachment pages) and exact groups (text hash plus attachment file hashes).
+- `minhash.py`: in-house bottom-k MinHash (keyed BLAKE2b, 256-hash sketches) with exact count-ratio pruning.
+- `cluster.py`: merges in falling-similarity order with cannot-link pairs from the merge review; cluster IDs and representatives (longest text).
+- `sweep.py`, `review.py`, `headings.py`: the threshold sweep report, the merge review (committed decisions, local side-by-side page) and long-attachment headings with the committed sections file (DS-03).
+- `strata.py`, `assign.py`: strata from each representative; a seeded 40/60 split per stratum and the annotation order, all from SHA-256 keys of a fixed seed.
+- `manifest.py`: `split make` writes the split manifest with exclusive create (the holdout lock, AM-06); `split verify` checks it against the freeze.
+- `lookup.py`: `SplitIndex`, the one place later stages learn whether a comment is development or holdout.
+
 Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
 
 ```text
@@ -36,6 +45,7 @@ Regulations.gov API (read-only)
   -> 2. Ingest and freeze         source adapter (manual download first, API later) -> files as received, SHA-256, manifest (ADR 0007, ADR 0014)
   -> 3. Text extraction           PyMuPDF; pages with no text layer excluded; page + offset locators
   -> 4. Near-duplicate collapse   MinHash; one representative per cluster, all member IDs kept (ADR 0008)
+                                  and the locked development/holdout split (spec 005, AM-06)
   -> 5. Extraction                claims and recommendations with verbatim spans
   -> 6. Canonicalization          group equivalent occurrences
   -> 7. Candidate retrieval       embeddings + issue filters, high recall (ADR 0004)

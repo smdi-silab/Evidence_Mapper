@@ -11,6 +11,12 @@ The feasibility-spike pipeline for the Regulatory Evidence Mapper. See the repos
 - `uv run evidence-mapper attachment-links <docket-id>`: write `data/sources/<docket-id>/links.html`, the attachment links from the bulk-download CSV, to click in a browser ([spec 004](../specs/004-import-and-freeze/spec.md)).
 - `uv run evidence-mapper collect-attachments <docket-id> [--from DIR]`: move downloaded attachments from `~/Downloads` (or `DIR`) into the source folder, by exact file name.
 - `uv run evidence-mapper import <docket-id> [--posted-count N] [--comments FILE --selection-note TEXT]`: freeze the docket into `data/raw/<docket-id>.v<n>/`, extract per-page text into `data/extracted/`, and write the manifest and completeness report to `data/manifests/freezes/`.
+- `uv run evidence-mapper split ...`: cluster near-duplicates and lock the development/holdout split ([spec 005](../specs/005-cluster-and-split/spec.md)). Offline; no key.
+  1. `split sweep <freeze-id>`: clusters at thresholds 0.50 to 0.95, by IDs and scores, to `data/manifests/splits/<freeze-id>.sweep.md`. Choose the threshold from it.
+  2. `split review <freeze-id> --threshold T`: pairs within ±0.10 of `T`, side by side in `data/work/splits/<freeze-id>/review-T.html` (local). Mark each pair `same` or `different` in `<freeze-id>.review.json`; `different` keeps the pair apart.
+  3. `split headings <freeze-id>`: headings of attachments over 15 pages in `data/work/splits/<freeze-id>/headings.md` (local). Enter page ranges in `<freeze-id>.sections.json`.
+  4. `split make <freeze-id> --threshold T`: write `data/manifests/splits/<freeze-id>.split<n>.json`. Refuses until every review pair and long attachment is decided, or if `docs/experiment-design.md` has uncommitted changes. Commit the manifest: that commit is the lock.
+  5. `split verify <split-id>`: recompute hashes from the freeze and compare; exit 1 on any difference.
 
 ### Shortlist runs
 - A run stops cleanly when its request budget (default 800) or the API's rate-limit reserve is reached, writes what finished, and says so. Rerun the same command (about an hour later, once the hourly limit has recovered) to continue: cached responses cost nothing.
