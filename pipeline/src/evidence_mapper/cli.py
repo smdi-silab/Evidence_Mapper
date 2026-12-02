@@ -4,7 +4,7 @@ import logging
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, cast
 
 import typer
 from pydantic import ValidationError
@@ -18,6 +18,7 @@ from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
 from evidence_mapper.split import headings as split_headings
+from evidence_mapper.split import manifest as split_manifest
 from evidence_mapper.split import review as split_review
 from evidence_mapper.split import sweep as split_sweep
 from evidence_mapper.split.cluster import DEFAULT_SEED, GroupIndex, MinHashParams
@@ -652,6 +653,53 @@ def split_headings_command(ctx: typer.Context, freeze_id: FreezeIdArg) -> None:
     )
     typer.echo(f"Wrote {path} (committed: page numbers only)")
     typer.echo(f"Wrote {local} (local only: holds headings)")
+
+
+@split_app.command("make")
+def split_make_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    threshold: ThresholdOption,
+    split_id: Annotated[
+        str | None, typer.Option(help="Split ID (default: <freeze-id>.split<next n>).")
+    ] = None,
+    notes: Annotated[str | None, typer.Option(help="Recorded in the manifest.")] = None,
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Build clusters, split them 40/60 within strata and write the split manifest (FR-6 to FR-11).
+
+    Needs the reviewed review file at this threshold and, for attachments over 15 pages, the
+    sections file. Never overwrites a split. Commit the manifest: that commit is the lock.
+    """
+    settings: Settings = ctx.obj
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    try:
+        path, m = split_manifest.make_split(
+            settings.data_dir,
+            freeze_id,
+            threshold=threshold,
+            params=params,
+            git=split_manifest.git_info(),
+            split_id=split_id,
+            notes=notes,
+        )
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    sides = cast(dict[str, dict[str, int]], m.counts["sides"])
+    typer.echo(f"Split {m.split_id}: {m.counts['comments']} comments, {len(m.clusters)} clusters")
+    for side in ("dev", "holdout"):
+        s = sides[side]
+        typer.echo(
+            f"  {side}: {s['clusters']} clusters ({s['comments']} comments), "
+            f"{s['annotate']} marked for annotation"
+        )
+    typer.echo(f"Skipped merges (cannot-link): {len(m.skipped_merges)}")
+    if not m.git.worktree_clean:
+        typer.echo("Note: the working tree had uncommitted changes (recorded in the manifest).")
+    typer.echo(f"Wrote {path}. Commit it: that commit is the lock.")
 
 
 def main() -> None:
