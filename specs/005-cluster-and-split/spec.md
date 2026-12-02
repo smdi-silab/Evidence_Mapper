@@ -20,7 +20,7 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
 ## Goals
 - Group the frozen comments into near-duplicate clusters, each with a representative and every member ID (ADR 0008, the SiLab §4.3 invariant).
 - Assign every cluster to development or holdout, about 40% and 60% within each stratum, with a recorded seed (experiment design §3.2).
-- Record a fixed annotation order for each side, and the annotated sample targets: development 25 to 30 clusters, holdout about 100.
+- Record a fixed annotation order for each side, and the annotated sample targets: development 30 clusters, holdout about 100.
 - Pre-register the annotated sections of attachments longer than 15 pages, chosen from headings only (DS-03).
 - Write one committed split manifest with IDs, hashes and parameters only. Then provide a check that the frozen data still matches it.
 
@@ -73,7 +73,7 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
   - The seed is recorded. A cluster is on exactly one side.
 - **FR-9 Annotation order.**
   - Each side gets a seeded random order of its clusters.
-  - The first 25 to 30 development clusters and the first 100 holdout clusters are marked as the annotation targets.
+  - The first 30 development clusters and the first 100 holdout clusters are marked as the annotation targets.
   - The order is fixed; extending the holdout means continuing down the same order (experiment design §4).
 - **FR-10 Long-attachment sections (DS-03).**
   - For each attachment over 15 pages, a command writes a **local, gitignored** list of its headings or table-of-contents entries, with page numbers.
@@ -135,11 +135,11 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
   - the long-attachment section selections (`data/manifests/splits/<freeze-id>.review.json`, `.sections.json`).
 - **Local outputs (gitignored):** merge-review side-by-side text and the attachment heading lists, under `data/work/splits/<freeze-id>/`.
 
-## Open questions
-- [ ] **Borderline-merge review reads comment text** that may later land in the holdout. The recommendation is to allow it: it happens before the split exists, no one knows a comment's side, and it is a check on duplicates, not on prompts. Agree, or limit review to similarity scores only?
-- [ ] **Representative rule:** longest text (proposed) or earliest posted? Longest keeps the most content to annotate. Earliest is closer to "the original" of a campaign.
-- [ ] **MinHash implementation:** the `datasketch` library (MIT license), or a short in-house implementation with no new dependency? This is a plan decision unless you have a preference.
-- [ ] **Development target:** the design says 25 to 30 clusters. Fix it at 30 (proposed), so the order marks a definite set?
+## Decisions (formerly open questions; settled 2026-12-02)
+- [x] **Borderline-merge review may read comment text.** It happens before the split exists, so no one knows a comment's side, and it checks duplicates, not prompts. The review output stays in gitignored local files (FR-5).
+- [x] **Representative rule:** the longest clustering text, with ties to the earliest posted date, then the lowest comment ID (FR-6). Longest keeps the most content to annotate.
+- [x] **MinHash implementation:** a short in-house implementation, with no new dependency. `datasketch` would bring in NumPy and SciPy for a calculation this size of docket doesn't need. Details are in the plan.
+- [x] **Development target:** fixed at 30 clusters (FR-9), so the order marks a definite set.
 
 ## Related
 - **Baseline:** SiLab §4.3 (occurrence invariant), §7.4 (sample).
