@@ -79,6 +79,16 @@ class CommentText(BaseModel):
         return (self.text_sha256, tuple(self.attachment_keys))
 
 
+def splits_dir(data_dir: Path) -> Path:
+    """Committed split outputs: IDs, hashes, scores, parameters and page numbers only."""
+    return data_dir / "manifests" / "splits"
+
+
+def work_dir(data_dir: Path, freeze_id: str) -> Path:
+    """Local, gitignored files that may hold comment text (review pages, headings)."""
+    return data_dir / "work" / "splits" / freeze_id
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 

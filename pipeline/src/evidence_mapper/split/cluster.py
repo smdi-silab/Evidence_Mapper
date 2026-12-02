@@ -19,9 +19,11 @@ from pydantic import BaseModel
 from evidence_mapper.split.minhash import SHINGLE_WORDS, SKETCH_SIZE, Sketch, similar_pairs, sketch
 from evidence_mapper.split.text import CommentText, Freeze, SplitInputError, exact_groups
 
+DEFAULT_SEED = 20261202  # fixed by plan 005; never re-rolled
+
 
 class MinHashParams(BaseModel):
-    seed: int
+    seed: int = DEFAULT_SEED
     shingle_words: int = SHINGLE_WORDS
     sketch_size: int = SKETCH_SIZE
 

@@ -17,6 +17,16 @@ from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
 from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
+from evidence_mapper.split import sweep as split_sweep
+from evidence_mapper.split.cluster import DEFAULT_SEED, GroupIndex, MinHashParams
+from evidence_mapper.split.minhash import SHINGLE_WORDS, SKETCH_SIZE
+from evidence_mapper.split.text import (
+    Freeze,
+    SplitInputError,
+    clustering_texts,
+    load_freeze,
+    splits_dir,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +38,11 @@ app = typer.Typer(
 )
 config_app = typer.Typer(help="Inspect configuration.", no_args_is_help=True)
 app.add_typer(config_app, name="config")
+split_app = typer.Typer(
+    help="Cluster near-duplicates and lock the development/holdout split (spec 005).",
+    no_args_is_help=True,
+)
+app.add_typer(split_app, name="split")
 
 
 def _print_version(value: bool) -> None:
@@ -487,6 +502,67 @@ def import_docket(
     typer.echo("Complete." if c.complete else "Incomplete: " + "; ".join(c.reasons))
     typer.echo(f"Wrote {result.report}")
     typer.echo(f"Wrote {result.manifest}")
+
+
+# Spec 005: clustering and the split
+
+FreezeIdArg = Annotated[str, typer.Argument(help="Freeze ID, e.g. EPA-HQ-OW-2023-0222.v1.")]
+ShingleOption = Annotated[int, typer.Option(min=1, help="Words per shingle.")]
+SketchOption = Annotated[int, typer.Option(min=16, help="MinHash sketch size (bottom-k).")]
+SeedOption = Annotated[int, typer.Option(help="Master seed (fixed by plan 005).")]
+
+
+def _parse_thresholds(value: str) -> list[float]:
+    try:
+        out = [float(v) for v in value.split(",") if v.strip()]
+    except ValueError:
+        raise typer.BadParameter("thresholds must be numbers, comma-separated") from None
+    if not out or any(not 0 < t <= 1 for t in out):
+        raise typer.BadParameter("thresholds must be in (0, 1]")
+    return out
+
+
+def _load_index(
+    settings: Settings, freeze_id: str, params: MinHashParams
+) -> tuple[Freeze, GroupIndex]:
+    try:
+        frozen = load_freeze(settings.data_dir, freeze_id)
+        texts = clustering_texts(frozen)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    logger.info("loaded %s: %d comments", freeze_id, len(texts))
+    return frozen, GroupIndex(texts, params)
+
+
+@split_app.command("sweep")
+def split_sweep_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    thresholds: Annotated[str, typer.Option(help="Comma-separated thresholds.")] = ",".join(
+        f"{t:.2f}" for t in split_sweep.DEFAULT_THRESHOLDS
+    ),
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Report clusters at each threshold, by IDs and scores only (FR-4).
+
+    Writes data/manifests/splits/<freeze-id>.sweep.md (committed). Offline.
+    """
+    settings: Settings = ctx.obj
+    taus = _parse_thresholds(thresholds)
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    frozen, index = _load_index(settings, freeze_id, params)
+    rows = split_sweep.run_sweep(index, frozen, taus)
+    out = splits_dir(settings.data_dir) / f"{freeze_id}.sweep.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(split_sweep.render_sweep(frozen, index, rows), encoding="utf-8")
+    typer.echo(f"Comments {len(index.group_of)}; exact groups {len(index.groups)}")
+    typer.echo("threshold  clusters  largest  merges_added")
+    for r in rows:
+        typer.echo(f"{r.threshold:9.2f}  {r.clusters:8d}  {max(r.sizes):7d}  {len(r.added):12d}")
+    typer.echo(f"Wrote {out}")
 
 
 def main() -> None:
