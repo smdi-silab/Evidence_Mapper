@@ -73,7 +73,7 @@ data/work/splits/<freeze-id>/                        IGNORED: holds text
 - **Sketch:** a **bottom-k MinHash** with `sketch_size = 256`.
   - Every shingle is hashed once, with keyed BLAKE2b (8 bytes, key from the `minhash` seed).
   - The sketch is the 256 smallest distinct hashes, or every hash if there are fewer.
-  - The estimate for two texts is the fraction of the 256 smallest hashes of the sketches' union that are in both sketches. It is exact when both texts have 256 shingles or fewer.
+  - The estimate for two texts is the fraction of the 256 smallest hashes of the sketches' union that are in both sketches. It is exact when the two texts have at most 256 distinct shingles between them.
   - The standard error is about √(J(1−J)/256), about 0.03 near J = 0.5.
 - **Pair pruning, which is exact:** for shingle counts a ≤ b, J ≤ a/b. A pair is skipped when a/b is below the lowest threshold in use.
 - **Needs your approval:** FR-3 names a "number of permutations". Bottom-k is the one-hash form of MinHash, so the parameter becomes the **sketch size**. I propose rewording FR-3 to match. I chose it because classic k-permutation MinHash hashes every shingle 128 times. In pure Python, on the 164-page attachment and about 370,000 shingles overall, that would put the run past the spec's one-minute target. Bottom-k hashes each shingle once.
