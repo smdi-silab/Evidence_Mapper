@@ -3,64 +3,14 @@
 import json
 from itertools import combinations
 from pathlib import Path
-from typing import Any
 
 import pytest
-from fake_annotation import AnnEnv, R, export_task, occ_fields, write_export
-from typer.testing import CliRunner
+from annotate_flow import adjudicated, cli, pass3_export
+from fake_annotation import AnnEnv, write_export
 
 from evidence_mapper.annotate import groups as groups_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
-from evidence_mapper.annotate import tasks as tasks_mod
-from evidence_mapper.cli import app
-
-runner = CliRunner()
-
-# (region ID, label, text to find, issue)
-OCCURRENCES = [
-    ("c1", "CLAIM", "The proposed oxygen criteria are too strict", "ISS-CRIT"),
-    ("c2", "CLAIM", "Page three says sturgeon need more oxygen", "ISS-CRIT"),
-    ("c3", "CLAIM", "Its last page about costs.", "ISS-COST"),
-    ("c4", "CLAIM", "covers only one summer season", "ISS-COST"),
-    ("r1", "RECOMMENDATION", "EPA should extend the compliance schedule by ten years", "ISS-COST"),
-    ("r2", "RECOMMENDATION", "ammonia limits", "ISS-CRIT"),
-]
-
-
-def cli(*args: str) -> Any:
-    return runner.invoke(app, ["annotate", *args])
-
-
-def adjudicated(env: AnnEnv, tmp: Path) -> str:
-    """Two annotators who agree on everything, adjudicated by default decisions."""
-    assert (
-        cli(
-            "tasks", env.split_id, env.main, "--set", "t", "--issues", str(env.issues_path)
-        ).exit_code
-        == 0
-    )
-    sid = f"{env.freeze_id}.t"
-    text = json.loads(tasks_mod.task_file_path(env.data_dir, sid, 1).read_text())[0]["data"]["text"]
-    regions = [
-        R(
-            rid,
-            label,
-            find=find,
-            fields=occ_fields(
-                issue=issue, rec=label == "RECOMMENDATION", statement=f"Statement {rid}."
-            ),
-        )
-        for rid, label, find, issue in OCCURRENCES
-    ]
-    for who in ("ann-a", "ann-b"):
-        path = write_export(tmp / f"{who}.json", [export_task(env.main, text, regions)])
-        result = cli("import", str(path), "--set", sid, "--pass", "1", "--annotator", who)
-        assert result.exit_code == 0, result.output
-    assert cli("agree1", sid, "--a", "ann-a", "--b", "ann-b").exit_code == 0
-    result = cli("adjudicate", sid)
-    assert result.exit_code == 0, result.output
-    return sid
 
 
 @pytest.fixture
@@ -164,39 +114,6 @@ def test_ac10_deterministic_same_kind_unique_complete(grouped: tuple[AnnEnv, str
     path.unlink()
     assert cli("pairs", sid, "--seed", "6", "--cross-issue", "3").exit_code == 0
     assert path.read_bytes() != first
-
-
-def pass3_export(env: AnnEnv, sid: str, labels: dict[int, dict[str, Any]], lead: float) -> list:
-    tasks = json.loads(tasks_mod.task_file_path(env.data_dir, sid, 3).read_text())
-    out = []
-    for i, t in enumerate(tasks):
-        fields = labels.get(i, {"label": ["UNRELATED"]})
-        result = [
-            {
-                "id": f"x{i}{name}",
-                "from_name": name,
-                "to_name": "a",
-                "type": "choices" if isinstance(v, list) else "textarea",
-                "value": {"choices": v} if isinstance(v, list) else {"text": [v]},
-            }
-            for name, v in fields.items()
-        ]
-        out.append(
-            {
-                "data": t["data"],
-                "annotations": [
-                    {
-                        "id": i,
-                        "result": result,
-                        "was_cancelled": False,
-                        "lead_time": lead,
-                        "created_at": "2099-05-03T10:00:00Z",
-                        "updated_at": "2099-05-03T10:00:00Z",
-                    }
-                ],
-            }
-        )
-    return out
 
 
 def test_pass3_import(grouped: tuple[AnnEnv, str], tmp_path: Path) -> None:

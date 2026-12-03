@@ -16,17 +16,21 @@ from evidence_mapper.annotate import config as config_mod
 from evidence_mapper.annotate import groups as groups_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
+from evidence_mapper.annotate import report as report_mod
 from evidence_mapper.annotate import tasks as tasks_mod
+from evidence_mapper.annotate import timing as timing_mod
 from evidence_mapper.annotate.inputs import (
     AnnotateError,
     adjudication_path,
     configs_dir,
     load_issue_list,
+    manifests_dir,
     rubric_info,
 )
 from evidence_mapper.annotate.inputs import (
     set_id as make_set_id,
 )
+from evidence_mapper.annotate.models import PairLabelRecord
 from evidence_mapper.config import Settings
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
@@ -420,3 +424,92 @@ def pairs_command(
     )
     typer.echo(f"Wrote {paths[0]} (committed: IDs, order and hashes)")
     typer.echo(f"Wrote {paths[1]} (local only: holds statements; import into Label Studio)")
+
+
+def _load_pair_labels(data_dir: Path, set_id: str, who: str) -> list[PairLabelRecord] | None:
+    path = ls_import.raw_path(data_dir, set_id, who, 3, "pair_labels")
+    if not path.is_file():
+        return None
+    return [PairLabelRecord.model_validate_json(x) for x in path.read_text().splitlines() if x]
+
+
+@annotate_app.command("agreement")
+def agreement_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    a: Annotated[
+        str | None, typer.Option("--a", callback=lambda v: v and _annotator(v), help="Annotator A.")
+    ] = None,
+    b: Annotated[
+        str | None, typer.Option("--b", callback=lambda v: v and _annotator(v), help="Annotator B.")
+    ] = None,
+) -> None:
+    """Write the agreement report (FR-8 to FR-10) to
+    data/manifests/annotation/<set-id>/agreement.md (commit it): IDs and numbers only.
+
+    Covers whatever exists: pass 1 agreement, adjudication, groups, pass 3 agreement, timing.
+    Annotators default to those of the adjudication file, else the two pass 1 importers.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        imports = ls_import.load_import_manifest(data_dir, set_id)
+        if a is None or b is None:
+            adj = adj_mod.load_adjudication(data_dir, set_id)
+            if adj is not None:
+                a, b = adj.annotator_a, adj.annotator_b
+            else:
+                names = sorted(e.annotator for e in imports.imports.values() if e.pass_no == 1)
+                if len(names) != 2:
+                    raise AnnotateError("Name the two annotators with --a and --b")
+                a, b = names
+        summary = report_mod.ReportSummary(
+            info=report_mod.SetInfo(
+                set_id=set_id,
+                split_id=manifest.split_id,
+                freeze_id=manifest.freeze_id,
+                rubric_version=manifest.rubric_version,
+                rubric_sha256=manifest.rubric_sha256,
+                issue_list_version=manifest.issue_list_version,
+                issue_list_sha256=manifest.issue_list_sha256,
+                tool_version=manifest.tool_version,
+                comments=[t.comment_id for t in manifest.tasks],
+            ),
+            timings=timing_mod.timings(imports),
+        )
+        if f"{a}.pass1" in imports.imports and f"{b}.pass1" in imports.imports:
+            summary.pass1 = agreement_mod.pass1_agreement(
+                adj_mod.load_raw(data_dir, set_id, a).occurrences,
+                adj_mod.load_raw(data_dir, set_id, b).occurrences,
+                _pages(data_dir, manifest),
+                annotator_a=a,
+                annotator_b=b,
+            )
+        sp = adj_mod.summary_path(data_dir, set_id)
+        if sp.is_file():
+            summary.adjudication = report_mod.AdjudicationSummary.model_validate_json(
+                sp.read_text(encoding="utf-8")
+            )
+        gf = groups_mod.load_groups(data_dir, set_id)
+        if gf is not None and groups_mod.is_reviewed(gf):
+            summary.groups = len(gf.groups)
+        la, lb = _load_pair_labels(data_dir, set_id, a), _load_pair_labels(data_dir, set_id, b)
+        if la is not None and lb is not None:
+            summary.pass3 = agreement_mod.pass3_agreement(la, lb, annotator_a=a, annotator_b=b)
+        path = manifests_dir(data_dir, set_id) / "agreement.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report_mod.render(summary), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate agreement: set %s", set_id)
+    if summary.pass1 is not None:
+        f1 = summary.pass1.overall.f1
+        typer.echo(f"Pass 1 span F1 {_ratio(f1.x, f1.n)} ({agreement_mod.f1_status(f1)})")
+    if summary.pass3 is not None:
+        k = summary.pass3.six
+        typer.echo(
+            f"Pass 3 kappa {k.kappa if k.kappa is None else round(k.kappa, 3)} on {k.n} pairs "
+            f"({agreement_mod.kappa_status(k)})"
+        )
+    typer.echo(f"Wrote {path} (committed: IDs and numbers only)")
