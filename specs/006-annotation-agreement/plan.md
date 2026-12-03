@@ -1,7 +1,7 @@
 # Plan 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) (approved 2026-12-03)
-- **Status:** Draft
+- **Status:** Approved by the lead, 2026-12-03 (with decisions 1–4: Sentry and version check off in setup; same-span ID suffix; `agree1`; cross-page spans allowed, header-touching spans refused)
 
 ## Approach
 A new pipeline package, `evidence_mapper.annotate`, with a Typer sub-app `evidence-mapper annotate …` next to `split`. Everything runs offline, from files. Label Studio is a separate program, installed and run by each annotator. The pipeline doesn't import it and never talks to it over the network. Exchange happens only through the task files the pipeline writes and the JSON exports the annotators send back (ADR 0017).
@@ -244,7 +244,7 @@ None. No AWS, no cost.
   - Label Studio's `Text` tag escapes its value (verified in source).
   - The local pages escape everything and set the spec 005 CSP, with no scripts and no remote resources.
   - Comment text never reaches a model in this spec.
-- **Label Studio's outbound traffic (finding beyond the spec):** spec FR-11 asks only for analytics off. In 1.23.2, error reports go to Heartex's Sentry **by default and separately from analytics**, and a Sentry event can include request data, which could hold comment text. The setup turns off Sentry and the version check as well. That's stricter than the spec, not a change to it. **Please confirm**, and I'll add one line to FR-11 noting it.
+- **Label Studio's outbound traffic (finding beyond the spec):** spec FR-11 asks only for analytics off. In 1.23.2, error reports go to Heartex's Sentry **by default and separately from analytics**, and a Sentry event can include request data, which could hold comment text. The setup turns off Sentry and the version check as well. That's stricter than the spec, not a change to it. Confirmed by the lead (2026-12-03) and added to FR-11.
 - **Holdout:**
   - `tasks` refuses holdout comments and non-representatives.
   - `import` refuses `holdout/` output.
@@ -290,4 +290,4 @@ Every command is checked with `ruff check`, `ruff format --check` and the full `
 - **`lead_time` semantics** (idle time, reopened tasks) aren't fully verified. The report flags edited annotations and labels timing as an estimate.
 - **Label Studio behaviour that differs from the source reading** (for example, `whenLabelValue` with several labels). Task 1's setup check catches it before any real comment is loaded. If it fails, I'll fall back to one per-region block per label.
 - **Text normalization drift:** if a later freeze kept newlines, the headers would still work, since segments are defined by offsets, not by searching for `\n`. The AC-1 test includes a page with a newline.
-- **Occurrence-ID suffix for same-span splits** goes slightly beyond TX-06's wording (source ID and offsets). It needs your OK.
+- **Occurrence-ID suffix for same-span splits** goes slightly beyond TX-06's wording (source ID and offsets). Approved by the lead, 2026-12-03.

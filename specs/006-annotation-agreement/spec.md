@@ -117,7 +117,8 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
 - **FR-11: Label Studio setup.** A documented setup that every annotator follows:
   - Label Studio installed at a pinned version, separate from the pipeline's dependencies;
   - started bound to localhost, with its data folder under the gitignored `data/work/label-studio/`;
-  - usage analytics turned off.
+  - usage analytics turned off;
+  - error reporting (Sentry) and the startup version check turned off as well. In 1.23.2 they are on by default and separate from analytics, and an error report can carry request data (added with the lead's approval, 2026-12-03, plan 006).
   The setup names the setting for each of these, checked against the pinned version.
 
 ## Acceptance criteria
