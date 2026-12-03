@@ -61,7 +61,7 @@ Regulations.gov API (read-only)
 | Frozen dataset | `data/` on the developer machine | Everything is gitignored except `data/manifests/` and the README. Layout (spike only) in [`data/README.md`](../data/README.md). |
 | LLM inference | AWS Bedrock (open-weight models) or a local runtime (Ollama/vLLM) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). Claude may be used during the pilot (ADR 0012). |
 | Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |
-| Annotation | To be decided (AM-10; Label Studio recommended) | Self-hostable. Must be permitted on the network. |
+| Annotation | Label Studio, local per annotator (AM-10, ADR 0017) | File import and export only; data folder under gitignored `data/work/`; analytics off. Tooling in spec 006. |
 
 **Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) is unblocked and is made on the development set only. MI-04 is moot: development runs on Bedrock.
 
