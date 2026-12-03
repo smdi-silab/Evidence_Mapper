@@ -13,6 +13,11 @@ data/
     splits/<freeze-id>.sweep.md    threshold sweep: cluster counts and merges by IDs and scores (spec 005)
     splits/<freeze-id>.review.json merge-review decisions (same / different) by comment ID
     splits/<freeze-id>.sections.json  page ranges chosen for attachments over 15 pages (DS-03)
+    annotation/configs/            Label Studio labeling configs, generated (spec 006)
+    annotation/<set-id>/           task manifest, import manifest, adjudication summary, groups, pairs,
+                                   agreement.md: IDs, hashes, offsets, counts and timings (spec 006)
+    issues/issues.v<n>.json        issue list (TX-05): IDs, labels, short definitions
+    pilot/                         pilot comment selections
     runs/<run-id>.json             model, prompt version, input and output hashes
     shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json,
                                    pdf_urls.md and manual_text_layer.{json,md} (FR-5a)
@@ -27,7 +32,7 @@ data/
     items.jsonl                    normalized record, one row per docket item (holds comment bodies)
     pages.jsonl                    normalized text per page with locators (normalization v1)
   annotations/                     IGNORED: contains quoted comment spans
-    dev/
+    dev/<set-id>/                  raw/ per annotator and pass, adjudication.json, adjudicated/ (spec 006)
     holdout/                       never read while developing prompts, thresholds or rubrics (AM-06)
   runs/<run-id>/                   IGNORED: stage outputs as JSONL
   cache/                           IGNORED: working files, not a freeze; safe to delete
@@ -35,11 +40,14 @@ data/
     attachments/                   sampled PDFs (deleted after measuring) and results.json
   manual_pdfs/<docket-id>/         IGNORED: PDFs downloaded by hand for the text-layer check (spec 003, FR-5a)
   work/splits/<freeze-id>/         IGNORED: merge-review pages and long-attachment headings (hold text; spec 005)
+  work/annotation/<set-id>/        IGNORED: Label Studio task files, exports/, adjudication and groups pages (spec 006)
+  work/label-studio/<annotator>/   IGNORED: each annotator's Label Studio data folder (docs/annotation-setup.md)
 ```
 
 ## Rules
 - **Import a docket** with `uv run evidence-mapper import <docket-id>` (spec 004). `attachment-links` writes a page of links to click; `collect-attachments` moves the browser's downloads into `sources/<docket-id>/attachments/`.
 - **Split a freeze** with `split sweep`, `split review`, `split headings`, `split make` and `split verify` (spec 005). Committing the split manifest locks the holdout. Split IDs are `<freeze-id>.split<n>`, and a split is never overwritten.
+- **Annotate** with `annotate tasks`, `config`, `import`, `agree1`, `adjudicate`, `groups`, `groups-signoff`, `pairs` and `agreement` (spec 006). Label Studio setup: `docs/annotation-setup.md`.
 - **Freeze IDs** are `<docket-id>.v<n>`, for example `EPA-HQ-OAR-2021-0317.v1`.
 - **Any source, same freeze.** A manual download, the API or a later agency feed enters through a source adapter; the freeze manifest records which (ADR 0014).
 - **Attachment copies** may be kept here for analysis (DS-07), never committed. Demos show short excerpts with links to Regulations.gov, after the organizational copyright check.

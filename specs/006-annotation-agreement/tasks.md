@@ -1,7 +1,7 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress
+- **Status:** In progress (code done; waiting on T1b, the lead's setup check, and issue list v0 before the pilot)
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -19,11 +19,11 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T9:** Pass 3 agreement: κ (six and collapsed), FCE-1969 interval, confusion matrix, distinct groups (covers FR-8, AC-8)
 - [x] **T10:** `annotate/timing.py`, `annotate/report.py` and `annotate agreement` (covers FR-9, FR-10, AC-12)
 - [x] **T11:** Privacy test across every command (covers AC-11, SP-01)
-- [ ] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
+- [x] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
 
 ## Definition of done
-- [ ] Every acceptance criterion has a passing test
-- [ ] `ruff check`, `ruff format --check` and `pytest` pass
-- [ ] `docs/architecture.md` updated
-- [ ] ADR written for any significant decision (none expected beyond ADR 0017)
+- [x] Every acceptance criterion has a passing test (AC-1 to AC-13; the real-export test runs once T1b's export is committed)
+- [x] `ruff check`, `ruff format --check` and `pytest` pass
+- [x] `docs/architecture.md` updated
+- [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)
 - [ ] Spec Status set to Implemented (after T1b and the real pilot inputs exist)

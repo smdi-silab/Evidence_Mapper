@@ -186,7 +186,7 @@ Bedrock access arrived on 2026-12-02 (D-05), so model selection and gate-countin
 
 **Both annotators**
 
-- [ ] 10\. ~~Pilot the rubric on 5 comments, measure agreement (AM-03), revise, then lock the holdout before any prompt work.~~ *(Reordered 2026-12-01, experiment design §3.1):* Claude Code freezes EPA-HQ-OW-2023-0222 and locks the split first (small spec); then pilot the rubric on 5 **dev** comments, measure agreement (AM-03) and revise. *(Split locked 2026-12-03: `EPA-HQ-OW-2023-0222.v1.split1`, spec 005; dev 144 clusters, 30 marked for annotation; holdout 217, 100 marked. The pilot comes next, from dev.)* *(2026-12-03: pilot comments chosen and confirmed by the lead: -0589, -0519, -0362, -0337, -0378 (`data/manifests/pilot/`). Tooling and agreement measurement drafted as spec 006; issue list v0 (TX-05) is a prerequisite.)*
+- [ ] 10\. ~~Pilot the rubric on 5 comments, measure agreement (AM-03), revise, then lock the holdout before any prompt work.~~ *(Reordered 2026-12-01, experiment design §3.1):* Claude Code freezes EPA-HQ-OW-2023-0222 and locks the split first (small spec); then pilot the rubric on 5 **dev** comments, measure agreement (AM-03) and revise. *(Split locked 2026-12-03: `EPA-HQ-OW-2023-0222.v1.split1`, spec 005; dev 144 clusters, 30 marked for annotation; holdout 217, 100 marked. The pilot comes next, from dev.)* *(2026-12-03: pilot comments chosen and confirmed by the lead: -0589, -0519, -0362, -0337, -0378 (`data/manifests/pilot/`). Tooling and agreement measurement drafted as spec 006; issue list v0 (TX-05) is a prerequisite.)* *(2026-12-03: spec 006 tooling built (`annotate` commands, Label Studio 1.23.2 setup); waiting on issue list v0 and the Label Studio setup check before the pilot starts.)*
 
 ## Assumptions log
 
