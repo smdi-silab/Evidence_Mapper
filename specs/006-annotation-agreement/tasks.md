@@ -7,7 +7,7 @@ Work top to bottom, one task at a time. Check off each task when its code and te
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 
 ## Tasks
-- [ ] **T1:** Label Studio setup guide `docs/annotation-setup.md` (pinned 1.23.2; data dir, localhost, analytics, Sentry, version check) and the synthetic setup-check task `docs/annotation-setup/check-task.json` (covers FR-11)
+- [x] **T1:** Label Studio setup guide `docs/annotation-setup.md` (pinned 1.23.2; data dir, localhost, analytics, Sentry, version check) (covers FR-11). The setup-check files in `docs/annotation-setup/` (task, config, steps) are generated from the test fixture once T3 and T4 exist; see T4
 - [ ] **T1b (lead, manual):** run the setup check: label the check task, export JSON, confirm no requests leave 127.0.0.1, give the export to Claude Code to commit as `pipeline/tests/fixtures/ls_1_23_2_export.json`. Confirms the export shape, `whenLabelValue` and `lead_time` on reopen (plan: Risks)
 - [ ] **T2:** `annotate/models.py` (rubric §6 records and enums) and `annotate/inputs.py` (issue-list loader with `UNMAPPED`, rubric version and hash) (covers FR-2, FR-3 groundwork)
 - [ ] **T3:** Test fixture `tests/fake_annotation.py` (freeze with a no-text page and a long attachment, split manifest with sides and sections, fixture issue list, export builder); `annotate/tasks.py` and `annotate tasks` (covers FR-1, AC-1, AC-2, AC-3)
