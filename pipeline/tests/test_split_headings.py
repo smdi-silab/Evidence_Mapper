@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from fake_docket import DOCKET, FakeComment
-from fake_freeze import HEADING_SENTINEL, RUNNING_HEADER, build_freeze, long_pdf
+from fake_freeze import HEADING_SENTINEL, build_freeze, long_pdf
 from typer.testing import CliRunner
 
 from evidence_mapper.cli import app
@@ -37,15 +37,15 @@ def long_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, str
     return data_dir, freeze_id, [f"{c.id}_attachment_1" for c in cs]
 
 
-def test_headings_from_toc_and_font_size(long_env: tuple[Path, str, list[str]]) -> None:
+def test_headings_from_toc_only(long_env: tuple[Path, str, list[str]]) -> None:
+    """FR-10 as amended: headings come from a table of contents only; large type without one
+    is not treated as headings."""
     data_dir, freeze_id, atts = long_env
     files = data_dir / "raw" / freeze_id / "files"
     source, found = read_headings(files / f"{atts[0]}.pdf")
     assert source == "toc" and [(h.page, h.text) for h in found] == sorted(HEADINGS.items())
-    source, found = read_headings(files / f"{atts[1]}.pdf")
-    assert source == "font-size"
-    assert [(h.page, h.text) for h in found] == sorted(HEADINGS.items())
-    assert all(h.text != RUNNING_HEADER for h in found)  # running header dropped
+    source, found = read_headings(files / f"{atts[1]}.pdf")  # 20-point headings, no TOC
+    assert (source, found) == ("none", [])
 
 
 def test_headings_command_writes_local_headings_and_committed_sections(
@@ -59,9 +59,10 @@ def test_headings_command_writes_local_headings_and_committed_sections(
     assert sorted(sections) == sorted(atts[:3])  # the 3-page attachment is not long
     assert sections[atts[0]]["pages"] is None and sections[atts[0]]["excluded"] is None
     assert sections[atts[2]]["excluded"] == "no_text_layer"
-    local = data_dir / "work" / "splits" / freeze_id / "headings.md"
-    assert HEADING_SENTINEL in local.read_text()
-    assert HEADING_SENTINEL not in sections_file.read_text()
+    local = (data_dir / "work" / "splits" / freeze_id / "headings.md").read_text()
+    assert HEADING_SENTINEL in local  # from the table of contents
+    assert "No table of contents" in local and "never by how much" in local
+    assert HEADING_SENTINEL not in sections_file.read_text()  # committed: pages only
     assert HEADING_SENTINEL not in result.output
     assert DOCKET in result.output
 

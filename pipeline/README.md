@@ -14,7 +14,7 @@ The feasibility-spike pipeline for the Regulatory Evidence Mapper. See the repos
 - `uv run evidence-mapper split ...`: cluster near-duplicates and lock the development/holdout split ([spec 005](../specs/005-cluster-and-split/spec.md)). Offline; no key.
   1. `split sweep <freeze-id>`: clusters at thresholds 0.50 to 0.95, by IDs and scores, to `data/manifests/splits/<freeze-id>.sweep.md`. Choose the threshold from it.
   2. `split review <freeze-id> --threshold T`: pairs within ±0.10 of `T`, side by side in `data/work/splits/<freeze-id>/review-T.html` (local). Mark each pair `same` or `different` in `<freeze-id>.review.json`; `different` keeps the pair apart.
-  3. `split headings <freeze-id>`: headings of attachments over 15 pages in `data/work/splits/<freeze-id>/headings.md` (local). Enter page ranges in `<freeze-id>.sections.json`.
+  3. `split headings <freeze-id>`: attachments over 15 pages, with page counts and any table of contents, in `data/work/splits/<freeze-id>/headings.md` (local). Without a table of contents, read the section titles in the PDF. Choose by title only (fallback: the first section after the introduction, up to 15 pages), and enter page ranges and a note in `<freeze-id>.sections.json`.
   4. `split make <freeze-id> --threshold T`: write `data/manifests/splits/<freeze-id>.split<n>.json`. Refuses until every review pair and long attachment is decided, or if `docs/experiment-design.md` has uncommitted changes. Commit the manifest: that commit is the lock.
   5. `split verify <split-id>`: recompute hashes from the freeze and compare; exit 1 on any difference.
 

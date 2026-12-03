@@ -80,9 +80,11 @@ The split can't be made comment by comment. Near-duplicate comments, such as cam
   - Each side gets a seeded random order of its clusters.
   - The first 30 development clusters and the first 100 holdout clusters are marked as the annotation targets.
   - The order is fixed; extending the holdout means continuing down the same order (experiment design §4).
-- **FR-10 Long-attachment sections (DS-03).**
-  - For each attachment over 15 pages, a command writes a **local, gitignored** list of its headings or table-of-contents entries, with page numbers.
-  - The lead selects sections from that list, recorded as page ranges in a committed sections file.
+- **FR-10 Long-attachment sections (DS-03)** (amended 2026-12-03: heading detection by font size missed the real sections in OCR'd scans).
+  - For each attachment over 15 pages, a command writes a **local, gitignored** list with its page count, its pages without text and, where the PDF has one, its table of contents with page numbers.
+  - Where there is no table of contents, the lead reads the section titles in the PDF itself. This is allowed because no split exists yet, so the lead can't know which side the comment will land on (as for the merge review, FR-5).
+  - The lead chooses sections **by their titles only**, never by how much a section appears to say. When the titles don't separate the sections, the fallback is the first section after the introduction, up to 15 pages.
+  - The choice is recorded as page ranges in a committed sections file, with a note saying how it was made.
   - Unselected pages are excluded from annotation and from recall denominators.
   - Scanned attachments (no text layer) aren't listed and are excluded.
 - **FR-11 Split manifest.** One JSON file, `data/manifests/splits/<split-id>.json`, records:

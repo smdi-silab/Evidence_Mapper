@@ -142,11 +142,11 @@ Every cluster is on exactly one side by construction. Long-attachment clusters a
 - `annotate: true` marks the first 30 development clusters and the first 100 holdout clusters.
 - Extending the holdout means continuing down the same order (experiment design §4).
 
-### Long-attachment sections (FR-10, AC-10)
+### Long-attachment sections (FR-10 as amended 2026-12-03, AC-10)
 - `split headings` covers each attachment over 15 pages that has text.
-  - **Headings come from:** the PDF's table of contents (`get_toc()`). If it has none, a font-size rule picks lines from the frozen file: lines ≥ 1.2× the document's median font size, at most 120 characters, and not mostly digits.
-  - **Output:** the headings go to `headings.md` (local), with the page numbers, the page count and the pages without text.
-- It also writes or extends the committed `<freeze-id>.sections.json`, with one entry per long attachment: `{"pages": null, "note": null}`. The lead fills in `pages` as inclusive ranges, for example `[[3, 7], [12, 15]]`.
+  - **Headings come from** the PDF's table of contents (`get_toc()`) only. The font-size rule first planned here was dropped: on these OCR'd scans, headings are set at body size and the rule listed letterhead and other large type instead.
+  - **Output:** `headings.md` (local) gives, for each attachment, the page count, the pages without text and the table of contents if there is one. Without one, it says to choose sections in the PDF by their titles, with the FR-10 fallback.
+- It also writes or extends the committed `<freeze-id>.sections.json`, with one entry per long attachment: `{"pages": null, "note": null}`. The lead fills in `pages` as inclusive ranges, for example `[[3, 7], [12, 15]]`, and `note` with how the sections were chosen.
 - **Scanned attachments** are written automatically as `{"excluded": "no_text_layer"}`.
 - **`split make` refuses** while any long, text-bearing attachment still has `pages: null`. It records the selected pages and lists every other page as excluded. Pages without text are excluded whatever the selection says.
 
@@ -243,7 +243,7 @@ The last task is a manual run on `EPA-HQ-OW-2023-0222.v1`: sweep, lead's thresho
 - **Estimate error near τ (about ±0.03):** the review band is ±0.10 and shows exact Jaccard, so borderline calls rest on exact scores.
 - **Many small strata:** 4 × 2 × 4 × 2 dimensions can give strata of 1 or 2 clusters. AC-5 only binds strata of 5 or more, and the docket-wide share is exact.
 - **The representative rule ignores cluster composition:** a cluster of identical "public" comments stays "individual" unless `duplicate_comments > 1`. This follows the spec; the manifest records each cluster's size, so it can be checked.
-- **The heading heuristic** may miss headings in some PDFs. The lead can still pick page ranges from the page count and the table-of-contents page. `headings.md` says when a file had no table of contents.
+- **Section choice without a table of contents** relies on the lead reading titles in the PDF. The titles-only rule and the fallback keep it from being steered by content, and the note records how each choice was made.
 - **The threshold is a judgment call:** the committed sweep report and review file make it auditable (ADR 0008 consequences).
 
 ## Needs your approval with this plan

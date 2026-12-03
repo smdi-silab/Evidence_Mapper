@@ -1,22 +1,21 @@
-"""Long-attachment headings and section selection (spec 005, FR-10; DS-03).
+"""Long-attachment sections (spec 005, FR-10 as amended 2026-12-03; DS-03).
 
 For each attachment over 15 pages:
-- with a text layer: its headings go to a local, gitignored file, with page numbers. Headings
-  come from the PDF's table of contents; if it has none, from a font-size rule (lines at least
-  1.2x the document's median font size, at most 120 characters, not mostly digits, and not
-  repeated on 3 or more pages, which marks running headers).
-- with no text layer: recorded as excluded (`no_text_layer`), with no headings.
+- with a text layer: a local, gitignored file gives its page count, its pages without text
+  and, if the PDF has one, its table of contents with page numbers. Without one, the lead
+  reads the section titles in the PDF. (A font-size heading rule was dropped: on OCR'd scans,
+  headings are set at body size and it listed letterhead instead.)
+- with no text layer: recorded as excluded (`no_text_layer`).
 
-The committed sections file holds one entry per long attachment. The lead fills `pages` with
-inclusive page ranges, chosen from the headings only, before any split exists. Rerunning keeps
+The committed sections file holds one entry per long attachment. Before any split exists, the
+lead fills `pages` with inclusive page ranges chosen by section title only (fallback: the
+first section after the introduction, up to 15 pages) and `note` with how. Rerunning keeps
 every entry the lead has filled in. `split make` refuses while any text-bearing long
 attachment still has `pages: null`.
 """
 
 import json
 import logging
-import statistics
-from collections import Counter
 from pathlib import Path
 
 import pymupdf
@@ -27,9 +26,6 @@ from evidence_mapper.split.text import Freeze, FreezeAttachment, SplitInputError
 logger = logging.getLogger(__name__)
 
 LONG_ATTACHMENT_PAGES = 15
-HEADING_SIZE_RATIO = 1.2
-HEADING_MAX_CHARS = 120
-RUNNING_HEADER_PAGES = 3
 MAX_HEADINGS = 300
 
 
@@ -79,48 +75,14 @@ def _has_text(att: FreezeAttachment) -> bool:
     return att.status == "extracted" and (att.pages_with_text or 0) > 0
 
 
-def _font_headings(doc: pymupdf.Document) -> list[Heading]:
-    lines: list[tuple[int, float, str]] = []
-    sizes: list[float] = []
-    for page_no, page in enumerate(doc, start=1):
-        for block in page.get_text("dict").get("blocks", []):
-            for line in block.get("lines", []):
-                spans = [s for s in line.get("spans", []) if s.get("text", "").strip()]
-                if not spans:
-                    continue
-                text = " ".join(s["text"].strip() for s in spans)
-                size = max(s["size"] for s in spans)
-                for s in spans:  # weight each size by its characters
-                    sizes.extend([s["size"]] * len(s["text"].strip()))
-                lines.append((page_no, size, text))
-    if not sizes:
-        return []
-    median = statistics.median(sizes)
-    repeats = Counter(text for _, _, text in lines)
-    out = []
-    for page_no, size, text in lines:
-        letters = sum(ch.isalpha() for ch in text)
-        digits = sum(ch.isdigit() for ch in text)
-        if (
-            size >= HEADING_SIZE_RATIO * median
-            and len(text) <= HEADING_MAX_CHARS
-            and letters >= 3
-            and digits <= letters
-            and repeats[text] < RUNNING_HEADER_PAGES
-        ):
-            out.append(Heading(level=1, page=page_no, text=text))
-    return out[:MAX_HEADINGS]
-
-
 def read_headings(path: Path) -> tuple[str, list[Heading]]:
-    """Return (source, headings), where source is `toc`, `font-size` or `none`."""
+    """Return (source, headings): `toc` with the table of contents, or `none` without one."""
     with pymupdf.open(path) as doc:
         toc = doc.get_toc(simple=True)
-        if toc:
-            items = [Heading(level=lvl, page=page, text=title.strip()) for lvl, title, page in toc]
-            return "toc", items[:MAX_HEADINGS]
-        found = _font_headings(doc)
-    return ("font-size" if found else "none"), found
+    if not toc:
+        return "none", []
+    items = [Heading(level=lvl, page=page, text=title.strip()) for lvl, title, page in toc]
+    return "toc", items[:MAX_HEADINGS]
 
 
 def build_sections(freeze: Freeze, existing: SectionsFile | None) -> SectionsFile:
@@ -163,8 +125,11 @@ def render_headings(freeze: Freeze) -> tuple[str, dict[str, str]]:
     lines = [
         f"# Long-attachment headings: {freeze.freeze_id}",
         "",
-        "Local only: headings are document text. Choose sections from these headings, then",
-        "enter inclusive page ranges in the committed sections file.",
+        "Local only: tables of contents are document text. Choose sections by their titles",
+        "only, never by how much a section appears to say. Where there is no table of contents,",
+        "read the section titles in the PDF. If titles don't separate the sections, take the",
+        "first section after the introduction, up to 15 pages. Enter inclusive page ranges and",
+        "a note on how you chose in the committed sections file.",
     ]
     sources: dict[str, str] = {}
     for att in long_attachments(freeze):
@@ -181,9 +146,11 @@ def render_headings(freeze: Freeze) -> tuple[str, dict[str, str]]:
             raise SplitInputError(f"Attachment {att.attachment_id} has no frozen file")
         source, headings = read_headings(freeze.files_dir / att.file)
         sources[att.attachment_id] = source
-        lines.append(f"- Headings from: {source}")
+        lines.append(f"- File: {att.file}")
         if source == "none":
-            lines.append("- No headings found: choose by page from the table-of-contents page.")
+            lines.append("- No table of contents: read the section titles in the PDF.")
+        else:
+            lines.append("- Table of contents:")
         lines.append("")
         for h in headings:
             lines.append(f"{'  ' * (h.level - 1)}- p. {h.page}: {h.text}")

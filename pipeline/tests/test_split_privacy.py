@@ -51,7 +51,7 @@ def docket(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, str, 
         short_c,
     ]
     files = {
-        long_c.file_name(1): long_pdf(20, {2: f"Findings {HEADING_SENTINEL}"}, toc=False),
+        long_c.file_name(1): long_pdf(20, {2: f"Findings {HEADING_SENTINEL}"}, toc=True),
         short_c.file_name(1): pdf_bytes([f"{PDF_SENTINEL} and the data are attached here."]),
     }
     data_dir, freeze_id = build_freeze(tmp_path, cs, files)

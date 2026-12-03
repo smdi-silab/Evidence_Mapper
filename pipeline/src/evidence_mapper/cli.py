@@ -658,7 +658,10 @@ def split_headings_command(ctx: typer.Context, freeze_id: FreezeIdArg) -> None:
     for att_id, source in sources.items():
         entry = sections.attachments[att_id]
         state = "excluded" if entry.excluded else ("filled" if entry.pages else "to fill")
-        typer.echo(f"{att_id}: {entry.pages_total} pages, headings from {source}, {state}")
+        contents = {"toc": "table of contents listed", "none": "no table of contents"}.get(
+            source, source
+        )
+        typer.echo(f"{att_id}: {entry.pages_total} pages, {contents}, {state}")
     typer.echo(
         f"Long attachments: {len(sections.attachments)}; to fill: {len(sections.unfilled())}"
     )
