@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fake_annotation import AnnEnv, build_ann_env
 from fake_freeze import campaign_freeze
 
 from evidence_mapper.config import Settings
@@ -39,3 +40,19 @@ def split_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> SplitEnv:
 
     monkeypatch.setattr(httpx.Client, "send", refuse)
     return data_dir, freeze_id, ids
+
+
+@pytest.fixture
+def ann_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> "AnnEnv":
+    """Spec 006: the annotation fixture (freeze, split, issue list) with the CLI pointed at it
+    and the network refused."""
+    env = build_ann_env(tmp_path)
+    for name in Settings.env_names():
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("EVIDENCE_MAPPER_DATA_DIR", str(env.data_dir))
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("network request attempted")
+
+    monkeypatch.setattr(httpx.Client, "send", refuse)
+    return env
