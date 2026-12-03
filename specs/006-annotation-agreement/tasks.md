@@ -16,7 +16,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T6:** `annotate/match.py` (AM-02 candidates, Hungarian) and pass 1 agreement in `annotate/agreement.py` (covers FR-4, AC-7)
 - [x] **T7:** `annotate/adjudicate.py`, `annotate agree1` (disagreement page, adjudication template) and `annotate adjudicate` (covers FR-5, AC-13)
 - [x] **T8:** `annotate/groups.py`, `annotate groups` and `groups-signoff`; `annotate/pairs.py` and `annotate pairs` (covers FR-6, FR-7, AC-9, AC-10)
-- [ ] **T9:** Pass 3 agreement: κ (six and collapsed), FCE-1969 interval, confusion matrix, distinct groups (covers FR-8, AC-8)
+- [x] **T9:** Pass 3 agreement: κ (six and collapsed), FCE-1969 interval, confusion matrix, distinct groups (covers FR-8, AC-8)
 - [ ] **T10:** `annotate/timing.py`, `annotate/report.py` and `annotate agreement` (covers FR-9, FR-10, AC-12)
 - [ ] **T11:** Privacy test across every command (covers AC-11, SP-01)
 - [ ] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note

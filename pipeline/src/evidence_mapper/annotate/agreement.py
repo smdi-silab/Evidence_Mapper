@@ -23,7 +23,13 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from evidence_mapper.annotate.match import assign, candidate, candidates, page_tokens, span_tokens
-from evidence_mapper.annotate.models import EvidenceStatus, Kind, Occurrence
+from evidence_mapper.annotate.models import (
+    EvidenceStatus,
+    Kind,
+    Occurrence,
+    PairLabel,
+    PairLabelRecord,
+)
 
 Z95 = 1.959963984540054
 
@@ -244,3 +250,66 @@ def pass1_agreement(
 
 def counts_by_comment(items: Sequence[tuple[str, str]]) -> dict[str, int]:
     return dict(sorted(Counter(cid for cid, _ in items).items()))
+
+
+# Pass 3 (FR-8)
+
+KAPPA_TARGET = 0.6
+SPAN_F1_TARGET = 0.70
+MIN_PAIRS_FOR_VERDICT = 50
+
+COLLAPSE = {
+    PairLabel.DIRECT_CONFLICT: "conflict",
+    PairLabel.PARTIAL_OR_QUALIFIED_CONFLICT: "conflict",
+    PairLabel.EQUIVALENT: "compatible",
+    PairLabel.RELATED_COMPATIBLE: "compatible",
+    PairLabel.UNRELATED: "other",
+    PairLabel.INDETERMINATE: "other",
+}
+COLLAPSED = ["conflict", "compatible", "other"]
+
+
+class Pass3Agreement(BaseModel):
+    annotator_a: str
+    annotator_b: str
+    pairs: int
+    only_one: int  # pairs labeled by one annotator only (not scored)
+    distinct_groups: int
+    six: Kappa
+    collapsed: Kappa
+    by_source: dict[str, int]
+
+
+def pass3_agreement(
+    a: list[PairLabelRecord], b: list[PairLabelRecord], *, annotator_a: str, annotator_b: str
+) -> Pass3Agreement:
+    la = {r.pair_id: r for r in a}
+    lb = {r.pair_id: r for r in b}
+    both = sorted(set(la) & set(lb))
+    six = [(la[p].label.value, lb[p].label.value) for p in both]
+    groups = {g for p in both for g in (la[p].a, la[p].b)}
+    return Pass3Agreement(
+        annotator_a=annotator_a,
+        annotator_b=annotator_b,
+        pairs=len(both),
+        only_one=len(set(la) ^ set(lb)),
+        distinct_groups=len(groups),
+        six=cohen_kappa(six, [x.value for x in PairLabel]),
+        collapsed=cohen_kappa(
+            [(COLLAPSE[PairLabel(x)], COLLAPSE[PairLabel(y)]) for x, y in six], COLLAPSED
+        ),
+        by_source=dict(sorted(Counter(la[p].pair_source.value for p in both).items())),
+    )
+
+
+def kappa_status(k: Kappa) -> str:
+    """At or above / below the κ target, or check only below 50 pairs (design §7)."""
+    if k.n < MIN_PAIRS_FOR_VERDICT or k.kappa is None:
+        return "check only"
+    return "at or above" if k.kappa >= KAPPA_TARGET else "below"
+
+
+def f1_status(r: Ratio) -> str:
+    if r.value is None:
+        return "check only"
+    return "at or above" if r.value >= SPAN_F1_TARGET else "below"
