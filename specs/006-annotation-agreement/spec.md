@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Draft (for review by the lead)
+- **Status:** Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a))
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement
@@ -71,8 +71,8 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - **Pass 1** covers the rubric §6 occurrence fields:
     - kind (claim or recommendation) as span labels;
     - per region: normalized statement, the six scope fields (value and status), action, target and actor, primary and secondary issue (from the issue list, always including `UNMAPPED`), evidence status, uncertain, and notes;
-    - evidence regions;
-    - relations for evidence links (with source type, included and link basis), `JUSTIFIED_BY` premises, restatements, and scope spans found elsewhere in the text.
+    - evidence regions, each with per-region source type, included and link basis (Label Studio relations carry only labels, so these fields can't sit on the link itself; decided by the lead 2026-12-03);
+    - relations for evidence links (evidence region to occurrence), `JUSTIFIED_BY` premises, restatements, and scope spans found elsewhere in the text.
   - **Pass 3** covers the pair-label fields: the six labels, subtype, dimension, indeterminate reason, uncertain and notes.
   - **Stays in step:** the configurations are built from the Pydantic enums, so the tool can't offer a value the models reject.
 - **FR-3: Import.** `annotate import <export-file> --pass {1,3} --annotator <name>` turns a Label Studio JSON export into rubric §6 records, each stamped with the rubric version.
@@ -164,22 +164,22 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - the agreement report.
 
 ## Open questions
-Each has a recommendation. The lead confirms or changes it before the plan.
-- [ ] **1. One Label Studio per annotator, or one shared instance?** *Recommendation:* one per annotator, each on their own machine, importing the same task file, with the exports merged by annotator name. A shared instance means hosting a server, and that is out of scope.
-- [ ] **2. Issue list v0 (TX-05). It's a prerequisite, and it doesn't exist yet.**
+All answered by the lead on 2026-12-03: every recommendation accepted.
+- [x] **1. One Label Studio per annotator, or one shared instance?** *Recommendation:* one per annotator, each on their own machine, importing the same task file, with the exports merged by annotator name. A shared instance means hosting a server, and that is out of scope.
+- [x] **2. Issue list v0 (TX-05). It's a prerequisite, and it doesn't exist yet.**
   - Pass 1 needs it for `issue_primary`, and passes 2 and 3 need it for grouping.
   - *Recommendation:*
     - Claude (chat) drafts it from the proposed rule's preamble headings (-0001). That is a docket document, not a comment, so no AM-06 concern.
     - The lead approves it.
     - It's committed as `data/manifests/issues/issues.v0.json` (IDs, labels, short definitions).
     - It's refined on dev and frozen before holdout annotation.
-- [ ] **3. Pass 2 in a file or in Label Studio?** *Recommendation:* a JSON file plus a local page, like spec 005's review flow. Label Studio has no natural way to group regions across tasks.
-- [ ] **4. Interval for κ.** *Recommendation:*
+- [x] **3. Pass 2 in a file or in Label Studio?** *Recommendation:* a JSON file plus a local page, like spec 005's review flow. Label Studio has no natural way to group regions across tasks.
+- [x] **4. Interval for κ.** *Recommendation:*
   - the large-sample standard error of Fleiss, Cohen and Everitt (1969);
   - a note that it's too narrow, because pairs share groups;
   - no bootstrap at pilot size.
-- [ ] **5. Cross-issue sample size for pass 3.** *Recommendation:* 10 random same-kind cross-issue pairs in the pilot, so that `UNRELATED` gets exercised.
-- [ ] **6. Install method.** *Recommendation:* `uv tool install label-studio==<pinned>`, which needs no Docker. Docker Compose arrives only after the gate (ADR 0001).
+- [x] **5. Cross-issue sample size for pass 3.** *Recommendation:* 10 random same-kind cross-issue pairs in the pilot, so that `UNRELATED` gets exercised.
+- [x] **6. Install method.** *Recommendation:* `uv tool install label-studio==<pinned>`, which needs no Docker. Docker Compose arrives only after the gate (ADR 0001).
 
 ## Related
 - Register: AM-02, AM-03, AM-06, AM-09, AM-10 (decided, ADR 0017), AM-11, TX-01 to TX-07, DS-03, A-05; task 10.
