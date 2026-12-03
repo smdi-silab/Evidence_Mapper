@@ -4,7 +4,7 @@ import logging
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, cast
 
 import typer
 from pydantic import ValidationError
@@ -17,6 +17,20 @@ from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
 from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
+from evidence_mapper.split import headings as split_headings
+from evidence_mapper.split import manifest as split_manifest
+from evidence_mapper.split import review as split_review
+from evidence_mapper.split import sweep as split_sweep
+from evidence_mapper.split.cluster import DEFAULT_SEED, GroupIndex, MinHashParams
+from evidence_mapper.split.minhash import SHINGLE_WORDS, SKETCH_SIZE
+from evidence_mapper.split.text import (
+    Freeze,
+    SplitInputError,
+    clustering_texts,
+    load_freeze,
+    splits_dir,
+    work_dir,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +42,11 @@ app = typer.Typer(
 )
 config_app = typer.Typer(help="Inspect configuration.", no_args_is_help=True)
 app.add_typer(config_app, name="config")
+split_app = typer.Typer(
+    help="Cluster near-duplicates and lock the development/holdout split (spec 005).",
+    no_args_is_help=True,
+)
+app.add_typer(split_app, name="split")
 
 
 def _print_version(value: bool) -> None:
@@ -487,6 +506,238 @@ def import_docket(
     typer.echo("Complete." if c.complete else "Incomplete: " + "; ".join(c.reasons))
     typer.echo(f"Wrote {result.report}")
     typer.echo(f"Wrote {result.manifest}")
+
+
+# Spec 005: clustering and the split
+
+FreezeIdArg = Annotated[str, typer.Argument(help="Freeze ID, e.g. EPA-HQ-OW-2023-0222.v1.")]
+ShingleOption = Annotated[int, typer.Option(min=1, help="Words per shingle.")]
+SketchOption = Annotated[int, typer.Option(min=16, help="MinHash sketch size (bottom-k).")]
+SeedOption = Annotated[int, typer.Option(help="Master seed (fixed by plan 005).")]
+
+
+def _parse_thresholds(value: str) -> list[float]:
+    try:
+        out = [float(v) for v in value.split(",") if v.strip()]
+    except ValueError:
+        raise typer.BadParameter("thresholds must be numbers, comma-separated") from None
+    if not out or any(not 0 < t <= 1 for t in out):
+        raise typer.BadParameter("thresholds must be in (0, 1]")
+    return out
+
+
+def _load_index(
+    settings: Settings, freeze_id: str, params: MinHashParams
+) -> tuple[Freeze, GroupIndex]:
+    try:
+        frozen = load_freeze(settings.data_dir, freeze_id)
+        texts = clustering_texts(frozen)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    logger.info("loaded %s: %d comments", freeze_id, len(texts))
+    return frozen, GroupIndex(texts, params)
+
+
+@split_app.command("sweep")
+def split_sweep_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    thresholds: Annotated[str, typer.Option(help="Comma-separated thresholds.")] = ",".join(
+        f"{t:.2f}" for t in split_sweep.DEFAULT_THRESHOLDS
+    ),
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Report clusters at each threshold, by IDs and scores only (FR-4).
+
+    Writes data/manifests/splits/<freeze-id>.sweep.md (committed). Offline.
+    """
+    settings: Settings = ctx.obj
+    taus = _parse_thresholds(thresholds)
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    frozen, index = _load_index(settings, freeze_id, params)
+    rows = split_sweep.run_sweep(index, frozen, taus)
+    out = splits_dir(settings.data_dir) / f"{freeze_id}.sweep.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(split_sweep.render_sweep(frozen, index, rows), encoding="utf-8")
+    typer.echo(f"Comments {len(index.group_of)}; exact groups {len(index.groups)}")
+    typer.echo("threshold  clusters  largest  merges_added")
+    for r in rows:
+        typer.echo(f"{r.threshold:9.2f}  {r.clusters:8d}  {max(r.sizes):7d}  {len(r.added):12d}")
+    typer.echo(f"Wrote {out}")
+
+
+ThresholdOption = Annotated[
+    float, typer.Option(min=0.01, max=1.0, help="The chosen similarity threshold (required).")
+]
+
+
+@split_app.command("review")
+def split_review_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    threshold: ThresholdOption,
+    band: Annotated[
+        float, typer.Option(min=0.0, max=0.5, help="Review pairs within this of the threshold.")
+    ] = split_review.REVIEW_BAND,
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Put borderline pairs up for review at a threshold (FR-5).
+
+    Lists the merges that would join two clusters and the closest near-miss between
+    clusters, at the current decisions. Writes the side-by-side texts to
+    data/work/splits/<freeze-id>/ (local, gitignored) and the items to
+    data/manifests/splits/<freeze-id>.review.json (committed), keeping earlier decisions.
+    Mark each item "same" (merge) or "different" (keep apart), then rerun until nothing is
+    undecided.
+    """
+    settings: Settings = ctx.obj
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    frozen, index = _load_index(settings, freeze_id, params)
+    path = split_review.review_path(splits_dir(settings.data_dir), freeze_id)
+    try:
+        existing = split_review.load_review(path)
+        review = split_review.update_review(
+            existing,
+            freeze_id,
+            threshold,
+            band,
+            params,
+            split_review.review_items(index, frozen, threshold, band, existing),
+        )
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    split_review.write_review(path, review)
+    page = work_dir(settings.data_dir, freeze_id) / f"review-{threshold:.2f}.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(split_review.render_html(index, review), encoding="utf-8")
+    items = [p for p in review.pairs if p.in_band]
+    merges = sum(p.kind == "merge" for p in items)
+    typer.echo(
+        f"Review items at {threshold:.2f} (band ±{band:.2f}): {len(items)} "
+        f"({merges} merges, {len(items) - merges} near-misses); "
+        f"undecided: {len(review.undecided())}"
+    )
+    decided = [p for p in review.pairs if p.decision]
+    typer.echo(
+        f"Decisions kept: {sum(p.decision == 'same' for p in decided)} same (merge), "
+        f"{sum(p.decision == 'different' for p in decided)} different (keep apart)"
+    )
+    if not review.undecided():
+        typer.echo("Nothing undecided: ready for `split make`.")
+    typer.echo(f"Wrote {path} (committed: IDs, scores and decisions)")
+    typer.echo(f"Wrote {page} (local only: holds comment text)")
+
+
+@split_app.command("headings")
+def split_headings_command(ctx: typer.Context, freeze_id: FreezeIdArg) -> None:
+    """List headings of attachments over 15 pages, for choosing sections (FR-10, DS-03).
+
+    Writes the headings to data/work/splits/<freeze-id>/headings.md (local, gitignored) and
+    adds each long attachment to data/manifests/splits/<freeze-id>.sections.json (committed),
+    keeping page ranges already entered. Enter "pages" as inclusive ranges, e.g. [[3, 7]].
+    """
+    settings: Settings = ctx.obj
+    try:
+        frozen = load_freeze(settings.data_dir, freeze_id)
+        path = split_headings.sections_path(splits_dir(settings.data_dir), freeze_id)
+        sections = split_headings.build_sections(frozen, split_headings.load_sections(path))
+        text, sources = split_headings.render_headings(frozen)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    split_headings.write_sections(path, sections)
+    local = work_dir(settings.data_dir, freeze_id) / "headings.md"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_text(text, encoding="utf-8")
+    for att_id, source in sources.items():
+        entry = sections.attachments[att_id]
+        state = "excluded" if entry.excluded else ("filled" if entry.pages else "to fill")
+        contents = {"toc": "table of contents listed", "none": "no table of contents"}.get(
+            source, source
+        )
+        typer.echo(f"{att_id}: {entry.pages_total} pages, {contents}, {state}")
+    typer.echo(
+        f"Long attachments: {len(sections.attachments)}; to fill: {len(sections.unfilled())}"
+    )
+    typer.echo(f"Wrote {path} (committed: page numbers only)")
+    typer.echo(f"Wrote {local} (local only: holds headings)")
+
+
+@split_app.command("make")
+def split_make_command(
+    ctx: typer.Context,
+    freeze_id: FreezeIdArg,
+    threshold: ThresholdOption,
+    split_id: Annotated[
+        str | None, typer.Option(help="Split ID (default: <freeze-id>.split<next n>).")
+    ] = None,
+    notes: Annotated[str | None, typer.Option(help="Recorded in the manifest.")] = None,
+    shingle_words: ShingleOption = SHINGLE_WORDS,
+    sketch_size: SketchOption = SKETCH_SIZE,
+    seed: SeedOption = DEFAULT_SEED,
+) -> None:
+    """Build clusters, split them 40/60 within strata and write the split manifest (FR-6 to FR-11).
+
+    Needs the reviewed review file at this threshold and, for attachments over 15 pages, the
+    sections file. Never overwrites a split. Commit the manifest: that commit is the lock.
+    """
+    settings: Settings = ctx.obj
+    params = MinHashParams(seed=seed, shingle_words=shingle_words, sketch_size=sketch_size)
+    try:
+        path, m = split_manifest.make_split(
+            settings.data_dir,
+            freeze_id,
+            threshold=threshold,
+            params=params,
+            git=split_manifest.git_info(),
+            split_id=split_id,
+            notes=notes,
+        )
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    sides = cast(dict[str, dict[str, int]], m.counts["sides"])
+    typer.echo(f"Split {m.split_id}: {m.counts['comments']} comments, {len(m.clusters)} clusters")
+    for side in ("dev", "holdout"):
+        s = sides[side]
+        typer.echo(
+            f"  {side}: {s['clusters']} clusters ({s['comments']} comments), "
+            f"{s['annotate']} marked for annotation"
+        )
+    typer.echo(
+        f"Forced merges (same): {len(m.forced_merges)}; "
+        f"skipped merges (different): {len(m.skipped_merges)}"
+    )
+    if not m.git.worktree_clean:
+        typer.echo("Note: the working tree had uncommitted changes (recorded in the manifest).")
+    typer.echo(f"Wrote {path}. Commit it: that commit is the lock.")
+
+
+@split_app.command("verify")
+def split_verify_command(
+    ctx: typer.Context,
+    split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
+) -> None:
+    """Check a split manifest against the freeze, by hashes only (FR-12). Exit 1 if any differ."""
+    settings: Settings = ctx.obj
+    try:
+        report = split_manifest.verify_split(settings.data_dir, split_id)
+    except SplitInputError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=1) from None
+    if report.ok:
+        typer.echo(f"Split {split_id}: OK ({report.checked_comments} comments checked)")
+        return
+    typer.echo(f"Split {split_id}: {len(report.problems)} problems", err=True)
+    for problem in report.problems:
+        typer.echo(f"  {problem}", err=True)
+    raise typer.Exit(code=1)
 
 
 def main() -> None:

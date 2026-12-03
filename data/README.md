@@ -9,7 +9,10 @@ data/
   manifests/                       TRACKED: IDs, hashes, settings; never comment text
     freezes/<freeze-id>.jsonl      header + one row per item and file: IDs, SHA-256, statuses, reasons (spec 004)
     freezes/<freeze-id>.completeness.md  what the freeze holds and what is missing
-    splits/<split-id>.json         dev/holdout comment IDs and hashes; the holdout lock (AM-06)
+    splits/<split-id>.json         clusters, dev/holdout sides, annotation order, hashes; the holdout lock (AM-06, spec 005)
+    splits/<freeze-id>.sweep.md    threshold sweep: cluster counts and merges by IDs and scores (spec 005)
+    splits/<freeze-id>.review.json merge-review decisions (same / different) by comment ID
+    splits/<freeze-id>.sections.json  page ranges chosen for attachments over 15 pages (DS-03)
     runs/<run-id>.json             model, prompt version, input and output hashes
     shortlist/<run-id>/            docket shortlist (spec 003): shortlist.jsonl, summary.md, run.json,
                                    pdf_urls.md and manual_text_layer.{json,md} (FR-5a)
@@ -31,10 +34,12 @@ data/
     regulations_gov/               API response cache (holds comment text); makes reruns free
     attachments/                   sampled PDFs (deleted after measuring) and results.json
   manual_pdfs/<docket-id>/         IGNORED: PDFs downloaded by hand for the text-layer check (spec 003, FR-5a)
+  work/splits/<freeze-id>/         IGNORED: merge-review pages and long-attachment headings (hold text; spec 005)
 ```
 
 ## Rules
 - **Import a docket** with `uv run evidence-mapper import <docket-id>` (spec 004). `attachment-links` writes a page of links to click; `collect-attachments` moves the browser's downloads into `sources/<docket-id>/attachments/`.
+- **Split a freeze** with `split sweep`, `split review`, `split headings`, `split make` and `split verify` (spec 005). Committing the split manifest locks the holdout. Split IDs are `<freeze-id>.split<n>`, and a split is never overwritten.
 - **Freeze IDs** are `<docket-id>.v<n>`, for example `EPA-HQ-OAR-2021-0317.v1`.
 - **Any source, same freeze.** A manual download, the API or a later agency feed enters through a source adapter; the freeze manifest records which (ADR 0014).
 - **Attachment copies** may be kept here for analysis (DS-07), never committed. Demos show short excerpts with links to Regulations.gov, after the organizational copyright check.

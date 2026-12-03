@@ -186,7 +186,7 @@ Bedrock access arrived on 2026-12-02 (D-05), so model selection and gate-countin
 
 **Both annotators**
 
-- [ ] 10\. ~~Pilot the rubric on 5 comments, measure agreement (AM-03), revise, then lock the holdout before any prompt work.~~ *(Reordered 2026-12-01, experiment design §3.1):* Claude Code freezes EPA-HQ-OW-2023-0222 and locks the split first (small spec); then pilot the rubric on 5 **dev** comments, measure agreement (AM-03) and revise.
+- [ ] 10\. ~~Pilot the rubric on 5 comments, measure agreement (AM-03), revise, then lock the holdout before any prompt work.~~ *(Reordered 2026-12-01, experiment design §3.1):* Claude Code freezes EPA-HQ-OW-2023-0222 and locks the split first (small spec); then pilot the rubric on 5 **dev** comments, measure agreement (AM-03) and revise. *(Split locked 2026-12-03: `EPA-HQ-OW-2023-0222.v1.split1`, spec 005; dev 144 clusters, 30 marked for annotation; holdout 217, 100 marked. The pilot comes next, from dev.)*
 
 ## Assumptions log
 
