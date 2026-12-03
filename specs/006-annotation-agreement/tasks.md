@@ -18,7 +18,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T8:** `annotate/groups.py`, `annotate groups` and `groups-signoff`; `annotate/pairs.py` and `annotate pairs` (covers FR-6, FR-7, AC-9, AC-10)
 - [x] **T9:** Pass 3 agreement: κ (six and collapsed), FCE-1969 interval, confusion matrix, distinct groups (covers FR-8, AC-8)
 - [x] **T10:** `annotate/timing.py`, `annotate/report.py` and `annotate agreement` (covers FR-9, FR-10, AC-12)
-- [ ] **T11:** Privacy test across every command (covers AC-11, SP-01)
+- [x] **T11:** Privacy test across every command (covers AC-11, SP-01)
 - [ ] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
 
 ## Definition of done

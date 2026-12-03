@@ -4,22 +4,25 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fake_annotation import AnnEnv, R, export_task, occ_fields, write_export
+from fake_annotation import ANN_SENTINEL, AnnEnv, R, export_task, occ_fields, write_export
 from typer.testing import CliRunner
 
 from evidence_mapper.annotate import tasks as tasks_mod
 from evidence_mapper.cli import app
 
 runner = CliRunner()
+OUTPUTS: list[tuple[str, str]] = []  # (command, stdout + stderr) of every call, for AC-11
 
 
 def cli(*args: str) -> Any:
-    return runner.invoke(app, ["annotate", *args])
+    result = runner.invoke(app, ["annotate", *args])
+    OUTPUTS.append((" ".join(args[:1]), result.stdout + result.stderr))
+    return result
 
 
 # (region ID, label, text to find, issue)
 OCCURRENCES = [
-    ("c1", "CLAIM", "The proposed oxygen criteria are too strict", "ISS-CRIT"),
+    ("c1", "CLAIM", f"{ANN_SENTINEL} The proposed oxygen criteria are too strict", "ISS-CRIT"),
     ("c2", "CLAIM", "Page three says sturgeon need more oxygen", "ISS-CRIT"),
     ("c3", "CLAIM", "Its last page about costs.", "ISS-COST"),
     ("c4", "CLAIM", "covers only one summer season", "ISS-COST"),
