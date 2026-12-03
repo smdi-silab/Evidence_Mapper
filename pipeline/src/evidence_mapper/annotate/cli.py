@@ -13,6 +13,7 @@ import typer
 from evidence_mapper.annotate import adjudicate as adj_mod
 from evidence_mapper.annotate import agreement as agreement_mod
 from evidence_mapper.annotate import config as config_mod
+from evidence_mapper.annotate import groups as groups_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
 from evidence_mapper.annotate import tasks as tasks_mod
@@ -309,3 +310,113 @@ def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
     for p in paths[:-1]:
         typer.echo(f"Wrote {p} (local only)")
     typer.echo(f"Wrote {paths[-1]} (committed: hashes and counts)")
+
+
+@annotate_app.command("groups")
+def groups_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    proposer: Annotated[
+        str | None,
+        typer.Option(callback=lambda v: v and _annotator(v), help="Proposer (first run)."),
+    ] = None,
+) -> None:
+    """Create or check the pass 2 groups file (FR-6).
+
+    First run: every adjudicated occurrence in its own group, in
+    data/manifests/annotation/<set-id>/groups.json (IDs only; commit it). Later runs validate
+    the proposer's edits and fill in group IDs. Writes a local page of statements by group.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        tasks_mod.load_task_manifest(data_dir, set_id)
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        existing = groups_mod.load_groups(data_dir, set_id)
+        if existing is None:
+            if not proposer:
+                raise AnnotateError("Name the proposer with --proposer on the first run")
+            gf = groups_mod.initial_groups(
+                set_id, occurrences, groups_mod.occurrences_sha256(data_dir, set_id), proposer
+            )
+        else:
+            gf = groups_mod.checked(data_dir, set_id, occurrences)
+            if gf.reviewed_groups_sha256 and not groups_mod.is_reviewed(gf):
+                gf = gf.model_copy(update={"reviewer": None, "reviewed_groups_sha256": None})
+                typer.echo("The groups changed after review: the sign-off is cleared.")
+        path = groups_mod.write_groups(data_dir, gf)
+        page = groups_mod.page_path(data_dir, set_id)
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(groups_mod.render_page(gf, occurrences), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    multi = sum(len(g.members) > 1 for g in gf.groups)
+    logger.info("annotate groups: set %s, %d groups", set_id, len(gf.groups))
+    typer.echo(
+        f"{len(occurrences)} occurrences in {len(gf.groups)} groups ({multi} with two or more); "
+        f"reviewed: {'yes' if groups_mod.is_reviewed(gf) else 'no'}"
+    )
+    typer.echo(f"Wrote {path} (committed: IDs only)")
+    typer.echo(f"Wrote {page} (local only: holds statements)")
+
+
+@annotate_app.command("groups-signoff")
+def groups_signoff_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    reviewer: Annotated[str, typer.Option(callback=_annotator, help="Reviewer's name.")],
+) -> None:
+    """Record the reviewer's sign-off on the groups file (FR-6). The reviewer isn't the
+    proposer. Editing the groups afterwards voids the sign-off."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        gf = groups_mod.checked(data_dir, set_id, occurrences)
+        if reviewer == gf.proposer:
+            raise AnnotateError("The reviewer must not be the proposer (rubric §1)")
+        gf = gf.model_copy(
+            update={
+                "reviewer": reviewer,
+                "reviewed_groups_sha256": groups_mod.groups_hash(gf.groups),
+            }
+        )
+        path = groups_mod.write_groups(data_dir, gf)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    typer.echo(f"Signed off by {reviewer}: {len(gf.groups)} groups. Wrote {path}")
+
+
+@annotate_app.command("pairs")
+def pairs_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    seed: Annotated[int, typer.Option(help="Seed for the cross-issue sample and the order.")],
+    cross_issue: Annotated[
+        int, typer.Option(min=0, help="Random same-kind cross-issue pairs to add.")
+    ] = pairs_mod.DEFAULT_CROSS_ISSUE,
+) -> None:
+    """Build pass 3 pair-label tasks from the reviewed groups (FR-7).
+
+    Writes the pairs file (IDs, sources, order, hashes; commit it) and the Label Studio task
+    file with the groups' statements and spans (local only).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        gf = groups_mod.checked(data_dir, set_id, occurrences)
+        pf = pairs_mod.build_pairs(gf, seed=seed, cross_issue=cross_issue)
+        pf, tasks = pairs_mod.pass3_tasks(pf, gf, occurrences, _pages(data_dir, manifest))
+        paths = pairs_mod.write_pairs(data_dir, pf, tasks)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    within = sum(p.pair_source == "within_issue" for p in pf.pairs)
+    logger.info("annotate pairs: set %s, %d pairs", set_id, len(pf.pairs))
+    typer.echo(
+        f"{len(pf.pairs)} pairs: {within} within issue, {len(pf.pairs) - within} cross-issue "
+        f"(of {pf.cross_issue_available} available); seed {seed}"
+    )
+    typer.echo(f"Wrote {paths[0]} (committed: IDs, order and hashes)")
+    typer.echo(f"Wrote {paths[1]} (local only: holds statements; import into Label Studio)")
