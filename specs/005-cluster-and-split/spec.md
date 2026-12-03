@@ -1,6 +1,6 @@
 # Spec 005: Cluster near-duplicates and lock the holdout split
 
-- **Status:** Draft
+- **Status:** Implemented (2026-12-03; split `EPA-HQ-OW-2023-0222.v1.split1` locked)
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-02
 - **Branch:** feat/005-cluster-and-split

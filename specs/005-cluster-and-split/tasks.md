@@ -1,7 +1,7 @@
 # Tasks 005: Cluster near-duplicates and lock the holdout split
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress
+- **Status:** Done
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -18,11 +18,11 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T9:** `split verify` and the lookup function. (covers FR-12, FR-13, AC-7, AC-9)
 - [x] **T10:** Privacy and frozen-data tests (sentinels with DEBUG logging; text only in ignored paths; frozen trees unchanged). Docs: `data/README.md`, `pipeline/README.md`, `docs/architecture.md`, `CLAUDE.md` Commands. (covers AC-8, NFRs)
 - [x] **T12:** Must-link from `same` decisions; review recomputed as joining merges and closest near-misses with cluster sizes; `split make` checks the recomputed items (amended FR-5; covers AC-11, AC-12). Done before T11, from the first review at 0.80.
-- [ ] **T11:** Manual run on `EPA-HQ-OW-2023-0222.v1` with the lead: sweep, threshold choice, review, headings and sections, make, verify; commit the split manifest (the lock).
+- [x] **T11:** Manual run on `EPA-HQ-OW-2023-0222.v1` with the lead: sweep, threshold choice, review, headings and sections, make, verify; commit the split manifest (the lock).
 
 ## Definition of done
-- [ ] Every acceptance criterion has a passing test
-- [ ] Lint and type checks pass
-- [ ] `docs/architecture.md` updated if the architecture changed
-- [ ] ADR written for any significant decision
-- [ ] Spec Status set to Implemented
+- [x] Every acceptance criterion has a passing test
+- [x] Lint and type checks pass
+- [x] `docs/architecture.md` updated if the architecture changed
+- [x] ADR written for any significant decision (none needed: the review and sections changes are amendments to FR-5, FR-10 and experiment design §3.2, recorded there)
+- [x] Spec Status set to Implemented
