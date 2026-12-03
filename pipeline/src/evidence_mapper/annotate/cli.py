@@ -9,9 +9,11 @@ from typing import Annotated
 
 import typer
 
+from evidence_mapper.annotate import config as config_mod
 from evidence_mapper.annotate import tasks as tasks_mod
 from evidence_mapper.annotate.inputs import (
     AnnotateError,
+    configs_dir,
     load_issue_list,
     rubric_info,
 )
@@ -88,3 +90,33 @@ def tasks_command(
         )
     typer.echo(f"Wrote {paths[0]} (committed: IDs, hashes and offsets)")
     typer.echo(f"Wrote {paths[1]} (local only: holds comment text; import into Label Studio)")
+
+
+@annotate_app.command("config")
+def config_command(
+    ctx: typer.Context,
+    issues: Annotated[
+        Path | None,
+        typer.Option("--issues", help="Issue list file; without it only pass 3 is written."),
+    ] = None,
+) -> None:
+    """Write the Label Studio labeling configurations (FR-2) to
+    data/manifests/annotation/configs/ (commit them). They hold no comment text."""
+    settings: Settings = ctx.obj
+    out = configs_dir(settings.data_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        rubric = rubric_info()
+        written = []
+        if issues is not None:
+            il = load_issue_list(issues)
+            path = out / config_mod.pass1_name(il)
+            path.write_text(config_mod.pass1_config(il, rubric.version), encoding="utf-8")
+            written.append(path)
+        path = out / config_mod.PASS3_NAME
+        path.write_text(config_mod.pass3_config(rubric.version), encoding="utf-8")
+        written.append(path)
+    except AnnotateError as err:
+        raise _fail(err) from None
+    for p in written:
+        typer.echo(f"Wrote {p}")

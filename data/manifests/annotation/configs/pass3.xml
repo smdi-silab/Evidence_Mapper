@@ -1,0 +1,45 @@
+<View>
+  <Style>.htx-text{white-space:pre-wrap}</Style>
+  <Header value="Pass 3: pair labels (rubric v0.1)" size="5" />
+  <Header value="A" size="6" />
+  <Text name="a" value="$a" valueType="text" />
+  <Header value="B" size="6" />
+  <Text name="b" value="$b" valueType="text" />
+  <Header value="Label" size="6" />
+  <Choices name="label" toName="a" choice="single" showInline="true">
+    <Choice value="EQUIVALENT" />
+    <Choice value="DIRECT_CONFLICT" />
+    <Choice value="PARTIAL_OR_QUALIFIED_CONFLICT" />
+    <Choice value="RELATED_COMPATIBLE" />
+    <Choice value="UNRELATED" />
+    <Choice value="INDETERMINATE" />
+  </Choices>
+  <Header value="Subtype (none: leave empty)" size="6" />
+  <Choices name="subtype" toName="a" choice="single" showInline="true">
+    <Choice value="qualifies" />
+    <Choice value="alternative" />
+    <Choice value="refines" />
+  </Choices>
+  <Header value="Dimension (conflicts only)" size="6" />
+  <Choices name="dimension" toName="a" choice="single" showInline="true">
+    <Choice value="polarity" />
+    <Choice value="value" />
+    <Choice value="population" />
+    <Choice value="timeframe" />
+    <Choice value="geography" />
+    <Choice value="measurement_basis" />
+    <Choice value="condition" />
+    <Choice value="modality" />
+  </Choices>
+  <Header value="Indeterminate reason (INDETERMINATE only)" size="6" />
+  <Choices name="indeterminate_reason" toName="a" choice="single" showInline="true">
+    <Choice value="ambiguous_term" />
+    <Choice value="ambiguous_scope" />
+    <Choice value="missing_context" />
+    <Choice value="needs_domain_expertise" />
+  </Choices>
+  <Choices name="uncertain" toName="a" choice="multiple" showInline="true">
+    <Choice value="uncertain" />
+  </Choices>
+  <TextArea name="notes" toName="a" maxSubmissions="1" editable="true" rows="2" placeholder="Notes" />
+</View>
