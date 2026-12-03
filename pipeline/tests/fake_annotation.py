@@ -166,3 +166,131 @@ def build_ann_env(tmp_path: Path) -> AnnEnv:
         member=member.id,
         holdout=holdout.id,
     )
+
+
+# Label Studio exports (shape of label-studio 1.23.2; see plan 006)
+
+
+def utf16(text: str, i: int) -> int:
+    """Label Studio's offset for Python offset `i`: UTF-16 code units, as JS counts them."""
+    return len(text[:i].encode("utf-16-le")) // 2
+
+
+@dataclass
+class R:
+    """One region to put in an export: `find` locates it in the task text (nth occurrence),
+    or `span` gives Python offsets directly. `fields` maps control names to a string
+    (TextArea) or a list (Choices)."""
+
+    rid: str
+    label: str
+    find: str = ""
+    nth: int = 0
+    fields: dict[str, Any] = field(default_factory=dict)
+    span: tuple[int, int] | None = None
+
+    def offsets(self, text: str) -> tuple[int, int]:
+        if self.span is not None:
+            return self.span
+        pos = -1
+        for _ in range(self.nth + 1):
+            pos = text.index(self.find, pos + 1)
+        return pos, pos + len(self.find)
+
+
+def occ_fields(
+    *,
+    statement: str = "A statement.",
+    issue: str = "ISS-CRIT",
+    evidence: str = "NO_EVIDENCE_IDENTIFIED",
+    rec: bool = False,
+    **extra: Any,
+) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "statement": statement,
+        "issue_primary": [issue],
+        "evidence_status": [evidence],
+    }
+    if rec:
+        out |= {
+            "action_value": "extend",
+            "action_status": ["explicit"],
+            "target_value": "schedule",
+            "target_status": ["explicit"],
+            "actor_value": "EPA",
+            "actor_status": ["explicit"],
+        }
+    out.update(extra)
+    return out
+
+
+EVIDENCE_FIELDS = {
+    "source_type": ["attachment_content"],
+    "included": ["included"],
+    "link_basis": ["inferred"],
+}
+
+
+def export_task(
+    comment_id: str,
+    text: str,
+    regions: list[R],
+    relations: list[tuple[str, str, str]] = (),  # type: ignore[assignment]
+    *,
+    lead_time: float = 60.0,
+    created_at: str = "2099-05-02T10:00:00Z",
+    updated_at: str = "2099-05-02T10:00:00Z",
+    cancelled: list[bool] | None = None,
+) -> dict[str, Any]:
+    result: list[dict[str, Any]] = []
+    for r in regions:
+        s, e = r.offsets(text)
+        us, ue = utf16(text, s), utf16(text, e)
+        result.append(
+            {
+                "id": r.rid,
+                "from_name": "region",
+                "to_name": "text",
+                "type": "labels",
+                "origin": "manual",
+                "value": {"start": us, "end": ue, "text": text[s:e], "labels": [r.label]},
+            }
+        )
+        for name, v in r.fields.items():
+            kind = "choices" if isinstance(v, list) else "textarea"
+            value: dict[str, Any] = {"start": us, "end": ue}
+            value |= {"choices": v} if kind == "choices" else {"text": [v]}
+            result.append(
+                {
+                    "id": r.rid,
+                    "from_name": name,
+                    "to_name": "text",
+                    "type": kind,
+                    "origin": "manual",
+                    "value": value,
+                }
+            )
+    for label, a, b in relations:
+        result.append(
+            {"from_id": a, "to_id": b, "type": "relation", "direction": "right", "labels": [label]}
+        )
+    annotations = [
+        {
+            "id": 1,
+            "completed_by": 1,
+            "result": result,
+            "was_cancelled": False,
+            "lead_time": lead_time,
+            "created_at": created_at,
+            "updated_at": updated_at,
+        }
+    ]
+    for i, c in enumerate(cancelled or []):
+        annotations.append({**annotations[0], "id": 2 + i, "was_cancelled": c})
+    return {"id": 1, "data": {"comment_id": comment_id, "text": text}, "annotations": annotations}
+
+
+def write_export(path: Path, tasks: list[dict[str, Any]]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(tasks, ensure_ascii=False), encoding="utf-8")
+    return path

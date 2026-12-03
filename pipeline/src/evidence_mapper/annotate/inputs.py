@@ -110,3 +110,8 @@ def work_dir(data_dir: Path, set_id: str) -> Path:
 def annotations_dir(data_dir: Path, set_id: str) -> Path:
     """Local, gitignored: annotation records. Dev only in this spec (holdout is a non-goal)."""
     return data_dir / "annotations" / "dev" / set_id
+
+
+def adjudication_path(data_dir: Path, set_id: str) -> Path:
+    """Local, gitignored: reasons are free text and may quote a comment. Its hash is committed."""
+    return annotations_dir(data_dir, set_id) / "adjudication.json"

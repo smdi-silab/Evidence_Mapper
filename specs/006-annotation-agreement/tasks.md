@@ -12,7 +12,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T2:** `annotate/models.py` (rubric §6 records and enums) and `annotate/inputs.py` (issue-list loader with `UNMAPPED`, rubric version and hash) (covers FR-2, FR-3 groundwork)
 - [x] **T3:** Test fixture `tests/fake_annotation.py` (freeze with a no-text page and a long attachment, split manifest with sides and sections, fixture issue list, export builder); `annotate/tasks.py` and `annotate tasks` (covers FR-1, AC-1, AC-2, AC-3). The offset map lives in the committed task manifest's segments (numbers only), so no separate `offsets.json` is written
 - [x] **T4:** `annotate/config.py` and `annotate config`; commit `pass3.xml` (pass 1 config waits for issue list v0) (covers FR-2, AC-6)
-- [ ] **T5:** `annotate/ls_import.py` and `annotate import` (UTF-16 offsets, locators, exact span check, records, manifest) (covers FR-3, AC-4, AC-5)
+- [x] **T5:** `annotate/ls_import.py` and `annotate import` (UTF-16 offsets, locators, exact span check, records, manifest) (covers FR-3, AC-4, AC-5)
 - [ ] **T6:** `annotate/match.py` (AM-02 candidates, Hungarian) and pass 1 agreement in `annotate/agreement.py` (covers FR-4, AC-7)
 - [ ] **T7:** `annotate/adjudicate.py`, `annotate agree1` (disagreement page, adjudication template) and `annotate adjudicate` (covers FR-5, AC-13)
 - [ ] **T8:** `annotate/groups.py`, `annotate groups` and `groups-signoff`; `annotate/pairs.py` and `annotate pairs` (covers FR-6, FR-7, AC-9, AC-10)
