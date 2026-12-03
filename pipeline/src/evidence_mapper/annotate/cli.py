@@ -10,6 +10,8 @@ from typing import Annotated
 
 import typer
 
+from evidence_mapper.annotate import adjudicate as adj_mod
+from evidence_mapper.annotate import agreement as agreement_mod
 from evidence_mapper.annotate import config as config_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
@@ -205,3 +207,105 @@ def import_command(
     for p in paths[:-1]:
         typer.echo(f"Wrote {p} (local only)")
     typer.echo(f"Wrote {paths[-1]} (committed: hashes, counts and timing)")
+
+
+def _pages(
+    data_dir: Path, manifest: tasks_mod.TaskManifest
+) -> dict[str, dict[tuple[str, int], str]]:
+    """Every task's frozen page texts, in memory only."""
+    freeze = load_freeze(data_dir, manifest.freeze_id)
+    if freeze.manifest_sha256 != manifest.freeze_manifest_sha256:
+        raise AnnotateError(f"Freeze {freeze.freeze_id} changed since the set was built")
+    return {t.comment_id: tasks_mod.page_texts(freeze, t.comment_id) for t in manifest.tasks}
+
+
+def _ratio(x: int, n: int) -> str:
+    return f"{x}/{n}" + (f" = {x / n:.3f}" if n else "")
+
+
+@annotate_app.command("agree1")
+def agree1_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    a: Annotated[str, typer.Option("--a", callback=_annotator, help="Annotator A.")],
+    b: Annotated[str, typer.Option("--b", callback=_annotator, help="Annotator B.")],
+) -> None:
+    """Pass 1 agreement and the disagreements to adjudicate (FR-4, FR-5).
+
+    Writes the adjudication file to data/annotations/dev/<set-id>/adjudication.json (local;
+    decisions already recorded are kept) and a side-by-side page to data/work/annotation/.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        raw_a, raw_b = adj_mod.load_raw(data_dir, set_id, a), adj_mod.load_raw(data_dir, set_id, b)
+        pages = _pages(data_dir, manifest)
+        result = agreement_mod.pass1_agreement(
+            raw_a.occurrences, raw_b.occurrences, pages, annotator_a=a, annotator_b=b
+        )
+        old = adj_mod.load_adjudication(data_dir, set_id)
+        if old is not None and (old.annotator_a, old.annotator_b) != (a, b):
+            raise AnnotateError(
+                f"The adjudication file is for {old.annotator_a} and {old.annotator_b}"
+            )
+        items = adj_mod.merge_decisions(adj_mod.disagreement_items(result, raw_a, raw_b), old)
+        adj = adj_mod.AdjudicationFile(set_id=set_id, annotator_a=a, annotator_b=b, items=items)
+        path = adj_mod.write_adjudication(data_dir, adj)
+        page = adj_mod.page_path(data_dir, set_id)
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(adj_mod.render_page(adj, raw_a, raw_b, pages), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    o = result.overall
+    logger.info("annotate agree1: set %s, %d matched, %d items", set_id, o.matched, len(items))
+    typer.echo(f"Occurrences: {a} {o.n_a}, {b} {o.n_b}; matched {o.matched}")
+    typer.echo(f"Span F1 {_ratio(o.f1.x, o.f1.n)}")
+    for k, v in result.per_kind.items():
+        typer.echo(f"  {k}: F1 {_ratio(v.f1.x, v.f1.n)}")
+    typer.echo(
+        f"Only {a}: {len(result.only_a)}; only {b}: {len(result.only_b)}; "
+        f"merges: {len(result.merges)}; splits: {len(result.splits)}"
+    )
+    undecided = sum(not i.decided for i in items)
+    typer.echo(f"Adjudication items: {len(items)}; undecided: {undecided}")
+    typer.echo(f"Wrote {path} (local only: decisions and reasons)")
+    typer.echo(f"Wrote {page} (local only: holds comment text)")
+
+
+@annotate_app.command("adjudicate")
+def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
+    """Check the adjudication file and build the adjudicated pass 1 set (FR-5).
+
+    Raw records are never changed. Writes data/annotations/dev/<set-id>/adjudicated/ (local)
+    and data/manifests/annotation/<set-id>/adjudication.json (committed: hashes and counts).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        adj = adj_mod.load_adjudication(data_dir, set_id)
+        if adj is None:
+            raise AnnotateError(f"No adjudication file for {set_id}: run `annotate agree1`")
+        if problems := adj_mod.check_decided(adj, ls_import.issue_list_for(data_dir, manifest)):
+            for p in problems:
+                typer.echo(p, err=True)
+            raise AnnotateError(f"{len(problems)} adjudication items aren't decided correctly")
+        before = adj_mod.raw_hashes(data_dir, set_id, [adj.annotator_a, adj.annotator_b])
+        result = adj_mod.build_adjudicated(
+            adj,
+            adj_mod.load_raw(data_dir, set_id, adj.annotator_a),
+            adj_mod.load_raw(data_dir, set_id, adj.annotator_b),
+        )
+        paths = adj_mod.write_adjudicated(data_dir, adj, result, before)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate adjudicate: set %s, %d occurrences", set_id, len(result.occurrences))
+    typer.echo(
+        f"Adjudicated: {len(result.occurrences)} occurrences, {len(result.evidence_links)} "
+        f"evidence links, {len(result.premise_links)} premise links; "
+        f"{len(result.indeterminate)} indeterminate items; {result.dropped_links} links dropped"
+    )
+    for p in paths[:-1]:
+        typer.echo(f"Wrote {p} (local only)")
+    typer.echo(f"Wrote {paths[-1]} (committed: hashes and counts)")
