@@ -20,6 +20,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T10:** `annotate/timing.py`, `annotate/report.py` and `annotate agreement` (covers FR-9, FR-10, AC-12)
 - [x] **T11:** Privacy test across every command (covers AC-11, SP-01)
 - [x] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
+- [ ] **T13 (FR-7 amendment, 2026-12-04):** pair every recommendation group across issues (`cross_issue_recommendation`); sample the 10 from the remaining cross-issue pairs; `--no-cross-issue-recommendations` for the original pairing. Rebuild pass 3 for both pilot rounds and rerun it (covers FR-7, AC-10)
 
 ## Definition of done
 - [x] Every acceptance criterion has a passing test (AC-1 to AC-13, including the real Label Studio 1.23.2 export from T1b)

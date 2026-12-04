@@ -97,10 +97,11 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - **Validation:** each occurrence is in exactly one group, and a group never mixes kinds or primary issues (rubric §3).
   - **Review:** the reviewer's sign-off is recorded in the file, and the next pass refuses an unreviewed file.
 - **FR-7: Pass 3 pairs.** `annotate pairs` builds pair-label tasks from the reviewed groups.
-  - **Which pairs:** every same-kind pair of groups within each primary issue, plus a random sample of same-kind pairs across issues. The sample uses a recorded seed, and its size is set in the plan.
+  - **Which pairs:** every same-kind pair of groups within each primary issue; *(amended 2026-12-04, lead)* every pair of recommendation groups across issues; and a random sample of the remaining same-kind pairs across issues (claims, unless recommendations are left out). The sample uses a recorded seed, and its size is set in the plan.
+  - **Why recommendations across issues (2026-12-04):** in both pilot rounds, opposing recommendations landed under different primary issues and were never paired, so conflict labeling went untested (spike 001 findings 1 and 11). Recommendation groups are few, so pairing them all is cheap. Claims are many, and stay sampled.
   - **Pair IDs and order:** pair IDs are deterministic, each unordered pair appears once (labels are symmetric, TX-07), and the task order is shuffled with the recorded seed.
   - **Task content:** each task shows both groups' normalized statements and their spans' text. It never shows who proposed the pair.
-  - **Records:** pair-label records carry `pair_source` (`within_issue` or `random_cross_issue`).
+  - **Records:** pair-label records carry `pair_source` (`within_issue`, `cross_issue_recommendation` or `random_cross_issue`).
 - **FR-8: Pass 3 agreement.** On the pairs both annotators labeled:
   - Cohen's κ on the six labels, and on three collapsed labels: conflict (direct or partial), compatible (equivalent or related), and other.
   - Raw agreement, the confusion matrix, and a 95% interval for each κ, with the method stated.
@@ -131,7 +132,7 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
 - **AC-7:** Given two hand-built annotation sets with one exact match, one containment match, one merge, one split and one occurrence only one annotator marked, when pass 1 agreement runs, then span F1, the error counts, and kind and evidence-status agreement equal the values worked out by hand in the test.
 - **AC-8:** Given hand-built pair labels, when pass 3 agreement runs, then six-label κ, collapsed κ and raw agreement equal the hand-worked values. When labeling is perfect, κ is 1. When there are fewer than 50 pairs, the report says *check only*.
 - **AC-9:** Given a groups file that mixes kinds or primary issues, leaves out an occurrence, or isn't reviewed, when pairs are built, then the command exits non-zero and names the problem.
-- **AC-10:** Given reviewed groups, when pairs are built twice with the same seed, then the pair IDs and order are identical. Every pair is same-kind, each unordered pair appears once, and every within-issue pair is present.
+- **AC-10:** Given reviewed groups, when pairs are built twice with the same seed, then the pair IDs and order are identical. Every pair is same-kind, each unordered pair appears once, every within-issue pair is present, and every cross-issue pair of recommendation groups is present *(amended 2026-12-04)*.
 - **AC-11:** Given annotations containing a sentinel string in spans, normalized statements and notes, when every command runs, then no committed file and no log line contains the sentinel (SP-01).
 - **AC-12:** Given annotations with known lead times and task lengths, when the report runs, then the minutes per page-equivalent equal the hand-worked values.
 - **AC-13:** Given adjudication records, when the adjudicated set is built, then the raw records are byte-for-byte unchanged, and each final value comes from its adjudication record.
@@ -179,7 +180,7 @@ All answered by the lead on 2026-12-03: every recommendation accepted.
   - the large-sample standard error of Fleiss, Cohen and Everitt (1969);
   - a note that it's too narrow, because pairs share groups;
   - no bootstrap at pilot size.
-- [x] **5. Cross-issue sample size for pass 3.** *Recommendation:* 10 random same-kind cross-issue pairs in the pilot, so that `UNRELATED` gets exercised.
+- [x] **5. Cross-issue sample size for pass 3.** *Recommendation:* 10 random same-kind cross-issue pairs in the pilot, so that `UNRELATED` gets exercised. *(Amended 2026-12-04, lead: all cross-issue recommendation pairs are included as well; the 10 are drawn from the remaining cross-issue pairs. See FR-7.)*
 - [x] **6. Install method.** *Recommendation:* `uv tool install label-studio==<pinned>`, which needs no Docker. Docker Compose arrives only after the gate (ADR 0001).
 
 ## Related

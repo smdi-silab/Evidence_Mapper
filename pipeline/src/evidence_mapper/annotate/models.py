@@ -113,6 +113,7 @@ class PairSource(StrEnum):
     within_issue = "within_issue"
     pooled = "pooled"
     random_cross_issue = "random_cross_issue"
+    cross_issue_recommendation = "cross_issue_recommendation"
     flagged = "flagged"
     challenge = "challenge"
 

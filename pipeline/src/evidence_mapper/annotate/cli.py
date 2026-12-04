@@ -399,6 +399,12 @@ def pairs_command(
     cross_issue: Annotated[
         int, typer.Option(min=0, help="Random same-kind cross-issue pairs to add.")
     ] = pairs_mod.DEFAULT_CROSS_ISSUE,
+    cross_issue_recommendations: Annotated[
+        bool,
+        typer.Option(
+            help="Pair every recommendation group across issues (FR-7 amendment, 2026-12-04)."
+        ),
+    ] = True,
 ) -> None:
     """Build pass 3 pair-label tasks from the reviewed groups (FR-7).
 
@@ -411,16 +417,24 @@ def pairs_command(
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
         gf = groups_mod.checked(data_dir, set_id, occurrences)
-        pf = pairs_mod.build_pairs(gf, seed=seed, cross_issue=cross_issue)
+        pf = pairs_mod.build_pairs(
+            gf,
+            seed=seed,
+            cross_issue=cross_issue,
+            cross_issue_recommendations=cross_issue_recommendations,
+        )
         pf, tasks = pairs_mod.pass3_tasks(pf, gf, occurrences, _pages(data_dir, manifest))
         paths = pairs_mod.write_pairs(data_dir, pf, tasks)
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
     within = sum(p.pair_source == "within_issue" for p in pf.pairs)
+    recs = sum(p.pair_source == "cross_issue_recommendation" for p in pf.pairs)
+    sampled = len(pf.pairs) - within - recs
     logger.info("annotate pairs: set %s, %d pairs", set_id, len(pf.pairs))
     typer.echo(
-        f"{len(pf.pairs)} pairs: {within} within issue, {len(pf.pairs) - within} cross-issue "
-        f"(of {pf.cross_issue_available} available); seed {seed}"
+        f"{len(pf.pairs)} pairs: {within} within issue, {recs} recommendation pairs across "
+        f"issues, {sampled} sampled cross-issue (of {pf.cross_issue_available} available); "
+        f"seed {seed}"
     )
     typer.echo(f"Wrote {paths[0]} (committed: IDs, order and hashes)")
     typer.echo(f"Wrote {paths[1]} (local only: holds statements; import into Label Studio)")

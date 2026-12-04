@@ -107,13 +107,50 @@ def test_ac10_deterministic_same_kind_unique_complete(grouped: tuple[AnnEnv, str
     within = {frozenset((p.a, p.b)) for p in pf.pairs if p.pair_source == "within_issue"}
     assert within == expected_within and len(within) == 2
     cross = [p for p in pf.pairs if p.pair_source == "random_cross_issue"]
-    assert len(cross) == 3 and pf.cross_issue_available == 5
+    # Pool: the four cross-issue claim pairs (the recommendation pair is always included).
+    assert len(cross) == 3 and pf.cross_issue_available == 4
     assert all(issue[p.a] != issue[p.b] for p in cross)
     assert sorted(p.order for p in pf.pairs) == list(range(len(pf.pairs)))
     # Another seed gives another order or sample.
     path.unlink()
     assert cli("pairs", sid, "--seed", "6", "--cross-issue", "3").exit_code == 0
     assert path.read_bytes() != first
+
+
+def test_ac10_all_cross_issue_recommendation_pairs(grouped: tuple[AnnEnv, str]) -> None:
+    """FR-7 amendment (2026-12-04): every cross-issue pair of recommendation groups is
+    present, and the random sample is drawn only from the remaining cross-issue pairs."""
+    env, sid = grouped
+    assert cli("groups-signoff", sid, "--reviewer", "ann-b").exit_code == 0
+    result = cli("pairs", sid, "--seed", "5", "--cross-issue", "10")
+    assert result.exit_code == 0, result.output
+    pf = pairs_mod.load_pairs(env.data_dir, sid)
+    gf = groups_mod.load_groups(env.data_dir, sid)
+    assert gf is not None
+    recs = [g for g in gf.groups if g.kind == "recommendation"]
+    expected = {
+        frozenset((x.group_id, y.group_id)) for x, y in combinations(recs, 2) if x.issue != y.issue
+    }
+    got = {frozenset((p.a, p.b)) for p in pf.pairs if p.pair_source == "cross_issue_recommendation"}
+    assert got == expected and len(got) == 1
+    sampled = [p for p in pf.pairs if p.pair_source == "random_cross_issue"]
+    assert all(p.kind == "claim" for p in sampled)
+    assert len(sampled) == pf.cross_issue_available == 4
+    unordered = [frozenset((p.a, p.b)) for p in pf.pairs]
+    assert len(unordered) == len(set(unordered)) == 2 + 1 + 4
+
+
+def test_ac10_cross_issue_recommendations_can_be_left_out(grouped: tuple[AnnEnv, str]) -> None:
+    """`--no-cross-issue-recommendations` rebuilds the original pairing."""
+    env, sid = grouped
+    assert cli("groups-signoff", sid, "--reviewer", "ann-b").exit_code == 0
+    args = ("pairs", sid, "--seed", "5", "--cross-issue", "3", "--no-cross-issue-recommendations")
+    result = cli(*args)
+    assert result.exit_code == 0, result.output
+    pf = pairs_mod.load_pairs(env.data_dir, sid)
+    assert not [p for p in pf.pairs if p.pair_source == "cross_issue_recommendation"]
+    assert pf.cross_issue_available == 5
+    assert sum(p.pair_source == "random_cross_issue" for p in pf.pairs) == 3
 
 
 def test_pass3_import(grouped: tuple[AnnEnv, str], tmp_path: Path) -> None:
@@ -137,10 +174,11 @@ def test_pass3_import(grouped: tuple[AnnEnv, str], tmp_path: Path) -> None:
         .read_text()
         .splitlines()
     ]
-    assert len(recs) == 5
+    assert len(recs) == 6  # 2 within issue, 1 recommendation across issues, 3 sampled
     assert {r["label"] for r in recs} >= {"DIRECT_CONFLICT", "INDETERMINATE", "UNRELATED"}
     entry = ls_import.load_import_manifest(env.data_dir, sid).imports["ann-a.pass3"]
-    assert entry.counts["pairs"] == 5 and entry.timing[0]["lead_time"] == 30.0
+    assert entry.counts["pairs"] == 6 and entry.timing[0]["lead_time"] == 30.0
+    assert entry.counts["cross_issue_recommendation"] == 1
 
     bad = write_export(
         tmp_path / "bad.json", pass3_export(env, sid, {0: {"label": ["INDETERMINATE"]}}, 30.0)

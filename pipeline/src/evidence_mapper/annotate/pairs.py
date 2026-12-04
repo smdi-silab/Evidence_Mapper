@@ -3,8 +3,10 @@
 Pairs come from the reviewed groups:
 - `within_issue`: every same-kind pair of groups with the same primary issue (`UNMAPPED`
   counts as an issue: it is the bucket pass 2 groups within);
-- `random_cross_issue`: a sample of same-kind pairs across issues, drawn with the recorded
-  seed (all of them when fewer exist).
+- `cross_issue_recommendation` (FR-7 amendment, 2026-12-04): every pair of recommendation
+  groups across issues, because opposing recommendations often sit under different issues;
+- `random_cross_issue`: a sample of the remaining same-kind pairs across issues, drawn with
+  the recorded seed (all of them when fewer exist).
 
 Each unordered pair appears once with `a < b` (labels are symmetric, TX-07); its ID is a hash
 of the two group IDs. The task order is shuffled with the same seed. Tasks show each group's
@@ -48,6 +50,7 @@ class Pair(BaseModel):
 class PairsFile(BaseModel):
     set_id: str
     seed: int
+    cross_issue_recommendations: bool = False
     cross_issue_requested: int
     cross_issue_available: int
     groups_sha256: str
@@ -65,7 +68,9 @@ def pair_id(a: str, b: str) -> str:
     return "pair_" + hashlib.sha256(f"{lo}|{hi}".encode()).hexdigest()[:16]
 
 
-def build_pairs(gf: GroupsFile, *, seed: int, cross_issue: int) -> PairsFile:
+def build_pairs(
+    gf: GroupsFile, *, seed: int, cross_issue: int, cross_issue_recommendations: bool = True
+) -> PairsFile:
     if not is_reviewed(gf):
         raise AnnotateError(
             "The groups file isn't reviewed (or changed after review): run "
@@ -73,16 +78,24 @@ def build_pairs(gf: GroupsFile, *, seed: int, cross_issue: int) -> PairsFile:
         )
     groups = sorted(gf.groups, key=lambda g: g.group_id or "")
     within: list[tuple[Group, Group]] = []
+    recs: list[tuple[Group, Group]] = []
     across: list[tuple[Group, Group]] = []
     for x, y in combinations(groups, 2):
         if x.kind != y.kind:
             continue
-        (within if x.issue == y.issue else across).append((x, y))
+        if x.issue == y.issue:
+            within.append((x, y))
+        elif cross_issue_recommendations and x.kind == Kind.recommendation:
+            recs.append((x, y))
+        else:
+            across.append((x, y))
     rng = random.Random(seed)
     sampled = rng.sample(across, min(cross_issue, len(across)))
-    chosen = [(x, y, PairSource.within_issue) for x, y in within] + [
-        (x, y, PairSource.random_cross_issue) for x, y in sampled
-    ]
+    chosen = (
+        [(x, y, PairSource.within_issue) for x, y in within]
+        + [(x, y, PairSource.cross_issue_recommendation) for x, y in recs]
+        + [(x, y, PairSource.random_cross_issue) for x, y in sampled]
+    )
     pairs = []
     for x, y, source in chosen:
         lo, hi = sorted((x.group_id or "", y.group_id or ""))
@@ -95,6 +108,7 @@ def build_pairs(gf: GroupsFile, *, seed: int, cross_issue: int) -> PairsFile:
     return PairsFile(
         set_id=gf.set_id,
         seed=seed,
+        cross_issue_recommendations=cross_issue_recommendations,
         cross_issue_requested=cross_issue,
         cross_issue_available=len(across),
         groups_sha256=groups_hash(gf.groups),
