@@ -176,16 +176,43 @@ def test_ac4_cross_page_span_two_locators_exact_and_stable_id(
     assert _records(env, sid)["occurrences"][0]["occurrence_id"] == first_id
 
 
-def test_ac4_utf16_offsets_converted(built: tuple[AnnEnv, str, str], tmp_path: Path) -> None:
+def test_ac4_code_point_offsets(built: tuple[AnnEnv, str, str], tmp_path: Path) -> None:
+    """AC-4: Label Studio 1.23.2 exports code-point offsets (setup check, T1b). A span after the
+    non-BMP character imports at its Python offset; the same span in UTF-16 units is refused."""
     env, sid, text = built
     region = R("c", "CLAIM", find="for small utilities", fields=occ_fields())
-    s, _ = region.offsets(text)
-    assert utf16(text, s) == s + 1  # the fish before it counts twice in UTF-16
+    s, e = region.offsets(text)
+    assert FISH in BODY and utf16(text, s) == s + 1  # UTF-16 would shift it by one
     export = write_export(tmp_path / "a.json", [export_task(env.main, text, [region])])
-    assert _import(env, sid, export).exit_code == 0, "converted offsets must check out"
+    assert _import(env, sid, export).exit_code == 0
     [occ] = _records(env, sid)["occurrences"]
     assert occ["spans"][0]["start"] == BODY.index("for small utilities")
-    assert FISH in BODY
+    task = export_task(env.main, text, [region])
+    for res in task["annotations"][0]["result"]:
+        res["value"]["start"], res["value"]["end"] = utf16(text, s), utf16(text, e)
+    wrong = write_export(tmp_path / "w.json", [task])
+    result = _import(env, sid, wrong, "ann-b")
+    assert result.exit_code == 1 and "region c" in result.output
+
+
+def test_ac4_escaped_line_end_in_span_text(built: tuple[AnnEnv, str, str], tmp_path: Path) -> None:
+    """AC-4: Label Studio 1.23.2 adds an escaped `\\n` to a span's text where the selection
+    touches a line end (setup check, T1b). The offsets decide; any other text difference is
+    refused."""
+    env, sid, text = built
+    region = R("c", "CLAIM", find="for small utilities", fields=occ_fields())
+
+    def with_text(suffix: str) -> dict[str, Any]:
+        task = export_task(env.main, text, [region])
+        res = task["annotations"][0]["result"][0]
+        res["value"]["text"] += suffix
+        return task
+
+    ok = write_export(tmp_path / "ok.json", [with_text("\\n")])
+    assert _import(env, sid, ok).exit_code == 0
+    bad = write_export(tmp_path / "bad.json", [with_text("x")])
+    result = _import(env, sid, bad, "ann-b")
+    assert result.exit_code == 1 and "span text differs" in result.output
 
 
 def test_ac5_span_touching_header_refused(built: tuple[AnnEnv, str, str], tmp_path: Path) -> None:
@@ -309,4 +336,5 @@ def test_real_ls_1_23_2_export_imports(ann_env: AnnEnv) -> None:
     )
     assert result.exit_code == 0
     sid = f"{ann_env.freeze_id}.setupcheck"
-    assert _import(ann_env, sid, REAL_EXPORT, "setupcheck").exit_code == 0
+    result = _import(ann_env, sid, REAL_EXPORT, "setupcheck")
+    assert result.exit_code == 0, result.output

@@ -27,8 +27,8 @@ I checked each item below in **that wheel's own source**: the Python settings an
 
 | Fact | 1.23.2 behaviour (where) | How the plan uses it |
 |---|---|---|
-| **Span result** | `{id, from_name, to_name, type: "labels", value: {start, end, text, labels[]}}`. Region text is `_value.substring(start, end)` (`358.js`, RichTextModel). | Import reads `start`, `end`, `text` and `labels`. |
-| **Offset units** | JS `substring`, so offsets count **UTF-16 code units**, not code points. Docs: every space counts, and `\r\n` counts as two characters. | Import converts UTF-16 offsets to Python offsets. Tested with a non-BMP character; the real freeze has **0** non-BMP characters, so this is a guard. |
+| **Span result** | `{id, from_name, to_name, type: "labels", value: {start, end, text, labels[]}}`. **Setup check (T1b):** `text` writes a line break as a literal backslash and `n`, and adds one where a selection touches a line end, so it can differ from the slice at its offsets. | Import reads `start`, `end`, `text` and `labels`, and compares `text` after reading escaped line breaks as line breaks and ignoring whitespace at either end. |
+| **Offset units** | **Corrected by the setup check (T1b, 2026-12-04).** Reading the source suggested UTF-16 code units (JS `substring`), but a real 1.23.2 export counts **code points**: spans after a non-BMP character match only as code points. Docs: every space counts. | Import reads offsets as Python code points; the offsets are the source of truth. Tested with a non-BMP character, and a UTF-16 export is refused. The real freeze has **0** non-BMP characters, so this is a guard. |
 | **Per-region fields** | Results for one region **share its `id`**: docs ("Each result ID is the same as the region ID that it applies to"). No `parent_id` for per-region controls (`parentID` is only for region hierarchy). | Import groups results by `id`. |
 | **Relations** | `serialize: {from_id, to_id, type: "relation", direction, labels?}` (`358.js`). **Relations carry only labels**: no choices, no text. | This confirms option (a). Evidence fields sit on the evidence region, and each relation label names the link type. |
 | **Annotation fields** | `lead_time` is a float, nullable: "How much time it took to annotate the task" (`tasks/models.py`). Docs: "Time in seconds". Also `id`, `completed_by`, `created_at`, `updated_at`, `was_cancelled`. | FR-9 timing uses `lead_time`. Cancelled annotations are refused. |
@@ -49,7 +49,7 @@ I checked each item below in **that wheel's own source**: the Python settings an
 | `inputs.py` | Loads the issue list: `data/manifests/issues/issues.v<N>.json` holds `{version, source, issues: [{id, label, definition}]}`. `UNMAPPED` is always added and may not be redefined. Also reads the rubric version (from the `Status:` line of `docs/annotation-rubric.md`) and its SHA-256. | |
 | `tasks.py` | FR-1: task text, offset map, refusals. | `load_freeze`, `_read_jsonl` (pages), `SplitIndex.assignment`, `ClusterRecord.sections` |
 | `config.py` | FR-2: pass 1 and pass 3 XML, built from the enums and the issue list. | |
-| `ls_import.py` | FR-3: parse an export, convert UTF-16 offsets, map spans to locators, check them exactly, build records. | |
+| `ls_import.py` | FR-3: parse an export, read code-point offsets, map spans to locators, check them exactly, build records. | |
 | `match.py` | AM-02 candidates, plus one-to-one assignment (Hungarian). | |
 | `agreement.py` | FR-4 and FR-8: span F1, error counts, field agreement, Cohen's κ with an FCE-1969 standard error, the collapsed labels. | |
 | `adjudicate.py` | FR-5: the disagreement list, the adjudication file, and the adjudicated set. | `review.py`'s escaped-page pattern and CSP |
@@ -114,9 +114,9 @@ The two agreement commands keep the spec's `annotate agreement <set-id>` as the 
 ### FR-3: import
 - **Pairing:** each export task is matched to the set's task by `data.comment_id`. Its `data.text` must hash to the manifest SHA-256; otherwise the import is refused (AC-5).
 - **Annotations:** each task needs exactly one annotation with `was_cancelled == false`. Anything else is refused, naming the task.
-- **Span checks** (after converting UTF-16 offsets to code points):
+- **Span checks** (offsets are code points; see the facts table):
   - **Touching a header.** A span whose start or end falls outside the page-text segments (in a header or separator) is refused (AC-5). A span may *cross* a boundary: it is cut into one locator per page, and the header and separator characters between are dropped (AC-4).
-  - **Text equality.** `value.text` must equal the task-text slice, and each locator's slice of the frozen page row must equal the matching piece. The match is exact.
+  - **Text equality.** `value.text` must equal the task-text slice after `span_text_key` (escaped line breaks read as line breaks, whitespace at either end ignored; any other difference refused). Each locator's slice of the frozen page row must equal the matching piece, exactly.
 - **Records:**
   - **Kind:** comes from the region label.
   - **Scope:** a field's `span` comes from a `scope:<field>` relation.
@@ -263,7 +263,7 @@ Feasibility-spike code doesn't strictly need tests (CLAUDE.md), but the spec has
 | AC-1 | `test_annotate_tasks.py::test_ac1_task_text_order_headers_and_offset_map` (every non-header character maps back to the right page character; the no-text page is absent) | unit + CLI |
 | AC-2 | `test_annotate_tasks.py::test_ac2_refuses_holdout_nonrepresentative_unknown` (parametrized; exit 2, the ID named, no files written) | CLI |
 | AC-3 | `test_annotate_tasks.py::test_ac3_long_attachment_only_registered_pages` | unit |
-| AC-4 | `test_annotate_import.py::test_ac4_cross_page_span_two_locators_exact_and_stable_id`; `::test_ac4_utf16_offsets_converted` (non-BMP character); `::test_real_ls_1_23_2_export_imports` (the committed setup-check export) | unit + CLI |
+| AC-4 | `test_annotate_import.py::test_ac4_cross_page_span_two_locators_exact_and_stable_id`; `::test_ac4_code_point_offsets` (non-BMP character); `::test_ac4_escaped_line_end_in_span_text`; `::test_real_ls_1_23_2_export_imports` (the committed setup-check export) | unit + CLI |
 | AC-5 | `test_annotate_import.py::test_ac5_span_touching_header_refused`; `::test_ac5_task_text_hash_mismatch_refused` (exit non-zero, task and region named, no record files) | CLI |
 | AC-6 | `test_annotate_config.py::test_ac6_every_choice_accepted_by_enums`; `::test_ac6_every_issue_and_unmapped_offered`; `::test_committed_configs_match_generated` | unit |
 | AC-7 | `test_annotate_agreement.py::test_ac7_pass1_hand_worked` (one exact match, one containment, one merge, one split and one only-A, with F1, error counts and kind and evidence-status agreement worked out in the docstring); `test_annotate_match.py::test_hungarian_matches_brute_force` | unit |

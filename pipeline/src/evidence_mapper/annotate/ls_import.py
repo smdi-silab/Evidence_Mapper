@@ -4,11 +4,14 @@ For each exported task:
 - the task text must hash to the task manifest's SHA-256 (the text annotators labeled is the
   text the pipeline built);
 - exactly one annotation that isn't cancelled;
-- every span's offsets are converted from UTF-16 code units (Label Studio 1.23.2 slices with
-  JS `substring`) to Python code points, must start and end inside page text (never in a
-  header line or separator), and are cut into one locator per page (rubric §2.4);
-- the span text must equal the task-text slice, and each locator's slice of the frozen page
-  must equal its piece: exact match, never fuzzy (AM-09).
+- every span's offsets are Python code points (measured on Label Studio 1.23.2's own export
+  in the setup check, T1b: spans after a character outside the BMP match only as code
+  points), must start and end inside page text (never in a header line or separator), and
+  are cut into one locator per page (rubric §2.4);
+- the offsets are the source of truth. The exported `text` must equal the task-text slice
+  after `span_text_key`, because Label Studio adds an escaped `\\n` (a backslash and an n)
+  where a selection touches a line end. Each locator's slice of the frozen page must equal
+  its piece: exact match, never fuzzy (AM-09).
 
 Relations are resolved by the labels of their two regions, not by drawing direction:
 `evidence_for` joins EVIDENCE and an occurrence, `justified_by` a RECOMMENDATION and a CLAIM,
@@ -57,14 +60,12 @@ class ImportProblem(Exception):
     pass
 
 
-def utf16_to_cp(text: str) -> dict[int, int]:
-    """Map every UTF-16 offset that falls on a character boundary to its code-point offset."""
-    out = {0: 0}
-    u = 0
-    for i, ch in enumerate(text, start=1):
-        u += 2 if ord(ch) > 0xFFFF else 1
-        out[u] = i
-    return out
+def span_text_key(text: str) -> str:
+    """Label Studio 1.23.2's exported span `text` writes a line break as a literal backslash and
+    `n`, and adds one where a selection touches a line end (setup check, T1b). Compare the
+    exported text with the task-text slice by this key: escaped line breaks read as line
+    breaks, and whitespace at either end ignored. Any other difference is refused."""
+    return text.replace("\\n", "\n").strip()
 
 
 def locators_for(record: TaskRecord, start: int, end: int) -> list[Locator]:
@@ -158,7 +159,6 @@ def _parse_task(
     if len(anns) != 1:
         raise ImportProblem(f"has {len(anns)} submitted annotations; expected exactly 1")
     ann = anns[0]
-    u2c = utf16_to_cp(text)
     regions: dict[str, Region] = {}
     fields: dict[str, dict[str, Any]] = defaultdict(dict)
     relations: list[Relation] = []
@@ -186,10 +186,14 @@ def _parse_task(
                 labels = value.get("labels") or []
                 if len(labels) != 1:
                     raise ImportProblem(f"has {len(labels)} labels; expected exactly 1")
-                if value["start"] not in u2c or value["end"] not in u2c:
-                    raise ImportProblem("offset splits a character")
-                start, end = u2c[value["start"]], u2c[value["end"]]
-                if "text" in value and value["text"] != text[start:end]:
+                start, end = value["start"], value["end"]
+                if not (isinstance(start, int) and isinstance(end, int)):
+                    raise ImportProblem("offsets are not integers")
+                if not 0 <= start < end <= len(text):
+                    raise ImportProblem("offsets fall outside the task text")
+                if "text" in value and span_text_key(value["text"]) != span_text_key(
+                    text[start:end]
+                ):
                     raise ImportProblem("span text differs from the task text at its offsets")
                 locs = locators_for(record, start, end)
                 for loc in locs:

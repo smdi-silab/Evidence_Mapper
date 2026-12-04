@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Start Label Studio for annotation (spec 006, FR-11; docs/annotation-setup.md).
 #
-# Usage: docs/annotation-setup/start-label-studio.sh <annotator-name>
+# Usage: docs/annotation-setup/start-label-studio.sh <annotator-name> [port]
+# The port defaults to 8080; give another to run two copies side by side.
 #
 # Always start Label Studio with this script. It sets, before Label Studio loads:
 # - its data folder under the gitignored data/work/label-studio/<annotator>/;
@@ -14,8 +15,13 @@ set -euo pipefail
 
 PINNED="1.23.2"
 annotator="${1:-}"
+port="${2:-8080}"
 if [[ ! "$annotator" =~ ^[a-z][a-z0-9-]*$ ]]; then
   echo "Usage: $0 <annotator-name> (lowercase letters, digits and hyphens)" >&2
+  exit 2
+fi
+if [[ ! "$port" =~ ^[0-9]{4,5}$ ]]; then
+  echo "Port must be a number such as 8081." >&2
   exit 2
 fi
 
@@ -36,6 +42,6 @@ mkdir -p "$LABEL_STUDIO_BASE_DATA_DIR"
 
 echo "Label Studio $PINNED for '$annotator'"
 echo "  data:    data/work/label-studio/$annotator (gitignored)"
-echo "  address: http://127.0.0.1:8080 (this machine only)"
+echo "  address: http://127.0.0.1:$port (this machine only)"
 echo "The first start sets up the database and can take several minutes. Stop with Ctrl+C."
-exec label-studio start --internal-host 127.0.0.1 --port 8080 --no-browser
+exec label-studio start --internal-host 127.0.0.1 --port "$port" --no-browser

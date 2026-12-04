@@ -41,7 +41,7 @@ Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Stu
 - `models.py`, `inputs.py`: rubric §6 records and enums (the schema, ADR 0009); the issue list (TX-05, `UNMAPPED` always available); the rubric version and hash; set IDs (`<freeze-id>.<name>`) and paths.
 - `tasks.py`: `annotate tasks` builds one task per development representative from the frozen pages (header line per page, DS-03 sections only) and commits a manifest of hashes and page-offset segments.
 - `config.py`: `annotate config` generates the Label Studio XML from the enums and the issue list (escaping `Text` tag; evidence fields on the evidence region).
-- `ls_import.py`: `annotate import` converts UTF-16 offsets, cuts spans into page locators, checks each exactly against the freeze (AM-09), resolves relations by region label and writes records atomically.
+- `ls_import.py`: `annotate import` reads code-point offsets, cuts spans into page locators, checks each exactly against the freeze (AM-09), resolves relations by region label and writes records atomically.
 - `match.py`, `agreement.py`: AM-02 matching (Jaccard or containment, pure-Python Hungarian), span F1, field agreement, Cohen's kappa with the Fleiss-Cohen-Everitt interval.
 - `adjudicate.py`: `annotate agree1` (disagreement items and a local side-by-side page) and `annotate adjudicate` (the adjudicated set; raw records never change).
 - `groups.py`, `pairs.py`: pass 2 groups file with sign-off; pass 3 pairs (all within-issue same-kind pairs plus a seeded cross-issue sample) and the pass 3 import.

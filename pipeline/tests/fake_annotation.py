@@ -2,8 +2,8 @@
 
 Only made-up text. Bodies and attachment pages carry sentinel strings, so tests can check that
 no comment text reaches committed files, stdout or logs (AC-11). The body of the main comment
-holds a character outside the Basic Multilingual Plane, so Label Studio's UTF-16 offsets
-differ from Python's (plan 006).
+holds a character outside the Basic Multilingual Plane: Label Studio 1.23.2 exports code-point
+offsets (measured in the setup check, T1b), and a UTF-16 reading would shift every later span.
 """
 
 import json
@@ -172,7 +172,8 @@ def build_ann_env(tmp_path: Path) -> AnnEnv:
 
 
 def utf16(text: str, i: int) -> int:
-    """Label Studio's offset for Python offset `i`: UTF-16 code units, as JS counts them."""
+    """UTF-16 code units before Python offset `i`, as JS counts them. Label Studio 1.23.2 does
+    NOT export these (it exports code points); tests use this to build a wrong export."""
     return len(text[:i].encode("utf-16-le")) // 2
 
 
@@ -245,7 +246,6 @@ def export_task(
     result: list[dict[str, Any]] = []
     for r in regions:
         s, e = r.offsets(text)
-        us, ue = utf16(text, s), utf16(text, e)
         result.append(
             {
                 "id": r.rid,
@@ -253,12 +253,12 @@ def export_task(
                 "to_name": "text",
                 "type": "labels",
                 "origin": "manual",
-                "value": {"start": us, "end": ue, "text": text[s:e], "labels": [r.label]},
+                "value": {"start": s, "end": e, "text": text[s:e], "labels": [r.label]},
             }
         )
         for name, v in r.fields.items():
             kind = "choices" if isinstance(v, list) else "textarea"
-            value: dict[str, Any] = {"start": us, "end": ue}
+            value: dict[str, Any] = {"start": s, "end": e}
             value |= {"choices": v} if kind == "choices" else {"text": [v]}
             result.append(
                 {
