@@ -1,0 +1,475 @@
+{
+  "imports": {
+    "claude-opus.pass1": {
+      "annotator": "claude-opus",
+      "counts": {
+        "claims": 18,
+        "evidence_links": 0,
+        "occurrences": 30,
+        "premise_links": 0,
+        "recommendations": 12,
+        "tasks": 5
+      },
+      "export_sha256": "3bcd7c306a38ad5a20490b418cfa8a300fbd1c7d51fb7e925000ad52edd5efd2",
+      "files": {
+        "claude-opus.pass1.evidence_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "claude-opus.pass1.occurrences.jsonl": "1aeab1366fe3703ba4ac7270e276b62253845cc8cf9e7c26784496397d15a206",
+        "claude-opus.pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pass_no": 1,
+      "timing": [
+        {
+          "annotation_id": 2,
+          "comment_id": "EPA-HQ-OW-2023-0222-0284",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 2761,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 1,
+          "comment_id": "EPA-HQ-OW-2023-0222-0341",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 2194,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 4,
+          "comment_id": "EPA-HQ-OW-2023-0222-0606",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 269,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 5,
+          "comment_id": "EPA-HQ-OW-2023-0222-0625",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 80,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 3,
+          "comment_id": "EPA-HQ-OW-2023-0222-0689",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 502,
+          "updated_at": "2026-12-04T00:00:00Z"
+        }
+      ]
+    },
+    "claude-opus.pass3": {
+      "annotator": "claude-opus",
+      "counts": {
+        "pairs": 20,
+        "random_cross_issue": 10,
+        "within_issue": 10
+      },
+      "export_sha256": "a49a59c67b3a1371853592cd21564934373fbe10e103b4efd9e37d84fabb6558",
+      "files": {
+        "claude-opus.pass3.pair_labels.jsonl": "c5b548f0c92ff5e3a419b91b97d38b419c57b68269c08b848ce8b3a1ab06bf84"
+      },
+      "pass_no": 3,
+      "timing": [
+        {
+          "annotation_id": 2,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 556,
+          "pair_id": "pair_00a6c25da9cd9696",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 6,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 606,
+          "pair_id": "pair_1f6bd28e0bce3522",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 20,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 580,
+          "pair_id": "pair_31a0d9f7f44bec80",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 3,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 748,
+          "pair_id": "pair_5665e3292127df96",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 16,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 225,
+          "pair_id": "pair_569bc40417802e80",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 5,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 586,
+          "pair_id": "pair_57a5d221989935fb",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 10,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 388,
+          "pair_id": "pair_68cb82866f635919",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 4,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 544,
+          "pair_id": "pair_6b43c6e3b7d05c2e",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 11,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 966,
+          "pair_id": "pair_7f7c98270a7e9c1a",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 12,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 775,
+          "pair_id": "pair_90dc83e511f557dc",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 13,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 309,
+          "pair_id": "pair_934953d1720b5ab3",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 19,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 380,
+          "pair_id": "pair_98d7c31f55d90e33",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 1,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 767,
+          "pair_id": "pair_a4ba6668e2a053e9",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 8,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 813,
+          "pair_id": "pair_b2da9e2bc15cf8cd",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 17,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 387,
+          "pair_id": "pair_b2f49dca50c3ca30",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 18,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 235,
+          "pair_id": "pair_bdda1bc9d80c3648",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 14,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 547,
+          "pair_id": "pair_da5841f90f530a8c",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 15,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 1075,
+          "pair_id": "pair_dee8d38648149ff4",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 7,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 1040,
+          "pair_id": "pair_e9ae3050d49ae4c7",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 9,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 617,
+          "pair_id": "pair_f5f8568f96d23881",
+          "updated_at": "2026-12-04T00:00:00Z"
+        }
+      ]
+    },
+    "claude-sonnet.pass1": {
+      "annotator": "claude-sonnet",
+      "counts": {
+        "claims": 17,
+        "evidence_links": 0,
+        "occurrences": 27,
+        "premise_links": 0,
+        "recommendations": 10,
+        "tasks": 5
+      },
+      "export_sha256": "573fd2b162031b9ebbb85bc47878814b1f313c0a571c4d9ed592ddf9feda250d",
+      "files": {
+        "claude-sonnet.pass1.evidence_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "claude-sonnet.pass1.occurrences.jsonl": "662613dd1fb0a796a7e60875ae9df91462504ad3ed4d738a7548befa99621590",
+        "claude-sonnet.pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pass_no": 1,
+      "timing": [
+        {
+          "annotation_id": 2,
+          "comment_id": "EPA-HQ-OW-2023-0222-0284",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 2761,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 1,
+          "comment_id": "EPA-HQ-OW-2023-0222-0341",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 2194,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 4,
+          "comment_id": "EPA-HQ-OW-2023-0222-0606",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 269,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 5,
+          "comment_id": "EPA-HQ-OW-2023-0222-0625",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 80,
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 3,
+          "comment_id": "EPA-HQ-OW-2023-0222-0689",
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 502,
+          "updated_at": "2026-12-04T00:00:00Z"
+        }
+      ]
+    },
+    "claude-sonnet.pass3": {
+      "annotator": "claude-sonnet",
+      "counts": {
+        "pairs": 20,
+        "random_cross_issue": 10,
+        "within_issue": 10
+      },
+      "export_sha256": "d1854f1d0db699d7e4f2551e323ac7d6e98c5973e8edf39fea0855bf64fa23f4",
+      "files": {
+        "claude-sonnet.pass3.pair_labels.jsonl": "aafaa783dafa49474c2b0e158837dcb9e882dbfb0987be514baea2a3e157ccdb"
+      },
+      "pass_no": 3,
+      "timing": [
+        {
+          "annotation_id": 2,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 556,
+          "pair_id": "pair_00a6c25da9cd9696",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 6,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 606,
+          "pair_id": "pair_1f6bd28e0bce3522",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 20,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 580,
+          "pair_id": "pair_31a0d9f7f44bec80",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 3,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 748,
+          "pair_id": "pair_5665e3292127df96",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 16,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 225,
+          "pair_id": "pair_569bc40417802e80",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 5,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 586,
+          "pair_id": "pair_57a5d221989935fb",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 10,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 388,
+          "pair_id": "pair_68cb82866f635919",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 4,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 544,
+          "pair_id": "pair_6b43c6e3b7d05c2e",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 11,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 966,
+          "pair_id": "pair_7f7c98270a7e9c1a",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 12,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 775,
+          "pair_id": "pair_90dc83e511f557dc",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 13,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 309,
+          "pair_id": "pair_934953d1720b5ab3",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 19,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 380,
+          "pair_id": "pair_98d7c31f55d90e33",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 1,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 767,
+          "pair_id": "pair_a4ba6668e2a053e9",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 8,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 813,
+          "pair_id": "pair_b2da9e2bc15cf8cd",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 17,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 387,
+          "pair_id": "pair_b2f49dca50c3ca30",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 18,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 235,
+          "pair_id": "pair_bdda1bc9d80c3648",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 14,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 547,
+          "pair_id": "pair_da5841f90f530a8c",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 15,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 1075,
+          "pair_id": "pair_dee8d38648149ff4",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 7,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 1040,
+          "pair_id": "pair_e9ae3050d49ae4c7",
+          "updated_at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "annotation_id": 9,
+          "created_at": "2026-12-04T00:00:00Z",
+          "lead_time": null,
+          "page_chars": 617,
+          "pair_id": "pair_f5f8568f96d23881",
+          "updated_at": "2026-12-04T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "set_id": "EPA-HQ-OW-2023-0222.v1.task10b"
+}

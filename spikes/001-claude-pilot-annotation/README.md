@@ -37,3 +37,28 @@ Nothing here holds comment text; it is read from, and written to, gitignored fol
 8. **Issue list v0:** add a bar for setting a secondary issue (18 of 102 adjudication items); make `ISS-EJ` require explicitly overburdened communities; add tie-breaks for `ISS-JURIS` vs `ISS-LEGAL` and for `ISS-SPECIES` vs `ISS-USE` vs `ISS-ATTAIN`.
 9. **Subtypes for claim pairs** (`refines`, `qualifies`) are defined mainly through recommendation examples.
 10. **Pass 2 signal:** five comments yield no cross-commenter equivalences, so evaluating equivalence groups needs a larger set.
+
+## Round 2: rubric v0.2, issue list v0.1
+Set `EPA-HQ-OW-2023-0222.v1.task10b`: five new dev comments ([selection](../../data/manifests/pilot/EPA-HQ-OW-2023-0222.v1.task10b.md)), run the same way on 2026-12-04. Report: [`agreement.md`](../../data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.task10b/agreement.md).
+
+**Measured (Claude Opus vs Claude Sonnet; never toward the gate):**
+- Pass 1 span F1 52/57 = 0.912 (claims 0.914, recommendations 0.909); round 1 was 0.869. Kind agreement 26/26, primary issue 23/26, evidence status 26/26 (every occurrence `NO_EVIDENCE_IDENTIFIED`, so κ is undefined).
+- Adjudication: 50 items, 24 decided. 5 unmatched occurrences dropped, 8 span items (6 to A), 11 issue items; no base record flipped.
+- Pass 2: 19 groups, 7 with two members: six exact duplicates (the shared letter) and one cross-commenter pair of requests to finalize the rule. The reviewer approved.
+- Pass 3 κ (six labels) 0.818 (CI 0.600 to 1.000, n = 20), raw 18/20. Labels: only `RELATED_COMPATIBLE` and `UNRELATED`, plus one pair that A called `INDETERMINATE` and B called `PARTIAL_OR_QUALIFIED_CONFLICT`. Two disagreements: one `RELATED_COMPATIBLE` vs `UNRELATED`, and that conflict-or-indeterminate pair.
+- The higher numbers come from a smaller and easier set (26 occurrences, not 51; 20 pairs, not 177), so they don't show that v0.2 works. Measured on these five comments, they show only that v0.2 didn't make agreement worse.
+
+**Findings:**
+11. **Conflicts are still not tested, for two structural reasons that the v0.1 `ISS-OVERALL` rule can't fix.** (a) Pairs are drawn only within kind, so a supporter's claim that the rule is overdue is never paired with an opponent's request for more review time. (b) The opponents here don't ask for a decision on the rule. They ask EPA to reconsider costs and benefits and to work with utilities, which stays under `ISS-COST`, while the supporters' requests to finalize sit under `ISS-OVERALL`. Of 20 pairs, only one set a supporter against an opponent, and both labeled it `RELATED_COMPATIBLE`. **Proposal (spec 006 FR-7 change, needs the lead):** pair every recommendation group with every other recommendation group across issues (here 9 groups give 36 pairs), and optionally draw stance-crossing claim pairs. The other route, choosing comments by stance, only works if the selection already knows where the conflicts are.
+12. **Comment selection should check for shared text.** Two of the five comments carried the same letter. That inflated adjudication and made pass 2 look productive with exact duplicates only. Paraphrase merges remain untested.
+13. **Rubric gaps that are still open** (reported by the annotators and the adjudicator):
+    - trailing punctuation in spans (3 span items);
+    - frames that carry a negation (a negated belief frame) or an addressee;
+    - "X is required to Y" under the obligation test;
+    - urgency claims (the rule is overdue) read as a claim or as a recommendation not to delay;
+    - premise links with no cue word;
+    - whether a first-person community reference counts as an EJ population when another sentence calls it overburdened;
+    - a home for wastewater ammonia levels and the science behind a limit (`ISS-DATA` vs `ISS-CRITERIA` vs `ISS-IMPL`);
+    - an issue for a request for more review time;
+    - duplicate pages from extraction;
+    - in pass 3, the strength threshold for "related", presupposition, subtypes for recommendation pairs, and pairs of a prediction against a claim.
