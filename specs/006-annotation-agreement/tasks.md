@@ -1,7 +1,7 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress (code done; setup check done; waiting on issue list v0 before the pilot)
+- **Status:** In progress (code done; setup check done; issue list v0 committed and pilot tasks built 2026-12-04; Implemented once the pilot's inputs have run through)
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
