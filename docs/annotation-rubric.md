@@ -1,6 +1,6 @@
 # Annotation rubric v0: Argument Relationship Feasibility Spike
 
-- **Status:** Draft v0.4, revised after the third Task 10 round (spike 001, findings 17–21). Drafted by Claude Code at the lead's request; the v0.2 to v0.4 decisions in §8 await the lead's confirmation. Becomes v1 after a further dev round and is then frozen before any holdout annotation.
+- **Status:** Draft v0.4, revised after the third Task 10 round (spike 001, findings 17–21). Drafted by Claude Code at the lead's request; the v0.2 to v0.4 decisions in §8 were confirmed by the lead on 2026-12-04. Becomes v1 after a further dev round and is then frozen before any holdout annotation.
 - **Date:** 2026-12-04 (v0.2 to v0.4); 2026-12-01 (v0)
 - **Docket:** EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic Life in the Delaware River*; freeze `EPA-HQ-OW-2023-0222.v1` (ADR 0016). Retargeted 2026-12-01 from EPA-HQ-OW-2017-0010 (ADR 0015, superseded)
 - **Register:** captures AM-01, AM-02 (annotation side), DS-03, TX-01, TX-02, TX-03, TX-04, TX-05, TX-07. Scoring is in [`experiment-design.md`](experiment-design.md).
@@ -416,7 +416,7 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 6. **Claim–recommendation pairs aren't labeled** (§4). This follows TX-01, but say so explicitly in the gate report.
 7. **The 0.70 span-F1 threshold** for revising the rubric (§5) is new; AM-03 sets only the κ threshold.
 
-### v0.2 decisions (drafted by Claude Code 2026-12-04; await the lead's confirmation)
+### v0.2 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
 
 8. **Decision-on-the-rule recommendations share `ISS-OVERALL`** (§2.9). Finalize, don't finalize, withdraw, reconsider and delay all go there, with the part they name as secondary, so opposing positions are paired in pass 3. The pilot paired none of them across issues. *(2026-12-04: not enough on its own, because opponents often ask for process steps rather than a decision; the lead approved the FR-7 amendment that pairs every recommendation group across issues, which makes pairing independent of this rule. The rule stays for issue reporting.)*
 9. **`INDETERMINATE` only when the ambiguity changes the label** (§4.2 step 3).
@@ -424,7 +424,7 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 11. **Neutral descriptions of the record aren't occurrences** (§2.1). This extends the rule for neutral restatements of the proposal to what the commission, states and EPA did.
 12. **An occurrence is never its own evidence** (§2.10). A firsthand account counts as evidence only for a different occurrence.
 
-### v0.3 decisions (drafted by Claude Code 2026-12-04; await the lead's confirmation)
+### v0.3 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
 
 13. **Recommendations are labeled on the actions, not the stances** (§4.2 step 4). Opposite stances that ask for things EPA could do together are `RELATED_COMPATIBLE`. This keeps conflict counts honest but means fewer conflicts than a stance-based reading would give.
 14. **Support means "finalize", not "finalize unchanged"** (§2.1). "Finalize" against "strengthen X" is compatible (`refines`); only an explicit "as proposed" makes it a partial conflict.
@@ -434,7 +434,7 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 18. **A rationale or rebuttal attached to an action isn't scope** (§4.2 step 4): "finalize despite the objections" is `EQUIVALENT` to "finalize". Pass 2 should then merge them too (§3.1).
 19. **References are resolved before the `ISS-EJ` test** (§2.9). A statement about "our community" qualifies when the comment identifies that community as overburdened elsewhere. This reverses the round 2 adjudication of two items.
 
-### v0.4 decisions (drafted by Claude Code 2026-12-04; await the lead's confirmation)
+### v0.4 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
 
 20. **A postponement conflicts with any "finalize"** (§4.2 step 4, R13), even a "finalize" with no timing, because a comment asks EPA to finalize this rulemaking. This settles all three conflict disagreements of round 3. It also means more conflicts get counted than under v0.3.
 21. **Urgency is timing, not emphasis** (§2.6, R15). "Finalize" and "finalize without delay" are not `EQUIVALENT`, so they aren't merged in pass 2. This follows the strict-scope rule (decision 1), and it is what the round 3 reviewer and both labelers did.
