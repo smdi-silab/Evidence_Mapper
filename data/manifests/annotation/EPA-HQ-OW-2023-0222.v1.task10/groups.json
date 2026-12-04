@@ -1,0 +1,417 @@
+{
+  "groups": [
+    {
+      "group_id": "grp_25fda2a6ce9d85e9",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_1245cad17888659a"
+      ]
+    },
+    {
+      "group_id": "grp_3af372f819208461",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_42110fc542e2503b"
+      ]
+    },
+    {
+      "group_id": "grp_44b5982fa3ed9a68",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_05019b25bf2571a3"
+      ]
+    },
+    {
+      "group_id": "grp_44fca6d45a5bcae9",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_56de112bd3c83f1e"
+      ]
+    },
+    {
+      "group_id": "grp_50592efbdec2410e",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_78663718a326c08c"
+      ]
+    },
+    {
+      "group_id": "grp_55fb0007ae280872",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_86b9612c958208c9"
+      ]
+    },
+    {
+      "group_id": "grp_89626bfadc96ac21",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_0ce25cb2e06cab13"
+      ]
+    },
+    {
+      "group_id": "grp_8aa347db4309d124",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_fc720ebeb9719049"
+      ]
+    },
+    {
+      "group_id": "grp_b062660d96a0528b",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_3185bb5ee34f4b73"
+      ]
+    },
+    {
+      "group_id": "grp_b664c42c20ec0583",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_5b7f68f0687992f1"
+      ]
+    },
+    {
+      "group_id": "grp_b81797d23ba7fce8",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_030c870c04f5473e"
+      ]
+    },
+    {
+      "group_id": "grp_be5d1b978207a5ce",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_57682b0f74a5cf8c"
+      ]
+    },
+    {
+      "group_id": "grp_c32fa4918de139a7",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_593e8c62cea49c9f"
+      ]
+    },
+    {
+      "group_id": "grp_d074dc0c3305bd4b",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_5fe3850bf472fbc2"
+      ]
+    },
+    {
+      "group_id": "grp_f6ee48337fa0562f",
+      "issue": "ISS-COST",
+      "kind": "claim",
+      "members": [
+        "occ_8aeb9e90731314c9"
+      ]
+    },
+    {
+      "group_id": "grp_113a1c1cafc1da5c",
+      "issue": "ISS-COST",
+      "kind": "recommendation",
+      "members": [
+        "occ_02fc701869bf3564"
+      ]
+    },
+    {
+      "group_id": "grp_c776c4f357a1532c",
+      "issue": "ISS-COST",
+      "kind": "recommendation",
+      "members": [
+        "occ_d41fe3dbba4b7b39"
+      ]
+    },
+    {
+      "group_id": "grp_fa5b50a0f743b01b",
+      "issue": "ISS-COST",
+      "kind": "recommendation",
+      "members": [
+        "occ_17715bcc1a35b0e2"
+      ]
+    },
+    {
+      "group_id": "grp_fc78be3297108c5e",
+      "issue": "ISS-COST",
+      "kind": "recommendation",
+      "members": [
+        "occ_93b9ddec316e877f"
+      ]
+    },
+    {
+      "group_id": "grp_02aa13cab5c1dba5",
+      "issue": "ISS-CRITERIA",
+      "kind": "recommendation",
+      "members": [
+        "occ_3f55b90a700b1df5"
+      ]
+    },
+    {
+      "group_id": "grp_05b00d5424659025",
+      "issue": "ISS-CRITERIA",
+      "kind": "recommendation",
+      "members": [
+        "occ_4ef3e524cba65f47"
+      ]
+    },
+    {
+      "group_id": "grp_37b4746f1ff9ba22",
+      "issue": "ISS-CRITERIA",
+      "kind": "recommendation",
+      "members": [
+        "occ_722be0054b80f952"
+      ]
+    },
+    {
+      "group_id": "grp_7eb817829e39ed2c",
+      "issue": "ISS-CRITERIA",
+      "kind": "recommendation",
+      "members": [
+        "occ_3c161f5cf2dcade9"
+      ]
+    },
+    {
+      "group_id": "grp_ac0ceba653599f93",
+      "issue": "ISS-CRITERIA",
+      "kind": "recommendation",
+      "members": [
+        "occ_514279f8525be74a"
+      ]
+    },
+    {
+      "group_id": "grp_542be4440637b667",
+      "issue": "ISS-DATA",
+      "kind": "claim",
+      "members": [
+        "occ_00d98a99bb3336b3"
+      ]
+    },
+    {
+      "group_id": "grp_fc2bcc01ff97519d",
+      "issue": "ISS-DATA",
+      "kind": "claim",
+      "members": [
+        "occ_bd521a9d4b174225"
+      ]
+    },
+    {
+      "group_id": "grp_1ce5103ce741d709",
+      "issue": "ISS-JURIS",
+      "kind": "claim",
+      "members": [
+        "occ_639cc8c9d93e630b"
+      ]
+    },
+    {
+      "group_id": "grp_45cfe26852cbf858",
+      "issue": "ISS-JURIS",
+      "kind": "claim",
+      "members": [
+        "occ_6c6e4610d38efe52"
+      ]
+    },
+    {
+      "group_id": "grp_48b92201e7b4a763",
+      "issue": "ISS-JURIS",
+      "kind": "claim",
+      "members": [
+        "occ_7cdaa49710075f2b"
+      ]
+    },
+    {
+      "group_id": "grp_79a841c1cbe81597",
+      "issue": "ISS-JURIS",
+      "kind": "claim",
+      "members": [
+        "occ_8e722a74385df2e0"
+      ]
+    },
+    {
+      "group_id": "grp_9922a0a3ffb0933e",
+      "issue": "ISS-JURIS",
+      "kind": "claim",
+      "members": [
+        "occ_6855a82829bd1d81"
+      ]
+    },
+    {
+      "group_id": "grp_3731b867671b2e3a",
+      "issue": "ISS-LEGAL",
+      "kind": "claim",
+      "members": [
+        "occ_0a3f8cfbe63bcc6b"
+      ]
+    },
+    {
+      "group_id": "grp_d2c0ab8c36e30c31",
+      "issue": "ISS-LEGAL",
+      "kind": "claim",
+      "members": [
+        "occ_d06be04ffb7dd869"
+      ]
+    },
+    {
+      "group_id": "grp_d2f10ef679ebda12",
+      "issue": "ISS-LEGAL",
+      "kind": "claim",
+      "members": [
+        "occ_4332d29502413e80"
+      ]
+    },
+    {
+      "group_id": "grp_ca28839efbd0e0b6",
+      "issue": "ISS-OVERALL",
+      "kind": "recommendation",
+      "members": [
+        "occ_a057e9db6776bb09"
+      ]
+    },
+    {
+      "group_id": "grp_ca49340561b3eb77",
+      "issue": "ISS-OVERALL",
+      "kind": "recommendation",
+      "members": [
+        "occ_6de9608eceaa2a51"
+      ]
+    },
+    {
+      "group_id": "grp_30186a5c52e2b98b",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_f8841e6d61743419"
+      ]
+    },
+    {
+      "group_id": "grp_30bee2e470e8f747",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_6bd6a02c38aad361"
+      ]
+    },
+    {
+      "group_id": "grp_325e2a7a23ecfad8",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_1dbab5565a5f57e3"
+      ]
+    },
+    {
+      "group_id": "grp_415d0804780e459a",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_3d9d1738d51b5791"
+      ]
+    },
+    {
+      "group_id": "grp_df358bab90549a8f",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_14aebd1cd6911b85"
+      ]
+    },
+    {
+      "group_id": "grp_e85fc23f9799288e",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_a47e0cd6b1e42eee"
+      ]
+    },
+    {
+      "group_id": "grp_ece010a3fdb6a153",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_fe7e0b5715b17c64"
+      ]
+    },
+    {
+      "group_id": "grp_fc7a5003065e2617",
+      "issue": "ISS-SPECIES",
+      "kind": "claim",
+      "members": [
+        "occ_c21523d75cc0e645"
+      ]
+    },
+    {
+      "group_id": "grp_8f4f0a89dc972a00",
+      "issue": "ISS-SPECIES",
+      "kind": "recommendation",
+      "members": [
+        "occ_fa0b43a9649388ee"
+      ]
+    },
+    {
+      "group_id": "grp_d57da2e7a79b802a",
+      "issue": "ISS-USE",
+      "kind": "claim",
+      "members": [
+        "occ_bc24573292ef0e30"
+      ]
+    },
+    {
+      "group_id": "grp_979432bc23a908e7",
+      "issue": "ISS-USE",
+      "kind": "recommendation",
+      "members": [
+        "occ_cfb50aac65142869"
+      ]
+    },
+    {
+      "group_id": "grp_717338490b899940",
+      "issue": "UNMAPPED",
+      "kind": "claim",
+      "members": [
+        "occ_3955fdd2c2c02d11"
+      ]
+    },
+    {
+      "group_id": "grp_891a05c0cdfa1659",
+      "issue": "UNMAPPED",
+      "kind": "claim",
+      "members": [
+        "occ_9667b7f9a77a378c"
+      ]
+    },
+    {
+      "group_id": "grp_d3b65ec97d6b098c",
+      "issue": "UNMAPPED",
+      "kind": "claim",
+      "members": [
+        "occ_919be5c28a54df48"
+      ]
+    },
+    {
+      "group_id": "grp_bc4d562d48ff85d0",
+      "issue": "UNMAPPED",
+      "kind": "recommendation",
+      "members": [
+        "occ_264bf079c2ab7d32"
+      ]
+    }
+  ],
+  "occurrences_sha256": "aae911b7c61f84f8c4fc83d6df84053b13e0a9e7acf35970c5c6b2aee619ad3e",
+  "proposer": "claude-code",
+  "reviewed_groups_sha256": "75a2011223b556dfe6d12edc9d61c528f7e02ccdc88071f222b1a54d8db0cd11",
+  "reviewer": "claude-sonnet",
+  "set_id": "EPA-HQ-OW-2023-0222.v1.task10"
+}
