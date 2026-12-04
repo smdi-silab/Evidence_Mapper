@@ -92,3 +92,31 @@ Raw agreement by pair source (A vs B):
 
     The rubric needs a rule for recommendations that pull in opposite directions but could both be adopted.
 16. **Each labeler is only about as consistent with itself as with the other.** Round 1 pairs labeled in both runs: Opus agrees with its own earlier label on 156/169 and Sonnet on 149/169 (round 2: 10/12 and 9/12). Between-labeler raw agreement on round 1's within-issue pairs is 156/167, about the same. So part of what κ counts as disagreement is a single model's run-to-run noise on borderline related-or-unrelated calls, not a difference between the two models. When people annotate, a test-retest subsample would separate the two.
+
+## Round 3: rubric v0.3, issue list v0.2
+Set `EPA-HQ-OW-2023-0222.v1.task10c`: five new dev comments, chosen after a shared-text check ([selection](../../data/manifests/pilot/EPA-HQ-OW-2023-0222.v1.task10c.md)), run on 2026-12-04 with the FR-7 pairing. Report: [`agreement.md`](../../data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.task10c/agreement.md).
+
+| | Round 1 (v0.1, rerun) | Round 2 (v0.2, rerun) | Round 3 (v0.3) |
+|---|---|---|---|
+| Pass 1 span F1 | 86/99 = 0.869 | 52/57 = 0.912 | 72/75 = 0.960 |
+| Adjudicated occurrences | 51 | 26 | 37 |
+| Pass 2 merges | 0 | 7 (6 exact duplicates) | 0 |
+| Pass 3 pairs | 251 | 38 | 143 |
+| κ, six labels | 0.639 | 0.598 | 0.802 (CI 0.716 to 0.888) |
+| Raw agreement | 207/251 | 30/38 | 125/143 |
+| Recommendations across issues, raw | 43/74 | 13/18 | 71/83 |
+| Within issue, raw | 156/167 | 8/10 | 44/50 |
+| Agreed conflicts | 6 direct | 1 partial | 9 direct |
+
+**Findings:**
+17. **Agreement rose under v0.3, but the comparison is confounded.** Each round has different comments; round 3's are short, with clear stances. 14 of the 125 agreements are endorsement pairs that v0.3 sends straight to `INDETERMINATE` (`missing_context`); both labelers applied that rule every time. Without them, raw agreement is 111/129. The related-or-unrelated boundary still causes most disagreements (15 of 18), but less often: on cross-issue recommendation pairs, 12/83 against 31/74 in round 1. Whether v0.3 helps can only be shown by relabeling earlier rounds under it, or with people.
+18. **Conflicts are now found and mostly agreed.** There are 9 agreed `DIRECT_CONFLICT` pairs from five comments, more than rounds 1 and 2 together. All are recommendation pairs about the decision on the rule (adopt promptly, postpone, reconsider from the start). One pair disagrees on the dimension (`polarity` vs `timeframe`). Still none are `PARTIAL_OR_QUALIFIED_CONFLICT`, `EQUIVALENT` or claim conflicts.
+19. **One gap explains every conflict disagreement (3 of 3): a plain "finalize" against "postpone" or "wait until X".** v0.3 says process requests conflict with "finalize" only on stated timing. A postponement isn't a process request, though; it is itself a decision about timing. One labeler applied the rule literally (compatible), the other read the postponement as timing (`DIRECT_CONFLICT`, `timeframe`). **Proposed for v0.4:** a request to postpone, delay or wait conflicts with "finalize" (`DIRECT_CONFLICT`, `timeframe`), because in a comment on a pending rule, "finalize" means finalizing this rulemaking. Also give a dimension for "reconsider from the start" against "finalize" (`polarity`).
+20. **Pass 1 gaps still open** (annotators and adjudicator):
+    - recommendations aimed at actors other than EPA (a utility's spending), and wishes with no addressee;
+    - benefit claims with no issue (water quality, recreational health: 4 `UNMAPPED` claims);
+    - which mention of a repeated recommendation anchors it;
+    - claims stated only inside an "if" clause;
+    - rhetorical-question and "based on X" frames in spans;
+    - whether urgency wording (finalize with no more delay) is scope or emphasis. The pass 2 reviewer and both pass 3 labelers treated it as timing.
+21. **Pass 2 still can't be evaluated** (finding 10 stands). Five varied comments give no equivalent pairs. Testing equivalence needs a set chosen for overlap, such as several comments from one campaign's paraphrased variants (not the exact duplicates that clustering already collapses).
