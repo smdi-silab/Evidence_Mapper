@@ -144,7 +144,25 @@ Link a recommendation to a claim **only when the commenter presents the claim as
 
 Tag each occurrence with **one primary issue** from the frozen issue list, and optionally one secondary issue. Use `UNMAPPED` freely; it's a measurement, not a failure.
 
-The issue list is seeded from the proposed rule's preamble headings, refined on dev comments, and **frozen before holdout annotation**. The seed list is not in this draft because it must come from the preamble. EPA's response-to-comments document (-0839, A-06) is used only as a check on the seed list's coverage, never as a source of labels. Illustrative shape only: the designated use (propagation); criteria values and derivation; species and life stages protected; attainability; assessment (magnitude, duration, frequency); relationship to the basin commission's and states' rules; costs and economic effects; legal authority and procedure; data, modeling and monitoring; implementation and compliance schedules.
+The issue list is seeded from the proposed rule's preamble headings, refined on dev comments, and **frozen before holdout annotation**. EPA's response-to-comments document (-0839, A-06) is used only as a check on the seed list's coverage, never as a source of labels. Illustrative shape only: the designated use (propagation); criteria values and derivation; species and life stages protected; attainability; assessment (magnitude, duration, frequency); relationship to the basin commission's and states' rules; costs and economic effects; legal authority and procedure; data, modeling and monitoring; implementation and compliance schedules.
+
+**Issue list v0** (2026-12-04; source of truth: `data/manifests/issues/issues.v0.json`, which this table copies). Label Studio shows only the ID, with the label on hover, so keep this table open while labeling. Where two issues seem to fit, the definitions say which one wins; if neither fits, use `UNMAPPED`.
+
+| ID | Label | Definition |
+|---|---|---|
+| `ISS-OVERALL` | The rule as a whole | Support for or opposition to the proposed rule as a whole, or when it should be finalized, with no narrower issue named. If a narrower issue applies, use it instead. |
+| `ISS-USE` | Designated use (propagation) | Whether Zones 3, 4 and upper 5 (river miles 108.4 to 70.0) should carry an aquatic life use that includes propagation, and which waters it covers (preamble III.D, III.E, IV.A, IV.B). Whether the use can be attained goes to ISS-ATTAIN. |
+| `ISS-CRITERIA` | Dissolved oxygen criteria: values and derivation | What the proposed criteria are and how EPA derived them: the 66% and 74% saturation magnitudes, daily-average duration, exceedance frequencies, the three seasons and their dates, percent saturation versus mg/L, the ecological modeling behind the values, and the alternatives EPA considered (IV.C). |
+| `ISS-SPECIES` | Species and life stages protected | Which species and life stages the standards protect and what they need: Atlantic and shortnose sturgeon, other oxygen-sensitive fish, and Endangered Species Act consultation (III.B.2, V). |
+| `ISS-ATTAIN` | Attainability | Whether the use and criteria can be met in the river, and what limits that: causes of low oxygen, natural or background conditions, temperature, and the basin commission's attainability analysis (III.B.1, III.B.3). |
+| `ISS-ASSESS` | Assessing attainment | How attainment would be judged in the river: where and how often oxygen is measured, how exceedances are counted, and impaired-waters listing under CWA 303(d)/305(b) (VIII.C). What the criteria values are goes to ISS-CRITERIA. |
+| `ISS-DATA` | Data, modeling and monitoring of river conditions | Data and models of the river's oxygen and water quality: trends, the water-quality and eutrophication models, and the adequacy of monitoring (III.B.3). The ecological modeling behind the criteria values goes to ISS-CRITERIA. |
+| `ISS-JURIS` | States and the basin commission | The relationship of the federal standards to the Delaware River Basin Commission's and the states' own standards and rulemakings, and the conditions under which EPA would not promulgate or would withdraw them (III.C, VII). |
+| `ISS-IMPL` | Implementation and compliance schedules | How the standards would be put into effect: NPDES permit limits, compliance schedules, variances, treatment upgrades and their timing, and other implementation mechanisms (VIII.A, VIII.B). What they cost goes to ISS-COST. |
+| `ISS-COST` | Costs, benefits and economic effects | Costs of compliance (for example wastewater treatment plant upgrades), who pays (utilities, ratepayers), affordability, and the benefits and economic analysis (IX). |
+| `ISS-EJ` | Environmental justice and community effects | Effects on overburdened, minority or low-income communities along the river, including health, access to the river, and how costs or benefits fall on them (X.J). |
+| `ISS-LEGAL` | Legal authority and procedure | EPA's authority under the Clean Water Act, the Administrator's Determination, the comment period and hearings, and the statutory and executive order reviews other than environmental justice (III.A, I, X.A to X.I). |
+| `UNMAPPED` | No issue fits | Always available. Use it freely. |
 
 ### 2.10 Evidence (SiLab §4.6; TX-03)
 
