@@ -37,6 +37,16 @@ Split (`evidence_mapper/split/`, spec 005): reads a freeze and never writes to i
 - `manifest.py`: `split make` writes the split manifest with exclusive create (the holdout lock, AM-06); `split verify` checks it against the freeze.
 - `lookup.py`: `SplitIndex`, the one place later stages learn whether a comment is development or holdout.
 
+Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Studio 1.23.2, which each annotator runs locally (ADR 0017). The pipeline never calls it. Development comments only.
+- `models.py`, `inputs.py`: rubric §6 records and enums (the schema, ADR 0009); the issue list (TX-05, `UNMAPPED` always available); the rubric version and hash; set IDs (`<freeze-id>.<name>`) and paths.
+- `tasks.py`: `annotate tasks` builds one task per development representative from the frozen pages (header line per page, DS-03 sections only) and commits a manifest of hashes and page-offset segments.
+- `config.py`: `annotate config` generates the Label Studio XML from the enums and the issue list (escaping `Text` tag; evidence fields on the evidence region).
+- `ls_import.py`: `annotate import` reads code-point offsets, cuts spans into page locators, checks each exactly against the freeze (AM-09), resolves relations by region label and writes records atomically.
+- `match.py`, `agreement.py`: AM-02 matching (Jaccard or containment, pure-Python Hungarian), span F1, field agreement, Cohen's kappa with the Fleiss-Cohen-Everitt interval.
+- `adjudicate.py`: `annotate agree1` (disagreement items and a local side-by-side page) and `annotate adjudicate` (the adjudicated set; raw records never change).
+- `groups.py`, `pairs.py`: pass 2 groups file with sign-off; pass 3 pairs (all within-issue same-kind pairs plus a seeded cross-issue sample) and the pass 3 import.
+- `timing.py`, `report.py`: minutes per page from `lead_time` with the A-05 projection; `annotate agreement` writes the committed report from IDs and numbers only.
+
 Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
 
 ```text
@@ -46,6 +56,7 @@ Regulations.gov API (read-only)
   -> 3. Text extraction           PyMuPDF; pages with no text layer excluded; page + offset locators
   -> 4. Near-duplicate collapse   MinHash; one representative per cluster, all member IDs kept (ADR 0008)
                                   and the locked development/holdout split (spec 005, AM-06)
+     (team) Reference annotation     Label Studio tasks, import, agreement, adjudication (spec 006, AM-03)
   -> 5. Extraction                claims and recommendations with verbatim spans
   -> 6. Canonicalization          group equivalent occurrences
   -> 7. Candidate retrieval       embeddings + issue filters, high recall (ADR 0004)
@@ -61,7 +72,7 @@ Regulations.gov API (read-only)
 | Frozen dataset | `data/` on the developer machine | Everything is gitignored except `data/manifests/` and the README. Layout (spike only) in [`data/README.md`](../data/README.md). |
 | LLM inference | AWS Bedrock (open-weight models) or a local runtime (Ollama/vLLM) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). Claude may be used during the pilot (ADR 0012). |
 | Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |
-| Annotation | To be decided (AM-10; Label Studio recommended) | Self-hostable. Must be permitted on the network. |
+| Annotation | Label Studio, local per annotator (AM-10, ADR 0017) | File import and export only; data folder under gitignored `data/work/`; analytics off. Tooling in spec 006. |
 
 **Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) is unblocked and is made on the development set only. MI-04 is moot: development runs on Bedrock.
 

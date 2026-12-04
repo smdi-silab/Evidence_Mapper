@@ -1,0 +1,529 @@
+"""`evidence-mapper annotate …` (spec 006). Offline; file exchange with Label Studio only.
+
+Output to the terminal and to logs holds IDs, counts and paths only (SP-01).
+"""
+
+import logging
+import re
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from evidence_mapper.annotate import adjudicate as adj_mod
+from evidence_mapper.annotate import agreement as agreement_mod
+from evidence_mapper.annotate import config as config_mod
+from evidence_mapper.annotate import groups as groups_mod
+from evidence_mapper.annotate import ls_import
+from evidence_mapper.annotate import pairs as pairs_mod
+from evidence_mapper.annotate import report as report_mod
+from evidence_mapper.annotate import tasks as tasks_mod
+from evidence_mapper.annotate import timing as timing_mod
+from evidence_mapper.annotate.inputs import (
+    AnnotateError,
+    adjudication_path,
+    configs_dir,
+    load_issue_list,
+    manifests_dir,
+    rubric_info,
+)
+from evidence_mapper.annotate.inputs import (
+    set_id as make_set_id,
+)
+from evidence_mapper.annotate.models import PairLabelRecord
+from evidence_mapper.config import Settings
+from evidence_mapper.split.lookup import SplitIndex
+from evidence_mapper.split.manifest import split_path
+from evidence_mapper.split.text import SplitInputError, load_freeze, splits_dir
+
+logger = logging.getLogger(__name__)
+
+annotate_app = typer.Typer(
+    help="Annotation in Label Studio and agreement measurement (spec 006). Dev comments only.",
+    no_args_is_help=True,
+)
+
+REFUSED = 2
+
+IssuesOption = Annotated[
+    Path,
+    typer.Option(
+        "--issues", help="Issue list file, e.g. data/manifests/issues/issues.v0.json (TX-05)."
+    ),
+]
+
+
+def _fail(err: Exception, code: int = 1) -> typer.Exit:
+    typer.echo(str(err), err=True)
+    return typer.Exit(code=code)
+
+
+@annotate_app.command("tasks")
+def tasks_command(
+    ctx: typer.Context,
+    split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
+    comment_ids: Annotated[list[str], typer.Argument(help="Development representatives.")],
+    name: Annotated[str, typer.Option("--set", help="Set name, e.g. task10.")],
+    issues: IssuesOption,
+) -> None:
+    """Build pass 1 Label Studio tasks for development representatives (FR-1).
+
+    Writes the task file (comment text) to data/work/annotation/<set-id>/ and the task manifest
+    (IDs, hashes, offsets) to data/manifests/annotation/<set-id>/tasks.json (commit it).
+    Refuses holdout comments, non-representatives and unknown IDs, writing nothing.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        index = SplitIndex.load(split_path(splits_dir(data_dir), split_id))
+        if problems := tasks_mod.refusals(index, comment_ids):
+            for p in problems:
+                typer.echo(f"Refused {p}", err=True)
+            raise typer.Exit(code=REFUSED)
+        freeze = load_freeze(data_dir, index.manifest.freeze_id)
+        sid = make_set_id(freeze.freeze_id, name)
+        manifest, built = tasks_mod.build_tasks(
+            freeze,
+            index,
+            comment_ids,
+            set_id=sid,
+            rubric=rubric_info(),
+            issues=load_issue_list(issues),
+        )
+        paths = tasks_mod.write_tasks(data_dir, manifest, built)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate tasks: set %s, %d tasks", sid, len(built))
+    for t in manifest.tasks:
+        typer.echo(
+            f"{t.comment_id}: {len(t.segments)} pages, {t.page_chars} characters "
+            f"({t.page_chars / tasks_mod.CHARS_PER_PAGE:.1f} page-equivalents)"
+        )
+    typer.echo(f"Wrote {paths[0]} (committed: IDs, hashes and offsets)")
+    typer.echo(f"Wrote {paths[1]} (local only: holds comment text; import into Label Studio)")
+
+
+@annotate_app.command("config")
+def config_command(
+    ctx: typer.Context,
+    issues: Annotated[
+        Path | None,
+        typer.Option("--issues", help="Issue list file; without it only pass 3 is written."),
+    ] = None,
+) -> None:
+    """Write the Label Studio labeling configurations (FR-2) to
+    data/manifests/annotation/configs/ (commit them). They hold no comment text."""
+    settings: Settings = ctx.obj
+    out = configs_dir(settings.data_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        rubric = rubric_info()
+        written = []
+        if issues is not None:
+            il = load_issue_list(issues)
+            path = out / config_mod.pass1_name(il)
+            path.write_text(config_mod.pass1_config(il, rubric.version), encoding="utf-8")
+            written.append(path)
+        path = out / config_mod.PASS3_NAME
+        path.write_text(config_mod.pass3_config(rubric.version), encoding="utf-8")
+        written.append(path)
+    except AnnotateError as err:
+        raise _fail(err) from None
+    for p in written:
+        typer.echo(f"Wrote {p}")
+
+
+SetArg = Annotated[str, typer.Argument(help="Set ID, e.g. EPA-HQ-OW-2023-0222.v1.task10.")]
+SetOption = Annotated[
+    str, typer.Option("--set", help="Set ID, e.g. EPA-HQ-OW-2023-0222.v1.task10.")
+]
+
+
+def _annotator(name: str) -> str:
+    if not re.match(ls_import.ANNOTATOR_PATTERN, name):
+        raise typer.BadParameter("annotator names are lowercase letters, digits and hyphens")
+    return name
+
+
+@annotate_app.command("import")
+def import_command(
+    ctx: typer.Context,
+    export: Annotated[Path, typer.Argument(help="Label Studio JSON export (not JSON-MIN).")],
+    set_id: SetOption,
+    pass_no: Annotated[int, typer.Option("--pass", min=1, max=3, help="1 or 3.")],
+    annotator: Annotated[str, typer.Option(callback=_annotator, help="Annotator name.")],
+    replace: Annotated[
+        bool, typer.Option(help="Replace this annotator's earlier import (before adjudication).")
+    ] = False,
+) -> None:
+    """Turn a Label Studio export into rubric §6 records (FR-3).
+
+    Every span is checked exactly against the frozen text. On any problem nothing is written.
+    Records go to data/annotations/dev/<set-id>/raw/ (local); hashes, counts and timing to
+    data/manifests/annotation/<set-id>/annotations.json (commit it).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        if pass_no == 1:
+            freeze = load_freeze(data_dir, manifest.freeze_id)
+            result = ls_import.import_pass1(
+                export,
+                manifest,
+                freeze,
+                ls_import.issue_list_for(data_dir, manifest),
+                annotator=annotator,
+            )
+            files = {
+                "occurrences": ls_import.jsonl(list(result.occurrences)),
+                "evidence_links": ls_import.jsonl(list(result.evidence_links)),
+                "premise_links": ls_import.jsonl(list(result.premise_links)),
+            }
+            counts = {
+                "tasks": len(result.timing),
+                "occurrences": len(result.occurrences),
+                "claims": sum(o.kind == "claim" for o in result.occurrences),
+                "recommendations": sum(o.kind == "recommendation" for o in result.occurrences),
+                "evidence_links": len(result.evidence_links),
+                "premise_links": len(result.premise_links),
+            }
+            timing = result.timing
+        elif pass_no == 3:
+            files, counts, timing = pairs_mod.import_pass3(data_dir, export, manifest, annotator)
+        else:
+            raise AnnotateError("Pass 2 isn't done in Label Studio: use `annotate groups`")
+        paths = ls_import.write_import(
+            data_dir,
+            set_id,
+            annotator=annotator,
+            pass_no=pass_no,
+            export_path=export,
+            files=files,
+            counts=counts,
+            timing=timing,
+            replace=replace,
+            locked=adjudication_path(data_dir, set_id).exists() and pass_no == 1,
+        )
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate import: set %s, %s pass %d, %s", set_id, annotator, pass_no, counts)
+    typer.echo(", ".join(f"{k} {v}" for k, v in counts.items()))
+    for p in paths[:-1]:
+        typer.echo(f"Wrote {p} (local only)")
+    typer.echo(f"Wrote {paths[-1]} (committed: hashes, counts and timing)")
+
+
+def _pages(
+    data_dir: Path, manifest: tasks_mod.TaskManifest
+) -> dict[str, dict[tuple[str, int], str]]:
+    """Every task's frozen page texts, in memory only."""
+    freeze = load_freeze(data_dir, manifest.freeze_id)
+    if freeze.manifest_sha256 != manifest.freeze_manifest_sha256:
+        raise AnnotateError(f"Freeze {freeze.freeze_id} changed since the set was built")
+    return {t.comment_id: tasks_mod.page_texts(freeze, t.comment_id) for t in manifest.tasks}
+
+
+def _ratio(x: int, n: int) -> str:
+    return f"{x}/{n}" + (f" = {x / n:.3f}" if n else "")
+
+
+@annotate_app.command("agree1")
+def agree1_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    a: Annotated[str, typer.Option("--a", callback=_annotator, help="Annotator A.")],
+    b: Annotated[str, typer.Option("--b", callback=_annotator, help="Annotator B.")],
+) -> None:
+    """Pass 1 agreement and the disagreements to adjudicate (FR-4, FR-5).
+
+    Writes the adjudication file to data/annotations/dev/<set-id>/adjudication.json (local;
+    decisions already recorded are kept) and a side-by-side page to data/work/annotation/.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        raw_a, raw_b = adj_mod.load_raw(data_dir, set_id, a), adj_mod.load_raw(data_dir, set_id, b)
+        pages = _pages(data_dir, manifest)
+        result = agreement_mod.pass1_agreement(
+            raw_a.occurrences, raw_b.occurrences, pages, annotator_a=a, annotator_b=b
+        )
+        old = adj_mod.load_adjudication(data_dir, set_id)
+        if old is not None and (old.annotator_a, old.annotator_b) != (a, b):
+            raise AnnotateError(
+                f"The adjudication file is for {old.annotator_a} and {old.annotator_b}"
+            )
+        items = adj_mod.merge_decisions(adj_mod.disagreement_items(result, raw_a, raw_b), old)
+        adj = adj_mod.AdjudicationFile(set_id=set_id, annotator_a=a, annotator_b=b, items=items)
+        path = adj_mod.write_adjudication(data_dir, adj)
+        page = adj_mod.page_path(data_dir, set_id)
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(adj_mod.render_page(adj, raw_a, raw_b, pages), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    o = result.overall
+    logger.info("annotate agree1: set %s, %d matched, %d items", set_id, o.matched, len(items))
+    typer.echo(f"Occurrences: {a} {o.n_a}, {b} {o.n_b}; matched {o.matched}")
+    typer.echo(f"Span F1 {_ratio(o.f1.x, o.f1.n)}")
+    for k, v in result.per_kind.items():
+        typer.echo(f"  {k}: F1 {_ratio(v.f1.x, v.f1.n)}")
+    typer.echo(
+        f"Only {a}: {len(result.only_a)}; only {b}: {len(result.only_b)}; "
+        f"merges: {len(result.merges)}; splits: {len(result.splits)}"
+    )
+    undecided = sum(not i.decided for i in items)
+    typer.echo(f"Adjudication items: {len(items)}; undecided: {undecided}")
+    typer.echo(f"Wrote {path} (local only: decisions and reasons)")
+    typer.echo(f"Wrote {page} (local only: holds comment text)")
+
+
+@annotate_app.command("adjudicate")
+def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
+    """Check the adjudication file and build the adjudicated pass 1 set (FR-5).
+
+    Raw records are never changed. Writes data/annotations/dev/<set-id>/adjudicated/ (local)
+    and data/manifests/annotation/<set-id>/adjudication.json (committed: hashes and counts).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        adj = adj_mod.load_adjudication(data_dir, set_id)
+        if adj is None:
+            raise AnnotateError(f"No adjudication file for {set_id}: run `annotate agree1`")
+        if problems := adj_mod.check_decided(adj, ls_import.issue_list_for(data_dir, manifest)):
+            for p in problems:
+                typer.echo(p, err=True)
+            raise AnnotateError(f"{len(problems)} adjudication items aren't decided correctly")
+        before = adj_mod.raw_hashes(data_dir, set_id, [adj.annotator_a, adj.annotator_b])
+        result = adj_mod.build_adjudicated(
+            adj,
+            adj_mod.load_raw(data_dir, set_id, adj.annotator_a),
+            adj_mod.load_raw(data_dir, set_id, adj.annotator_b),
+        )
+        paths = adj_mod.write_adjudicated(data_dir, adj, result, before)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate adjudicate: set %s, %d occurrences", set_id, len(result.occurrences))
+    typer.echo(
+        f"Adjudicated: {len(result.occurrences)} occurrences, {len(result.evidence_links)} "
+        f"evidence links, {len(result.premise_links)} premise links; "
+        f"{len(result.indeterminate)} indeterminate items; {result.dropped_links} links dropped"
+    )
+    for p in paths[:-1]:
+        typer.echo(f"Wrote {p} (local only)")
+    typer.echo(f"Wrote {paths[-1]} (committed: hashes and counts)")
+
+
+@annotate_app.command("groups")
+def groups_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    proposer: Annotated[
+        str | None,
+        typer.Option(callback=lambda v: v and _annotator(v), help="Proposer (first run)."),
+    ] = None,
+) -> None:
+    """Create or check the pass 2 groups file (FR-6).
+
+    First run: every adjudicated occurrence in its own group, in
+    data/manifests/annotation/<set-id>/groups.json (IDs only; commit it). Later runs validate
+    the proposer's edits and fill in group IDs. Writes a local page of statements by group.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        tasks_mod.load_task_manifest(data_dir, set_id)
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        existing = groups_mod.load_groups(data_dir, set_id)
+        if existing is None:
+            if not proposer:
+                raise AnnotateError("Name the proposer with --proposer on the first run")
+            gf = groups_mod.initial_groups(
+                set_id, occurrences, groups_mod.occurrences_sha256(data_dir, set_id), proposer
+            )
+        else:
+            gf = groups_mod.checked(data_dir, set_id, occurrences)
+            if gf.reviewed_groups_sha256 and not groups_mod.is_reviewed(gf):
+                gf = gf.model_copy(update={"reviewer": None, "reviewed_groups_sha256": None})
+                typer.echo("The groups changed after review: the sign-off is cleared.")
+        path = groups_mod.write_groups(data_dir, gf)
+        page = groups_mod.page_path(data_dir, set_id)
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(groups_mod.render_page(gf, occurrences), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    multi = sum(len(g.members) > 1 for g in gf.groups)
+    logger.info("annotate groups: set %s, %d groups", set_id, len(gf.groups))
+    typer.echo(
+        f"{len(occurrences)} occurrences in {len(gf.groups)} groups ({multi} with two or more); "
+        f"reviewed: {'yes' if groups_mod.is_reviewed(gf) else 'no'}"
+    )
+    typer.echo(f"Wrote {path} (committed: IDs only)")
+    typer.echo(f"Wrote {page} (local only: holds statements)")
+
+
+@annotate_app.command("groups-signoff")
+def groups_signoff_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    reviewer: Annotated[str, typer.Option(callback=_annotator, help="Reviewer's name.")],
+) -> None:
+    """Record the reviewer's sign-off on the groups file (FR-6). The reviewer isn't the
+    proposer. Editing the groups afterwards voids the sign-off."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        gf = groups_mod.checked(data_dir, set_id, occurrences)
+        if reviewer == gf.proposer:
+            raise AnnotateError("The reviewer must not be the proposer (rubric §1)")
+        gf = gf.model_copy(
+            update={
+                "reviewer": reviewer,
+                "reviewed_groups_sha256": groups_mod.groups_hash(gf.groups),
+            }
+        )
+        path = groups_mod.write_groups(data_dir, gf)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    typer.echo(f"Signed off by {reviewer}: {len(gf.groups)} groups. Wrote {path}")
+
+
+@annotate_app.command("pairs")
+def pairs_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    seed: Annotated[int, typer.Option(help="Seed for the cross-issue sample and the order.")],
+    cross_issue: Annotated[
+        int, typer.Option(min=0, help="Random same-kind cross-issue pairs to add.")
+    ] = pairs_mod.DEFAULT_CROSS_ISSUE,
+    cross_issue_recommendations: Annotated[
+        bool,
+        typer.Option(
+            help="Pair every recommendation group across issues (FR-7 amendment, 2026-12-04)."
+        ),
+    ] = True,
+) -> None:
+    """Build pass 3 pair-label tasks from the reviewed groups (FR-7).
+
+    Writes the pairs file (IDs, sources, order, hashes; commit it) and the Label Studio task
+    file with the groups' statements and spans (local only).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        gf = groups_mod.checked(data_dir, set_id, occurrences)
+        pf = pairs_mod.build_pairs(
+            gf,
+            seed=seed,
+            cross_issue=cross_issue,
+            cross_issue_recommendations=cross_issue_recommendations,
+        )
+        pf, tasks = pairs_mod.pass3_tasks(pf, gf, occurrences, _pages(data_dir, manifest))
+        paths = pairs_mod.write_pairs(data_dir, pf, tasks)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    within = sum(p.pair_source == "within_issue" for p in pf.pairs)
+    recs = sum(p.pair_source == "cross_issue_recommendation" for p in pf.pairs)
+    sampled = len(pf.pairs) - within - recs
+    logger.info("annotate pairs: set %s, %d pairs", set_id, len(pf.pairs))
+    typer.echo(
+        f"{len(pf.pairs)} pairs: {within} within issue, {recs} recommendation pairs across "
+        f"issues, {sampled} sampled cross-issue (of {pf.cross_issue_available} available); "
+        f"seed {seed}"
+    )
+    typer.echo(f"Wrote {paths[0]} (committed: IDs, order and hashes)")
+    typer.echo(f"Wrote {paths[1]} (local only: holds statements; import into Label Studio)")
+
+
+def _load_pair_labels(data_dir: Path, set_id: str, who: str) -> list[PairLabelRecord] | None:
+    path = ls_import.raw_path(data_dir, set_id, who, 3, "pair_labels")
+    if not path.is_file():
+        return None
+    return [PairLabelRecord.model_validate_json(x) for x in path.read_text().splitlines() if x]
+
+
+@annotate_app.command("agreement")
+def agreement_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    a: Annotated[
+        str | None, typer.Option("--a", callback=lambda v: v and _annotator(v), help="Annotator A.")
+    ] = None,
+    b: Annotated[
+        str | None, typer.Option("--b", callback=lambda v: v and _annotator(v), help="Annotator B.")
+    ] = None,
+) -> None:
+    """Write the agreement report (FR-8 to FR-10) to
+    data/manifests/annotation/<set-id>/agreement.md (commit it): IDs and numbers only.
+
+    Covers whatever exists: pass 1 agreement, adjudication, groups, pass 3 agreement, timing.
+    Annotators default to those of the adjudication file, else the two pass 1 importers.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        imports = ls_import.load_import_manifest(data_dir, set_id)
+        if a is None or b is None:
+            adj = adj_mod.load_adjudication(data_dir, set_id)
+            if adj is not None:
+                a, b = adj.annotator_a, adj.annotator_b
+            else:
+                names = sorted(e.annotator for e in imports.imports.values() if e.pass_no == 1)
+                if len(names) != 2:
+                    raise AnnotateError("Name the two annotators with --a and --b")
+                a, b = names
+        summary = report_mod.ReportSummary(
+            info=report_mod.SetInfo(
+                set_id=set_id,
+                split_id=manifest.split_id,
+                freeze_id=manifest.freeze_id,
+                rubric_version=manifest.rubric_version,
+                rubric_sha256=manifest.rubric_sha256,
+                issue_list_version=manifest.issue_list_version,
+                issue_list_sha256=manifest.issue_list_sha256,
+                tool_version=manifest.tool_version,
+                comments=[t.comment_id for t in manifest.tasks],
+            ),
+            timings=timing_mod.timings(imports),
+        )
+        if f"{a}.pass1" in imports.imports and f"{b}.pass1" in imports.imports:
+            summary.pass1 = agreement_mod.pass1_agreement(
+                adj_mod.load_raw(data_dir, set_id, a).occurrences,
+                adj_mod.load_raw(data_dir, set_id, b).occurrences,
+                _pages(data_dir, manifest),
+                annotator_a=a,
+                annotator_b=b,
+            )
+        sp = adj_mod.summary_path(data_dir, set_id)
+        if sp.is_file():
+            summary.adjudication = report_mod.AdjudicationSummary.model_validate_json(
+                sp.read_text(encoding="utf-8")
+            )
+        gf = groups_mod.load_groups(data_dir, set_id)
+        if gf is not None and groups_mod.is_reviewed(gf):
+            summary.groups = len(gf.groups)
+        la, lb = _load_pair_labels(data_dir, set_id, a), _load_pair_labels(data_dir, set_id, b)
+        if la is not None and lb is not None:
+            summary.pass3 = agreement_mod.pass3_agreement(la, lb, annotator_a=a, annotator_b=b)
+        path = manifests_dir(data_dir, set_id) / "agreement.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report_mod.render(summary), encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate agreement: set %s", set_id)
+    if summary.pass1 is not None:
+        f1 = summary.pass1.overall.f1
+        typer.echo(f"Pass 1 span F1 {_ratio(f1.x, f1.n)} ({agreement_mod.f1_status(f1)})")
+    if summary.pass3 is not None:
+        k = summary.pass3.six
+        typer.echo(
+            f"Pass 3 kappa {k.kappa if k.kappa is None else round(k.kappa, 3)} on {k.n} pairs "
+            f"({agreement_mod.kappa_status(k)})"
+        )
+    typer.echo(f"Wrote {path} (committed: IDs and numbers only)")

@@ -1,0 +1,66 @@
+{
+  "version": "v0",
+  "source": "Seeded from the preamble of the proposed rule EPA-HQ-OW-2023-0222-0001 (Federal Register 2023-27758, 2023-12-21) following the illustrative shape in annotation-rubric.md §2.9; ISS-OVERALL added for comments on the rule as a whole. Drafted by Claude Code at the lead's request, 2026-12-04. No comment text was read. Refine on dev comments; freeze before holdout annotation (TX-05). UNMAPPED is always available.",
+  "issues": [
+    {
+      "id": "ISS-OVERALL",
+      "label": "The rule as a whole",
+      "definition": "Support for or opposition to the proposed rule as a whole, or when it should be finalized, with no narrower issue named. If a narrower issue applies, use it instead."
+    },
+    {
+      "id": "ISS-USE",
+      "label": "Designated use (propagation)",
+      "definition": "Whether Zones 3, 4 and upper 5 (river miles 108.4 to 70.0) should carry an aquatic life use that includes propagation, and which waters it covers (preamble III.D, III.E, IV.A, IV.B). Whether the use can be attained goes to ISS-ATTAIN."
+    },
+    {
+      "id": "ISS-CRITERIA",
+      "label": "Dissolved oxygen criteria: values and derivation",
+      "definition": "What the proposed criteria are and how EPA derived them: the 66% and 74% saturation magnitudes, daily-average duration, exceedance frequencies, the three seasons and their dates, percent saturation versus mg/L, the ecological modeling behind the values, and the alternatives EPA considered (IV.C)."
+    },
+    {
+      "id": "ISS-SPECIES",
+      "label": "Species and life stages protected",
+      "definition": "Which species and life stages the standards protect and what they need: Atlantic and shortnose sturgeon, other oxygen-sensitive fish, and Endangered Species Act consultation (III.B.2, V)."
+    },
+    {
+      "id": "ISS-ATTAIN",
+      "label": "Attainability",
+      "definition": "Whether the use and criteria can be met in the river, and what limits that: causes of low oxygen, natural or background conditions, temperature, and the basin commission's attainability analysis (III.B.1, III.B.3)."
+    },
+    {
+      "id": "ISS-ASSESS",
+      "label": "Assessing attainment",
+      "definition": "How attainment would be judged in the river: where and how often oxygen is measured, how exceedances are counted, and impaired-waters listing under CWA 303(d)/305(b) (VIII.C). What the criteria values are goes to ISS-CRITERIA."
+    },
+    {
+      "id": "ISS-DATA",
+      "label": "Data, modeling and monitoring of river conditions",
+      "definition": "Data and models of the river's oxygen and water quality: trends, the water-quality and eutrophication models, and the adequacy of monitoring (III.B.3). The ecological modeling behind the criteria values goes to ISS-CRITERIA."
+    },
+    {
+      "id": "ISS-JURIS",
+      "label": "States and the basin commission",
+      "definition": "The relationship of the federal standards to the Delaware River Basin Commission's and the states' own standards and rulemakings, and the conditions under which EPA would not promulgate or would withdraw them (III.C, VII)."
+    },
+    {
+      "id": "ISS-IMPL",
+      "label": "Implementation and compliance schedules",
+      "definition": "How the standards would be put into effect: NPDES permit limits, compliance schedules, variances, treatment upgrades and their timing, and other implementation mechanisms (VIII.A, VIII.B). What they cost goes to ISS-COST."
+    },
+    {
+      "id": "ISS-COST",
+      "label": "Costs, benefits and economic effects",
+      "definition": "Costs of compliance (for example wastewater treatment plant upgrades), who pays (utilities, ratepayers), affordability, and the benefits and economic analysis (IX)."
+    },
+    {
+      "id": "ISS-EJ",
+      "label": "Environmental justice and community effects",
+      "definition": "Effects on overburdened, minority or low-income communities along the river, including health, access to the river, and how costs or benefits fall on them (X.J)."
+    },
+    {
+      "id": "ISS-LEGAL",
+      "label": "Legal authority and procedure",
+      "definition": "EPA's authority under the Clean Water Act, the Administrator's Determination, the comment period and hearings, and the statutory and executive order reviews other than environmental justice (III.A, I, X.A to X.I)."
+    }
+  ]
+}

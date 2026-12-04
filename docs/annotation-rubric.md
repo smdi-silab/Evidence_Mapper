@@ -1,14 +1,14 @@
 # Annotation rubric v0: Argument Relationship Feasibility Spike
 
-- **Status:** Draft v0.1, for the Task 10 pilot. Becomes v1 after the pilot's revisions and is then frozen before any holdout annotation.
-- **Date:** 2026-12-01
+- **Status:** Draft v0.4, revised after the third Task 10 round (spike 001, findings 17–21). Drafted by Claude Code at the lead's request; the v0.2 to v0.4 decisions in §8 were confirmed by the lead on 2026-12-04. Becomes v1 after a further dev round and is then frozen before any holdout annotation.
+- **Date:** 2026-12-04 (v0.2 to v0.4); 2026-12-01 (v0)
 - **Docket:** EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic Life in the Delaware River*; freeze `EPA-HQ-OW-2023-0222.v1` (ADR 0016). Retargeted 2026-12-01 from EPA-HQ-OW-2017-0010 (ADR 0015, superseded)
 - **Register:** captures AM-01, AM-02 (annotation side), DS-03, TX-01, TX-02, TX-03, TX-04, TX-05, TX-07. Scoring is in [`experiment-design.md`](experiment-design.md).
 - **Depends on:** AM-01, DS-03, TX-01 to TX-05, TX-07 and ADR 0010, all Decided or Accepted by the lead on 2026-12-01 together with the decisions in §8.
 
 These are **team-created reference annotations**, not regulator-validated ground truth (SiLab §6.1). Nothing here redefines claims and recommendations (SiLab §4.4), the evidence-status taxonomy (§4.6) or the six pair labels (§7.5).
 
-> **About the examples.** Every example in v0 is **synthetic**, written in the style of comments on an estuary dissolved-oxygen criteria proposal. None is taken from the docket, so this rubric was written without reading any comment text (AM-06). After Task 10, add real examples **from dev-set comments only**, each labeled with its comment ID.
+> **About the examples.** Every example is **synthetic**, written in the style of comments on an estuary dissolved-oxygen criteria proposal. None is taken from the docket. v0.2 to v0.4's new examples are synthetic too: they mirror patterns seen in the Task 10 dev comments, which are cited by ID only, because this file is committed and must hold no comment text (SP-01). Holdout comments were never read (AM-06).
 
 ---
 
@@ -28,12 +28,13 @@ Annotate the **normalized page text** from `data/extracted/<freeze-id>/pages.jso
 - **Long attachments (DS-03).** A comment whose attachments run past 15 pages is annotated only in sections pre-registered in the split manifest before anyone reads it. The register lists the sections (for example: the executive summary, the comments on the criteria, and the requested actions), chosen from the table of contents or headings only. Unregistered pages are not annotated and are excluded from recall denominators. Which comments in this freeze exceed 15 pages is known once the freeze's page counts exist; the split manifest lists them.
 - **Near-duplicate clusters (ADR 0008).** Annotate the cluster's representative only, as named in the split manifest.
 - **Cover text.** A body that only says the comment is attached is annotated as zero occurrences.
+- **Duplicate text** (v0.3). When the same page or letter appears twice in one comment (an extraction duplicate, or a body that pastes the attached letter), annotate the **first** copy only. Don't record the second copy as restatements; say "duplicate text" in one occurrence's `notes`. Restatements (§2.3) are the commenter saying something again, not a copy.
 
 ### 1.2 Docket defaults
 
 Some context is true of every comment and isn't recorded as scope:
 
-- **Geography and waterbodies:** the reaches of the Delaware River Estuary the proposed rule covers (Zones 3, 4 and upper Zone 5; confirm against the preamble when the issue list is seeded).
+- **Geography and waterbodies:** the reaches of the Delaware River the proposed rule covers: Zone 3, Zone 4 and the upper portion of Zone 5, river miles 108.4 to 70.0 (preamble IV.A, confirmed 2026-12-04).
 - **"The rule," "the proposal," "the criteria":** EPA's December 2023 proposed rule in this docket (EPA-HQ-OW-2023-0222-0001, with its correction -0263): the aquatic life designated use that includes propagation, and the dissolved-oxygen criteria that protect it.
 
 Scope fields record only what **departs from or narrows** these defaults. "The proposed criteria are too strict" and "EPA's proposed dissolved-oxygen criteria for the Delaware Estuary are too strict" have identical scope.
@@ -47,14 +48,23 @@ Scope fields record only what **departs from or narrows** these defaults. "The p
 An occurrence is a statement the agency could **assess (true or false) or act on (adopt or reject)**. Annotate it if it is one of these:
 
 - A **claim**: it asserts, predicts, assumes or describes something about the world (SiLab §4.4). This includes scientific, economic and legal assertions ("EPA lacks authority to…"), and predictions ("this will cost…").
-- A **recommendation**: it urges an action by EPA or another actor about the rule (SiLab §4.4). This includes support or opposition ("I support the proposed rule" = finalize the rule as proposed).
+- A **recommendation**: it urges an action by EPA or another actor about the rule (SiLab §4.4). This includes support or opposition ("I support the proposed rule" = EPA should finalize the proposed rule). Support doesn't mean "without changes" (v0.3): record "as proposed" or "unchanged" only when the commenter says so.
 
 Don't annotate:
 
 - Greetings, thanks, signatures, contact details, and descriptions of who the commenter is, **unless** the description is offered as firsthand evidence ("I have run our watershed association's oxygen monitoring since 2009, and…" — annotate what follows).
 - Pure expressions of feeling with nothing assessable ("The Delaware is a treasure"). By contrast, "A healthier river is essential to the recreational fishing economy around Philadelphia" is assessable and is a claim.
 - Neutral restatements of what the proposal says ("The proposal sets criteria for three zones"). Annotate a characterization only when it is contestable ("The proposal would force every treatment plant on the river to rebuild").
+- **Neutral descriptions of the record** (v0.2): what the basin commission, a state or EPA adopted, said or did ("The commission's current criterion is 4 mg/L"), stated as background. Annotate it when it is contestable ("The commission's study was rigorous"), when it is offered as a reason for something (§2.8), or when the commenter disputes it. A single evaluative word ("EPA *heavy-handedly* used its authority") makes it contestable.
 - Text the commenter quotes without endorsing it. Quoted text the commenter **endorses** is their claim: "As EPA's own analysis shows, X" asserts X.
+
+**Reporting and attitude frames** (v0.2): in "We are concerned that X", "The association believes X" or "It is our view that X", the occurrence is X. Expressing concern is not a recommendation; add one only if the commenter asks for something (§2.2).
+
+**Other actors and wishes** (v0.4): a request aimed at someone other than EPA (a utility, a state, Congress) is a recommendation when it is about the rule, its implementation or who pays for it: record that actor (`explicit`), and take the issue from the predicate ("the utility should spread the upgrade costs over 30 years" → `ISS-COST`). A request about the actor's conduct that has nothing to do with the rule ("the city should fix its potholes") isn't an occurrence. A wish ("I wish the upgrades were federally funded") is a recommendation when it names an action someone could take; if no actor is named or clear, the actor is `unknown`, never guessed. A "should" with no actor at all ("bills should not go up") is a recommendation with actor `unknown`.
+
+**Claims inside an "if"** (v0.4): a statement that appears only as a condition ("if the fish are thriving already, the rule is pointless") isn't asserted, so it isn't an occurrence. Record it in the `condition` scope field of the occurrence it qualifies. The same goes for a claim the commenter mentions only inside another claim (an embedded characterization): extract it only when it is contestable **and** the comment asserts it in its own right (as for presuppositions, §2.3).
+
+**Endorsing other comments** (v0.2): "We support the comments submitted by the City" is one recommendation: "EPA should [adopt the positions in] the City's comments", action `inferred`. Don't annotate the other comment's content.
 
 When unsure whether something is substantive, annotate it and set `uncertain = true` with a note. Zero occurrences is a valid result for a comment (SiLab §4.3).
 
@@ -73,6 +83,16 @@ Ask: **does the statement ask someone to do something?**
 | "Why would EPA ignore twenty years of river monitoring data?" | claim | A rhetorical question that asserts "EPA ignored the river monitoring data"; mark it `inferred` |
 
 A claim that implies a recommendation is still only a claim. Add the recommendation only when the commenter asks for something.
+
+**Obligation or possibility?** (v0.2) Statements in the form "EPA cannot / must not / can no longer …" are about **what an actor may or must do**: they are recommendations ("EPA cannot continue to delay these standards" = "EPA should [not] delay the standards further"). Statements about **what is possible** in the world are claims ("The criteria cannot be met in Zone 4"). Test: replace "cannot" with "should not". If the meaning survives, it's a recommendation. The test applies to the commenter's own demands, not to statements of what a law or rule requires ("EPA is required to…", "the Act requires…"), which are claims (v0.3).
+
+| Text (synthetic) | Kind | Why |
+|---|---|---|
+| "EPA cannot keep delaying protection for the sturgeon." | recommendation | An obligation on EPA; action `inferred` (not delay) |
+| "The upgrade costs cannot be loaded onto one county's ratepayers." | recommendation | About what should happen to costs; actor `inferred` |
+| "Small plants cannot afford these upgrades." | claim | About what is possible |
+| "The Clean Water Act requires EPA to protect existing uses." | claim (v0.3) | A statement of what the law requires is a claim about the law (`ISS-LEGAL`). Add a recommendation only if the commenter also asks EPA to act on it in this rule ("EPA must therefore protect the spawning use here") |
+| "These protections are years behind schedule." | claim (v0.3) | An evaluation of the rule's timing (`ISS-OVERALL`). It implies "finalize promptly", but a claim that implies a recommendation stays a claim |
 
 ### 2.3 Atomicity (AM-01)
 
@@ -95,9 +115,24 @@ A claim that implies a recommendation is still only a claim. Add the recommendat
 
 **Restatements in one comment.** When a comment makes the same assertion twice (for example, a summary and a body), annotate it **once**, on the fuller statement, and add the other locations as `restatement_spans`. A model occurrence that matches a restatement is scored as a duplicate, not a false positive.
 
+**Restatement or a separate occurrence?** (v0.2) Ask: **could one be true (or adopted) while the other is false (or rejected)?** If not, it's a restatement. If yes, because the later mention adds a number, a cause, a condition, a different scope or a different action, it's a separate occurrence. "Costs will rise" and, later, "costs will rise by $40 per household" are two claims; "costs will rise" and "ratepayers will face higher bills" are one claim and a restatement.
+
+**Which mention anchors a restatement** (v0.4): the fuller one, meaning the one with more of the scope fields filled in. If they are equally full, the **first**. A mention that differs only by urgency wording ("adopt the rule" and, later, "adopt it now, without more delay") is a restatement of the fuller one: urgency adds timing (§2.6), not a separate request.
+
+**Presuppositions inside a recommendation** (v0.2): "EPA should weigh the higher sewer bills before acting" presupposes that sewer bills will rise. Extract the presupposed claim as its own occurrence only when it is contestable **and** the comment asserts it somewhere in its own right; otherwise leave it inside the recommendation's statement.
+
+**Lists inside one sentence** (v0.2): "EPA should re-run the model, publish the cost data and hold a third hearing" is three recommendations (A3). Two parameters named as one requirement ("tighter daily-mean and seasonal DO limits") stay one occurrence unless the comment gives them different reasons or values (A6). **Everyday lists** (v0.4): A6's split-by-default is for criteria, parameters and other things the agency sets separately. Ordinary words joined in one predicate ("the fish are feeding and breeding here", "taxes, fares and rents keep rising") stay **one** occurrence unless the comment treats the items separately or gives them different reasons.
+
 ### 2.4 Spans
 
-- The span is the **shortest contiguous stretch of normalized text** that contains the assertion **and** its in-sentence qualifiers. It usually starts and ends on word boundaries and may cross a sentence boundary.
+- The span is the **shortest contiguous stretch of normalized text** that contains the assertion **and** its in-sentence qualifiers. It starts and ends on word boundaries and may cross a sentence boundary. **It ends on the last word** (v0.3): leave out the final full stop, comma or semicolon, but keep a closing bracket, quotation mark or unit symbol that belongs to the last word.
+- **Leave out** (v0.2): reporting and attitude frames ("We are concerned that", "the association notes that"), sentence-initial connectives ("However,", "In fact,", "Accordingly,") and the commenter's self-reference before the assertion.
+  - **Request frames** (v0.3): in "We urge EPA to X", "I ask the agency to X" or "We request that EPA X", leave out the frame **and the addressee**: the span starts at X's verb. Record the addressee as `actor` (explicit), with no span.
+  - **Question frames** (v0.4): a rhetorical question that asks for an action ("Why not phase the upgrades in over a decade?") is a request frame: the span starts at the action's verb.
+  - **Source phrases** (v0.4): keep "based on X" or "according to X" in the span when X names the data, method or source (it sets `measurement_basis`, or is cited evidence, §2.10). Leave it out only when it is a vague appeal ("based on what everyone knows").
+  - **Frames that carry a negation** (v0.3): if leaving the frame out would reverse the meaning ("We don't accept that X", "It is not true that X"), keep the frame in the span, and normalize as "[not] X" (§2.5).
+  - **Bare support** (v0.3): in "I support the rule", the whole sentence is the span; the self-reference stays, because nothing is left without it.
+- **Keep in**: hedges and modal words ("may", "likely", "must"), because they set `modality`; and purpose or condition clauses attached to the action ("…at a level that protects juvenile sturgeon", "…before committing major funds"), because they qualify it.
 - When a qualifier sits elsewhere (another sentence or paragraph), keep the main span tight and record the qualifier's location in that scope field's `span` (§2.6).
 - Don't fix typos. The span is verbatim.
 - An occurrence spanning two pages gets two locators, one per page.
@@ -119,7 +154,7 @@ Six fixed fields. Each holds a value, a status and, when explicit text is elsewh
 | Field | Meaning in this docket (illustrative) | Status values |
 |---|---|---|
 | `population` | Species or life stage ("juvenile Atlantic sturgeon", "resident fish"), or affected parties ("municipal treatment plants", "industrial dischargers", "ratepayers") | `explicit`, `inferred`, `unknown` |
-| `timeframe` | Data period, implementation date, compliance schedule, season ("spawning season", "summer low flow") | same |
+| `timeframe` | Data period, implementation date, compliance schedule, season ("spawning season", "summer low flow"). Urgency wording on a request ("now", "without delay", "as soon as possible") is timing, recorded here (v0.4) | same |
 | `geography` | Zone, reach, tributary, state. The covered estuary zones = docket default | same |
 | `measurement_basis` | Parameter, unit and statistic: mg/L vs percent saturation, daily mean vs instantaneous minimum, exceedance frequency, $/household/year vs total $ | same |
 | `condition` | Conditions and exceptions ("only if", "except", "unless") | same |
@@ -137,6 +172,8 @@ For each recommendation, also record `action` (finalize, withdraw, approve, revi
 
 Link a recommendation to a claim **only when the commenter presents the claim as a reason for it**: "because", "since", "given that", "therefore", "for these reasons", or an unmistakable structure (a numbered list of findings followed by "Accordingly, EPA should…").
 
+**No cue, no link** (v0.3). A paragraph of claims followed directly by "We urge EPA to…" isn't linked, however obvious the connection looks: the unmistakable-structure case needs both a set-off list (numbered, bulleted or headed) **and** a connective that points back to it ("accordingly", "for these reasons", "in light of the above").
+
 - Don't link on topic overlap alone. The spike doesn't evaluate AI-inferred premises.
 - Links stay within one comment. Cross-comment justification is out of scope.
 
@@ -144,7 +181,32 @@ Link a recommendation to a claim **only when the commenter presents the claim as
 
 Tag each occurrence with **one primary issue** from the frozen issue list, and optionally one secondary issue. Use `UNMAPPED` freely; it's a measurement, not a failure.
 
-The issue list is seeded from the proposed rule's preamble headings, refined on dev comments, and **frozen before holdout annotation**. The seed list is not in this draft because it must come from the preamble. EPA's response-to-comments document (-0839, A-06) is used only as a check on the seed list's coverage, never as a source of labels. Illustrative shape only: the designated use (propagation); criteria values and derivation; species and life stages protected; attainability; assessment (magnitude, duration, frequency); relationship to the basin commission's and states' rules; costs and economic effects; legal authority and procedure; data, modeling and monitoring; implementation and compliance schedules.
+- **Primary:** what the statement's predicate is about: what is asserted or what action is asked. A request to study or weigh something before acting takes the issue of the thing to be weighed (cost → `ISS-COST`; the science of the criteria → `ISS-CRITERIA`).
+- **Decision on the rule** (v0.2): a recommendation to finalize, not finalize, withdraw, reconsider, delay or stop delaying the rule **or a part of it** takes `ISS-OVERALL` as primary, with the part as secondary. This puts opposing positions under one issue, so pass 3 pairs them. A recommendation to change a part's content takes that part's issue.
+- **Secondary** (v0.2): set it only when the statement itself asserts or asks something about the second issue. A passing word ("communities", "science", "the river") isn't enough. When in doubt, leave it empty.
+- **References resolved first** (v0.3): "our community" is read as the community it refers to (§2.5). If the comment explicitly identifies that community as overburdened, low-income or minority anywhere, a statement about effects on it qualifies for `ISS-EJ`. Whether it is primary follows the predicate rule: affordability for that community → `ISS-EJ` primary; rates for ratepayers in general → `ISS-COST`.
+- **More time** (v0.3): a request for additional review or comment time (a longer comment period, another hearing) → `ISS-LEGAL`. A request to wait before deciding (delay the final rule, hold it until a study is done) → `ISS-OVERALL`, as a decision on the rule. If the text doesn't say which, use `ISS-LEGAL` and set `uncertain`.
+
+The issue list is seeded from the proposed rule's preamble headings, refined on dev comments, and **frozen before holdout annotation**. EPA's response-to-comments document (-0839, A-06) is used only as a check on the seed list's coverage, never as a source of labels. Illustrative shape only: the designated use (propagation); criteria values and derivation; species and life stages protected; attainability; assessment (magnitude, duration, frequency); relationship to the basin commission's and states' rules; costs and economic effects; legal authority and procedure; data, modeling and monitoring; implementation and compliance schedules.
+
+**Issue list v0.3** (2026-12-04, revised after the third Task 10 round; source of truth: `data/manifests/issues/issues.v0.3.json`, which this table copies; earlier versions are kept for the sets annotated with them). Label Studio shows only the ID, with the label on hover, so keep this table open while labeling. Where two issues seem to fit, the definitions say which one wins; if neither fits, use `UNMAPPED`.
+
+| ID | Label | Definition |
+|---|---|---|
+| `ISS-OVERALL` | Decision on the rule | Recommendations about whether, when or in what form EPA should finalize the rule or a part of it: finalize, finalize the most protective version, don't finalize, withdraw, reconsider, delay or stop delaying; and claims about the rule as a whole. Use it as the primary issue for these even when they name a part (the criteria, the designated use); put that part in the secondary issue. A recommendation to change a part's content (set a different value, add a season, extend a schedule) takes that part's issue instead. |
+| `ISS-USE` | Designated use (propagation) | Whether Zones 3, 4 and upper 5 (river miles 108.4 to 70.0) should carry an aquatic life use that includes propagation, and which waters it covers (preamble III.D, III.E, IV.A, IV.B). Whether the use can be attained goes to ISS-ATTAIN. Whether sturgeon already propagate there goes to ISS-SPECIES. |
+| `ISS-CRITERIA` | Dissolved oxygen criteria: values and derivation | What the proposed criteria are and how EPA derived them: the 66% and 74% saturation magnitudes, daily-average duration, exceedance frequencies, the three seasons and their dates, percent saturation versus mg/L, the ecological modeling behind the values, and the alternatives EPA considered (IV.C). |
+| `ISS-SPECIES` | Species and life stages protected | Which species and life stages the standards protect, their status and what they need: Atlantic and shortnose sturgeon (including whether they already spawn or thrive in the zones), other oxygen-sensitive fish, and Endangered Species Act consultation (III.B.2, V). Whether the zones should carry the propagation use goes to ISS-USE; whether the criteria can be met goes to ISS-ATTAIN. |
+| `ISS-ATTAIN` | Attainability | Whether the use and criteria can be met in the river from now on, and what limits that: causes of low oxygen, natural or background conditions, temperature, and the basin commission's attainability analysis (III.B.1, III.B.3). Past trends in water quality and what caused them go to ISS-DATA. |
+| `ISS-ASSESS` | Assessing attainment | How attainment would be judged in the river: where and how often oxygen is measured, how exceedances are counted, and impaired-waters listing under CWA 303(d)/305(b) (VIII.C). What the criteria values are goes to ISS-CRITERIA. |
+| `ISS-DATA` | Data, modeling and monitoring of river conditions | Data and models of the river's oxygen and water quality: past trends and their causes, the water-quality and eutrophication models, and the adequacy of monitoring (III.B.3). The ecological modeling behind the criteria values goes to ISS-CRITERIA; whether the criteria can be met in future goes to ISS-ATTAIN. |
+| `ISS-JURIS` | States and the basin commission | The relationship of the federal standards to the Delaware River Basin Commission's and the states' own standards, studies and rulemakings, including the pace and handling of their process, and the conditions under which EPA would not promulgate or would withdraw (III.C, VII). Whether EPA has, or properly used, its authority (including the Administrator's Determination) goes to ISS-LEGAL. |
+| `ISS-IMPL` | Implementation and compliance schedules | How the standards would be put into effect: NPDES permit limits, compliance schedules, variances, treatment upgrades and their timing, and other implementation mechanisms (VIII.A, VIII.B). This includes effluent limits for oxygen-demanding pollutants (ammonia, nitrogen) and the basis for them, and treatment plants' own loads and performance. What they cost goes to ISS-COST; data and models of the river itself go to ISS-DATA. |
+| `ISS-EFFECTS` | Environmental and public effects | Effects of the rule, or of not adopting it, on water quality in general, the wider ecosystem, public health and recreation on the river. Effects on the protected species and life stages go to ISS-SPECIES; costs and economic benefits go to ISS-COST; effects on communities identified as overburdened go to ISS-EJ. Whether the criteria can be met goes to ISS-ATTAIN. |
+| `ISS-COST` | Costs, benefits and economic effects | Costs of compliance (for example wastewater treatment plant upgrades), who pays (utilities, ratepayers), affordability, and the benefits and economic analysis (IX). Requests to weigh costs before acting take ISS-COST. |
+| `ISS-EJ` | Environmental justice and community effects | Effects on communities the comment explicitly identifies as overburdened, low-income, minority or environmental justice communities, including health, access to the river, and how costs or benefits fall on them (X.J). A mention of "communities" or "households" alone isn't enough: use ISS-COST or the issue the statement is about. |
+| `ISS-LEGAL` | Legal authority and procedure | Whether EPA has, or properly used, its authority under the Clean Water Act, including the Administrator's Determination and cooperative federalism; the comment period and hearings, including requests for additional review or comment time; and the statutory and executive order reviews other than environmental justice (III.A, I, X.A to X.I). How the federal action relates to the basin commission's or states' own process goes to ISS-JURIS. |
+| `UNMAPPED` | No issue fits | Always available. Use it freely. |
 
 ### 2.10 Evidence (SiLab §4.6; TX-03)
 
@@ -165,6 +227,13 @@ For each occurrence, record **evidence links** and then the **evidence status**.
 | `NO_EVIDENCE_IDENTIFIED` | None of the above in the annotated material, **including vague appeals with no identifiable source** ("studies show…"). Say "vague appeal" in `notes`. This is not a judgment that the occurrence is false, invalid or unimportant | "The criteria are clearly unscientific." |
 
 Recommendations get a status too. Usually it comes through their premises; give a recommendation a link only when evidence is tied to the recommendation directly.
+
+**Edge cases** (v0.2):
+
+- **An occurrence is never its own evidence.** A firsthand account is evidence (`firsthand_account`, so `EVIDENCE_INCLUDED`) for another occurrence when it is a **separate statement of something the commenter observed, measured or did**, with specifics (what, where, when or how much). A bare self-description that is itself the claim ("Our members have kept costs low") is the occurrence, with `NO_EVIDENCE_IDENTIFIED` unless something else supports it.
+- **A document the claim is about isn't evidence for it.** "The Administrator's Determination concluded X" describes the document; cite it as evidence only when the commenter uses it as support for a different occurrence. Then it counts as external (§8 decision 3).
+- **A number with no named source** ("is expected to bring $30 to 50 million a year in benefits") is part of the claim, not `in_text_data`: `NO_EVIDENCE_IDENTIFIED`, with "unsourced figure" in `notes`. `in_text_data` is data the commenter presents **in support of** another statement.
+- **A cited finding that the commenter also asserts** ("The commission found in 2015 that sturgeon spawn here") is an occurrence; when it supports another occurrence, it is also an evidence passage for that one (`external_citation`, explicit or inferred).
 
 The spike records **evidence sources only**, not findings inside them (§9.6 stays open; finding-to-finding comparisons are deferred under TX-03).
 
@@ -226,15 +295,36 @@ Pairs are labeled between **groups** from pass 2, or between occurrences when th
 
 Work through these in order and stop at the first that applies.
 
-1. **Different subject?** If neither has any bearing on the other → `UNRELATED`.
+1. **Different subject?** If neither has any bearing on the other → `UNRELATED`. **Test** (v0.2): name the question each statement answers ("Will compliance cost ratepayers more?", "Are sturgeon spawning in Zone 4?"). If they answer the **same question**, or if the truth (or adoption) of one would give a reader a reason to accept or doubt the other, they are related. Sharing an issue or a broad topic ("costs", "the science") is **not** enough: "utilities face many unfunded mandates" and "the rule's benefits exceed its costs" are `UNRELATED`.
+   - **One step, on the page** (v0.3): "a reason to accept or doubt" counts only when the link takes **one step that the two statements themselves supply**: the same object (the same provision, quantity, population or event) with one statement about its cause, effect, amount or existence. If you have to add a premise of your own to connect them, they are `UNRELATED`. "Summer water temperatures in the river have risen since 1990" and "the rule will force plants to add nitrogen removal" need an unstated step (that warmer water makes the criteria harder to meet without more removal): `UNRELATED`. "The rule will force plants to add nitrogen removal" and "sewer bills will rise to pay for the nitrogen removal" share the object (the nitrogen removal): related.
+   - **Recommendations** (v0.3): related when they act on the **same target**: the rule as a whole, or the same part of it (the same criterion, use, schedule or analysis). A recommendation about the rule as a whole (finalize, withdraw, delay) is related to every recommendation about a part of it. Recommendations on two different parts are `UNRELATED` unless one makes the other impossible or pointless (step 4, *dependency*).
+   - **Two effects of the same thing** (v0.4): "the rule will improve water clarity" and "the rule will help anglers" share a cause, not an object. They are related only if one effect brings about the other, or if they answer the same question; otherwise `UNRELATED`.
+   - **Who pays and the rule** (v0.4): a recommendation about who pays for compliance, or how it is funded, acts on the rule's costs, so it is related to other recommendations about the costs and to recommendations about the whole rule. A recommendation about another actor's unrelated conduct is `UNRELATED` to recommendations on the rule.
+   - **General duties** (v0.3): "EPA must follow the best available science" is related only to statements about the same duty or about whether EPA met it. Against a specific recommendation or claim on another target it is `UNRELATED`.
+   - **When unsure**, choose by this test, don't fall back on `RELATED_COMPATIBLE`, and set `uncertain`. In the pilot, the two labelers' own reruns split on these borderline pairs about as often as the labelers did (spike 001 finding 16).
 2. **Same proposition or action, same scope?** → `EQUIVALENT`.
-3. **Can't tell** what one of them means, or whether their scopes overlap, from the text and the docket defaults → `INDETERMINATE`, with a `reason`: `ambiguous_term`, `ambiguous_scope`, `missing_context` or `needs_domain_expertise`.
+3. **Can't tell** what one of them means, or whether their scopes overlap, from the text and the docket defaults → `INDETERMINATE`, with a `reason`: `ambiguous_term`, `ambiguous_scope`, `missing_context` or `needs_domain_expertise`. **Only when the ambiguity changes the label** (v0.2): if every reading gives the same label, use that label and set `uncertain`. **Bracketed inferences** in a normalized statement (§2.5) are the pass 1 reading: label on them, and set `uncertain` when the label depends on a bracket.
 4. **Find the shared scope**: where population, timeframe, geography, measurement basis and conditions overlap. Then ask whether both can be true (claims) or both adopted (recommendations) there.
    - They disagree **throughout** the shared scope → `DIRECT_CONFLICT`.
    - They disagree in **part** of the shared scope, and agree or say nothing about the rest → `PARTIAL_OR_QUALIFIED_CONFLICT`. (SiLab §4.5: "small facilities 24 months, large 36" vs "all facilities need 36" disagree only about small facilities.)
    - They don't disagree anywhere → `RELATED_COMPATIBLE`.
    - The scopes don't overlap at all (different ecoregions; a future estimate vs a historical observation) → `RELATED_COMPATIBLE`, never a conflict.
+   - **Recommendations: label the actions, not the stances** (v0.3). Two commenters on opposite sides often ask for things EPA could do together. Ask only: **could EPA do both, as written, at once?**
+     - *Process against decision.* A request to study, reconsider an analysis, consult or weigh something conflicts with "finalize" only when one of them states timing that the other rules out ("before finalizing", "don't finalize until…" against "finalize now", "without delay", "by June") → `DIRECT_CONFLICT`, dimension `timeframe` (R6). Without such timing, EPA could do the study and finalize → `RELATED_COMPATIBLE`.
+     - *Postponing against finalizing* (v0.4). A request to postpone, delay or put off the rule, or to wait until something happens, is a decision about timing, not a process request. It conflicts with any "finalize", even one with no timing, because a comment on a pending rule asks EPA to finalize **this** rulemaking → `DIRECT_CONFLICT`, dimension `timeframe` (R13).
+     - *Starting over against finalizing* (v0.4). "Withdraw", "don't finalize" or "scrap the proposal and start again" against "finalize" → `DIRECT_CONFLICT`, dimension `polarity` (R14). It is `timeframe` only when the request names a time to come back.
+     - *Purpose clauses* (v0.4). "Turn down the extension request so that the standards take effect this year" states timing for the decision on the rule: label it on that timing against postponements (`DIRECT_CONFLICT`, `timeframe`), and as `RELATED_COMPATIBLE`, `refines`, against a plain "finalize". A purpose clause is timing when it says when; it is rationale when it says why.
+     - *Finalize against change.* "Finalize the rule" and "strengthen (or weaken, or change) part X" can both be adopted by finalizing a changed rule → `RELATED_COMPATIBLE`, subtype `refines`. They conflict only when one says "as proposed", "unchanged" or "don't change X" → `PARTIAL_OR_QUALIFIED_CONFLICT`, dimension `value` (they disagree about part X only). Strengthen X against weaken X → `DIRECT_CONFLICT`, dimension `value`.
+     - *Dependency.* If one asks EPA not to adopt (or to withdraw) a part that the other's action depends on, they can't both be adopted: "don't designate the propagation use in Zone 4" against "set a stricter Zone 4 criterion to protect propagation" → `DIRECT_CONFLICT`, dimension `polarity`.
+     - *Endorsements.* "Adopt the positions in the City's comments" (§2.1) has no content in this comment. Against another endorsement of the same party's comments → `EQUIVALENT`. Against anything else → `INDETERMINATE`, reason `missing_context`.
+     - *Attached rationale or rebuttal.* "Finalize the rule even though dischargers oppose it" asks for the same action as "finalize the rule": premises and rebuttals aren't scope (§3.1) → `EQUIVALENT`. Urgency is not rationale (v0.4): "finalize" against "finalize without delay" is `RELATED_COMPATIBLE`, subtype `qualifies` (timeframe, §2.6).
 5. Add the **subtype** (`qualifies`, `alternative`, `refines`, or none) and, for conflicts, the **dimension**: `polarity`, `value`, `population`, `timeframe`, `geography`, `measurement_basis`, `condition` or `modality`.
+
+**Subtypes for claims** (v0.2): `qualifies` when one narrows the other's scope (C2, C3), including when it adds a population, condition or timeframe the other lacks; `refines` when one adds detail to the same scope without narrowing it: a cause, a mechanism or a number ("sturgeon spawn here" and "sturgeon spawn here because of treatment upgrades"); `alternative` isn't used for claims. A pair that is near-equivalent but differs in one scope field is `RELATED_COMPATIBLE` with `qualifies` (§3.1, rule 4), not `EQUIVALENT`. **Presupposition** (v0.3): when one claim takes the other as given and adds to it ("the rule will force plants to add nitrogen removal"; "sewer bills will rise to pay for the nitrogen removal"), the pair is `RELATED_COMPATIBLE`, subtype `refines`.
+
+**Subtypes for recommendations** (v0.3): `qualifies` when one narrows the other's scope (population, geography, timeframe or condition) for the same action (R3 without its exemption would be `qualifies`); `refines` when one specifies the other's action further (a value, a schedule, a changed part) without narrowing who or where it applies to (R4; finalize against strengthen X); `alternative` when they are different actions offered toward the same end (R1, R2). Otherwise none.
+
+**Predictions about EPA against claims** (v0.3): "EPA will probably weaken the rule under pressure" answers a different question from "the rule is overdue" or "the science supports the rule": `UNRELATED`, even when the two commenters share a stance.
 
 ### 4.3 Worked examples
 
@@ -261,6 +351,15 @@ Work through these in order and stop at the first that applies.
 | R4 | "EPA should include a compliance schedule." | "EPA should include a 10-year compliance schedule for small treatment plants." | `RELATED_COMPATIBLE` | `refines` / — |
 | R5 | "Set the Zone 4 daily-mean DO criterion at 5.0 mg/L." | "Set the Zone 4 daily-mean DO criterion at 4.0 mg/L." | `DIRECT_CONFLICT` | — / value |
 | R6 | "Finalize by 2025, citing EPA's sturgeon data." | "Delay finalizing until 2030, citing the same sturgeon data." | `DIRECT_CONFLICT` | — / timeframe (same evidence, incompatible deadlines) |
+| R7 (v0.3) | "EPA should finalize the rule." | "EPA should re-examine its benefit estimates." | `RELATED_COMPATIBLE` | — / — (EPA could do both; no timing stated) |
+| R8 (v0.3) | "EPA should finalize the rule without further delay." | "EPA should re-examine its benefit estimates before finalizing." | `DIRECT_CONFLICT` | — / timeframe |
+| R9 (v0.3) | "EPA should finalize the rule." | "EPA should make the Zone 4 summer criterion stricter." | `RELATED_COMPATIBLE` | `refines` / — |
+| R10 (v0.3) | "EPA should finalize the rule as proposed." | "EPA should make the Zone 4 summer criterion stricter." | `PARTIAL_OR_QUALIFIED_CONFLICT` | — / value |
+| R11 (v0.3) | "EPA should not designate Zone 4 for propagation." | "EPA should set a stricter Zone 4 criterion to protect sturgeon spawning." | `DIRECT_CONFLICT` | — / polarity (dependency) |
+| R12 (v0.3) | "EPA should adopt the positions in the basin commission's comments." | "EPA should extend the compliance schedule." | `INDETERMINATE` | reason `missing_context` |
+| R13 (v0.4) | "EPA should finalize the rule." | "EPA should put the rule on hold until the new monitoring results are in." | `DIRECT_CONFLICT` | — / timeframe |
+| R14 (v0.4) | "EPA should finalize the rule." | "EPA should scrap this proposal and start again." | `DIRECT_CONFLICT` | — / polarity |
+| R15 (v0.4) | "EPA should finalize the rule." | "EPA should finalize the rule this year." | `RELATED_COMPATIBLE` | `qualifies` / — |
 
 **The `ALTERNATIVE_TO` split (TX-01).** R1 and R2 are the paired example. Both offer alternative routes. R1's options can't both be adopted (leaving the criteria to the commission is offered **instead of** federal promulgation), so they conflict. R2's options can be combined, so they're compatible. The test: **could EPA do both at once without contradiction?** If the text says "instead of" or "rather than", treat the options as exclusive unless it's clear they could coexist.
 
@@ -268,7 +367,7 @@ Work through these in order and stop at the first that applies.
 
 ### 4.4 Hard negatives to watch for
 
-These look like conflicts or equivalents and usually aren't (SiLab §7.5, §7.8): the whole estuary vs one zone or season; future estimates vs historical observations; the same number in different units, years, dollars or denominators; different statistics (daily mean vs instantaneous minimum; mg/L vs percent saturation); different species or life stages; "must" vs "can". Check scope before choosing a conflict label.
+These look like conflicts or equivalents and usually aren't (SiLab §7.5, §7.8): the whole estuary vs one zone or season; future estimates vs historical observations; the same number in different units, years, dollars or denominators; different statistics (daily mean vs instantaneous minimum; mg/L vs percent saturation); different species or life stages; "must" vs "can"; and (v0.3) opposite stances asking for actions EPA could take together (R7, R9). Check scope, and for recommendations whether both could be done, before choosing a conflict label.
 
 ---
 
@@ -290,7 +389,7 @@ The fields annotations must export, as JSONL. Claude Code turns these into Pydan
 - **Evidence link:** `occurrence_id`, `source_type`, `locator` or `citation_text`, `included`, `link_basis`.
 - **Premise link:** `recommendation_id`, `claim_id`, `cue_span`.
 - **Equivalence group:** `group_id`, `issue`, `kind`, `member_occurrence_ids[]`, `annotator`, `reviewer`.
-- **Pair label:** `pair_id`, `a`, `b` (group or occurrence IDs), `kind`, `label`, `subtype`, `dimension`, `indeterminate_reason`, `annotator`, `pair_source` (`within_issue`, `pooled`, `random_cross_issue`, `flagged`, `challenge`), `uncertain`, `notes`.
+- **Pair label:** `pair_id`, `a`, `b` (group or occurrence IDs), `kind`, `label`, `subtype`, `dimension`, `indeterminate_reason`, `annotator`, `pair_source` (`within_issue`, `cross_issue_recommendation`, `pooled`, `random_cross_issue`, `flagged`, `challenge`), `uncertain`, `notes`.
 - **Adjudication record:** `item_id`, the two raw values, `final_value`, `reason`, `decided_by`.
 
 Annotation files hold quoted spans, so they live in the gitignored `data/annotations/{dev,holdout}/` and are never committed. Only their hashes go in the manifest.
@@ -303,6 +402,9 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 |---|---|---|---|
 | v0 | 2026-12-01 | First draft, synthetic examples only | — |
 | v0.1 | 2026-12-01 | Retargeted to EPA-HQ-OW-2023-0222 (ADR 0016): docket defaults, synthetic examples rewritten for an estuary dissolved-oxygen rule, scope-field illustrations, issue-list seeding (RTC now exists, A-06). Lead confirmed the §8 decisions. No rule changed | ADR 0016 |
+| v0.2 | 2026-12-04 | Decision tests added, none of the semantics changed (SiLab §4.4, §4.6, §7.5): neutral record descriptions, frames, endorsements (§2.1); obligation vs possibility (§2.2); restatement test, presuppositions, lists (§2.3); span frames (§2.4); primary and secondary issue rules, decision-on-the-rule rule, issue list v0.1 (§2.9); evidence edge cases (§2.10); related vs unrelated test, `INDETERMINATE` only when it changes the label, bracketed inferences, claim subtypes (§4.2); docket geography confirmed (§1.2) | Task 10 pilot, Claude annotators (ADR 0018, spike 001): dev comments -0589, -0519, -0362, -0337, -0378 |
+| v0.3 | 2026-12-04 | Decision tests added, none of the semantics changed: duplicate text (§1.1); support isn't "unchanged" (§2.1); legal-requirement and urgency statements are claims (§2.2); trailing punctuation, request frames, negating frames, bare support (§2.4); no cue, no link (§2.8); references resolved before EJ, more-time requests (§2.9), issue list v0.2; one-step related test, related recommendations share a target, general duties (§4.2 step 1); recommendations labeled on the actions: process vs decision, finalize vs change, dependency, endorsements, attached rebuttals (§4.2 step 4); presupposition, recommendation subtypes, predictions (§4.2); examples R7–R12; `cross_issue_recommendation` pair source (§6, spec 006 FR-7 amendment) | Task 10 round 2 and the pass 3 rerun (spike 001, findings 11–16): dev comments -0341, -0284, -0689, -0606, -0625, and the round 1 comments |
+| v0.4 | 2026-12-04 | Decision tests added, none of the semantics changed: other actors, wishes, claims inside an "if" (§2.1); which mention anchors a restatement, urgency as a restatement, everyday lists (§2.3); question frames, source phrases (§2.4); urgency is timeframe (§2.6); issue list v0.3 with `ISS-EFFECTS` (§2.9); two effects of the same thing, who pays (§4.2 step 1); postponing against finalizing, starting over against finalizing, purpose clauses, urgency isn't rationale (§4.2 step 4); examples R13–R15 | Task 10 round 3 (spike 001, findings 17–21): dev comments -0714, -0610, -0644, -0659, -0511 |
 
 ## 8. Decisions in this draft (confirmed by the lead, 2026-12-01)
 
@@ -313,3 +415,30 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 5. **Restatements within a comment are one occurrence** (§2.3), and model duplicates of them aren't false positives.
 6. **Claim–recommendation pairs aren't labeled** (§4). This follows TX-01, but say so explicitly in the gate report.
 7. **The 0.70 span-F1 threshold** for revising the rubric (§5) is new; AM-03 sets only the κ threshold.
+
+### v0.2 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
+
+8. **Decision-on-the-rule recommendations share `ISS-OVERALL`** (§2.9). Finalize, don't finalize, withdraw, reconsider and delay all go there, with the part they name as secondary, so opposing positions are paired in pass 3. The pilot paired none of them across issues. *(2026-12-04: not enough on its own, because opponents often ask for process steps rather than a decision; the lead approved the FR-7 amendment that pairs every recommendation group across issues, which makes pairing independent of this rule. The rule stays for issue reporting.)*
+9. **`INDETERMINATE` only when the ambiguity changes the label** (§4.2 step 3).
+10. **Related means the same question, or bearing on each other's truth** (§4.2 step 1). Sharing an issue isn't enough.
+11. **Neutral descriptions of the record aren't occurrences** (§2.1). This extends the rule for neutral restatements of the proposal to what the commission, states and EPA did.
+12. **An occurrence is never its own evidence** (§2.10). A firsthand account counts as evidence only for a different occurrence.
+
+### v0.3 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
+
+13. **Recommendations are labeled on the actions, not the stances** (§4.2 step 4). Opposite stances that ask for things EPA could do together are `RELATED_COMPATIBLE`. This keeps conflict counts honest but means fewer conflicts than a stance-based reading would give.
+14. **Support means "finalize", not "finalize unchanged"** (§2.1). "Finalize" against "strengthen X" is compatible (`refines`); only an explicit "as proposed" makes it a partial conflict.
+15. **Process requests conflict with "finalize" only on stated timing** (§4.2 step 4, R7, R8).
+16. **Related needs one step that the statements supply** (§4.2 step 1). Stricter than v0.2's "a reason to accept or doubt", on purpose: the related-or-unrelated boundary produced most disagreements and most run-to-run instability (spike 001 findings 15, 16).
+17. **Endorsements of other comments are `INDETERMINATE` (`missing_context`) against substantive recommendations** (§4.2 step 4). With every recommendation now paired across issues, each endorsement adds such pairs; they are honest about what the text supports, and the evaluation can report them separately.
+18. **A rationale or rebuttal attached to an action isn't scope** (§4.2 step 4): "finalize despite the objections" is `EQUIVALENT` to "finalize". Pass 2 should then merge them too (§3.1).
+19. **References are resolved before the `ISS-EJ` test** (§2.9). A statement about "our community" qualifies when the comment identifies that community as overburdened elsewhere. This reverses the round 2 adjudication of two items.
+
+### v0.4 decisions (drafted by Claude Code 2026-12-04; confirmed by the lead 2026-12-04)
+
+20. **A postponement conflicts with any "finalize"** (§4.2 step 4, R13), even a "finalize" with no timing, because a comment asks EPA to finalize this rulemaking. This settles all three conflict disagreements of round 3. It also means more conflicts get counted than under v0.3.
+21. **Urgency is timing, not emphasis** (§2.6, R15). "Finalize" and "finalize without delay" are not `EQUIVALENT`, so they aren't merged in pass 2. This follows the strict-scope rule (decision 1), and it is what the round 3 reviewer and both labelers did.
+22. **Requests aimed at other actors are in scope when they're about the rule, its implementation or who pays** (§2.1). Wishes count when they name an action; an unnamed actor stays `unknown`.
+23. **A new issue, `ISS-EFFECTS`** (issue list v0.3), for effects on water quality, the ecosystem, health and recreation. Round 3 had 4 such claims under `UNMAPPED`. The alternative is to leave them `UNMAPPED`, which the rubric allows; a separate issue lets pass 3 pair them within an issue.
+24. **Everyday lists stay one occurrence** (§2.3). This narrows A6's split-by-default to things the agency sets separately.
+25. **Source phrases that name data stay in the span** (§2.4). This reverses one round 3 span decision.

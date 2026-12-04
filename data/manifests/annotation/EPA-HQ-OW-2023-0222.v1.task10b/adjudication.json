@@ -1,0 +1,38 @@
+{
+  "adjudicated_sha256": {
+    "pass1.evidence_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass1.occurrences.jsonl": "bdda5d593bab6ee32a7ce2163b82bd8e29408b00708dc2ba522a19564fea7f60",
+    "pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "adjudication_sha256": "fddefc2dc6f8b6ed84635a8b7d66fd84f3bc012dfb5c243a3e8189d02290a04a",
+  "annotator_a": "claude-opus",
+  "annotator_b": "claude-sonnet",
+  "decided_by": {
+    "claude-code": 24,
+    "default": 26
+  },
+  "dropped": 5,
+  "dropped_links": 0,
+  "evidence_links": 0,
+  "indeterminate_items": [],
+  "items": 50,
+  "items_by_field": {
+    "base": 26,
+    "issue_primary": 3,
+    "issue_secondary": 8,
+    "keep": 5,
+    "span": 8
+  },
+  "kept": 0,
+  "occurrences": 26,
+  "premise_links": 0,
+  "raw_sha256": {
+    "claude-opus.pass1.evidence_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "claude-opus.pass1.occurrences.jsonl": "1aeab1366fe3703ba4ac7270e276b62253845cc8cf9e7c26784496397d15a206",
+    "claude-opus.pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "claude-sonnet.pass1.evidence_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "claude-sonnet.pass1.occurrences.jsonl": "662613dd1fb0a796a7e60875ae9df91462504ad3ed4d738a7548befa99621590",
+    "claude-sonnet.pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "set_id": "EPA-HQ-OW-2023-0222.v1.task10b"
+}

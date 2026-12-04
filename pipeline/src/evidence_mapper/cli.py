@@ -15,6 +15,7 @@ from evidence_mapper.acquisition.regulations_gov import ResponseCache
 from evidence_mapper.acquisition.shortlist import DEFAULT_TITLE_EXCLUDES, ShortlistOptions
 from evidence_mapper.acquisition.sources.base import DocketRecord, SourceError
 from evidence_mapper.acquisition.sources.csv_export import CsvExportAdapter
+from evidence_mapper.annotate.cli import annotate_app
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
 from evidence_mapper.split import headings as split_headings
@@ -47,6 +48,7 @@ split_app = typer.Typer(
     no_args_is_help=True,
 )
 app.add_typer(split_app, name="split")
+app.add_typer(annotate_app, name="annotate")
 
 
 def _print_version(value: bool) -> None:
