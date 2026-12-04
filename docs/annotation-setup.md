@@ -9,38 +9,39 @@ Each annotator runs their own copy of Label Studio on their own machine. Nothing
 
 ```bash
 uv tool install label-studio==1.23.2
-label-studio --version        # must print 1.23.2
+uv tool list                  # must show: label-studio v1.23.2
 ```
 
 `uv tool` installs Label Studio in its own environment, separate from the pipeline's dependencies. It needs no Docker.
 
+**Don't run `label-studio` directly, not even `label-studio --version`.** In 1.23.2:
+- `--version` doesn't just print the version: it then starts the full server on every network interface and opens a browser;
+- with the current `sentry-sdk` (3.x), any `label-studio` command crashes at startup (`TypeError: Unknown option 'send_default_pii'`) unless error reporting is turned off first. The crash happens before any report is sent.
+
+The start script in §2 sets everything first.
+
 ## 2. Start (every session)
 
-Run this from the repository root. Replace `alice` with your annotator name, the same name the lead uses with `annotate import --annotator`.
+From the repository root, with your annotator name (the same name the lead uses with `annotate import --annotator`):
 
 ```bash
-ANNOTATOR=alice
-export LABEL_STUDIO_BASE_DATA_DIR="$PWD/data/work/label-studio/$ANNOTATOR"
-export COLLECT_ANALYTICS=false
-export SENTRY_DSN=
-export FRONTEND_SENTRY_DSN=
-export LATEST_VERSION_CHECK=false
-label-studio start --internal-host 127.0.0.1 --port 8080 --no-browser
+docs/annotation-setup/start-label-studio.sh alice
 ```
 
-Then open <http://127.0.0.1:8080> and create a local account. The account exists only in your data folder.
+Then open <http://127.0.0.1:8080> and create a local account. The account exists only in your data folder. The **first** start sets up the database and can take several minutes before the page loads. Stop Label Studio with Ctrl+C.
 
-What each setting does, and why it's needed:
+The script checks that 1.23.2 is installed, then sets these before Label Studio loads. Each one is needed:
 
 | Setting | Default in 1.23.2 | Why we set it |
 |---|---|---|
-| `LABEL_STUDIO_BASE_DATA_DIR` | your OS user-data folder | Keeps Label Studio's database, which holds comment text and your labels, under `data/work/`, which git ignores. The environment variable takes precedence over `--data-dir`. |
+| `LABEL_STUDIO_BASE_DATA_DIR=data/work/label-studio/<you>` | your OS user-data folder | Keeps Label Studio's database, which holds comment text and your labels, under `data/work/`, which git ignores. The environment variable takes precedence over `--data-dir`. |
 | `--internal-host 127.0.0.1` | `0.0.0.0` (every network interface) | Only your own machine can reach the server. |
+| `--no-browser` | opens a browser | You open the page yourself. |
 | `COLLECT_ANALYTICS=false` | on | Turns off usage analytics: the backend's event log, the browser's `/__lsa` beacons, and the tracking iframe and Google Tag Manager on the login pages. |
-| `SENTRY_DSN=` and `FRONTEND_SENTRY_DSN=` (empty) | Heartex's Sentry project | Turns off error reports. They're on by default and aren't covered by the analytics switch, and a report can include request data, which could include comment text. |
+| `SENTRY_DSN=` and `FRONTEND_SENTRY_DSN=` (empty) | Heartex's Sentry project | Turns off error reports. They're on by default and aren't covered by the analytics switch, and a report can include request data, which could include comment text. Also avoids the startup crash above. |
 | `LATEST_VERSION_CHECK=false` | on | Stops the startup request to PyPI. It sends no data, but with it off Label Studio makes no outbound calls at all. |
 
-Never start Label Studio without these settings. If you forget, stop it, then delete `data/work/label-studio/<you>` and start again.
+Checked on 2026-12-04 with the script: the server listened on `127.0.0.1:8080` only, served the login page, and the process had no connections off the machine.
 
 ## 3. Create the project (once per pass)
 
@@ -78,7 +79,7 @@ Follow [the rubric](annotation-rubric.md). In addition:
 
 This confirms that the pinned version behaves as the plan says, using made-up text only.
 
-1. Start Label Studio as in §2, with `ANNOTATOR=setupcheck`.
+1. Start Label Studio as in §2: `docs/annotation-setup/start-label-studio.sh setupcheck`.
 2. Open the browser's developer tools on the **Network** tab, and keep it open the whole time.
 3. Create a project with the pass 1 configuration made from the fixture issue list: `docs/annotation-setup/check-pass1.xml`. Import `docs/annotation-setup/check-task.json`.
 4. Label the regions listed in `docs/annotation-setup/check-steps.md`. They include a span across the page boundary and one containing the non-ASCII character.

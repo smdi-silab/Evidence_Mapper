@@ -1,7 +1,8 @@
 # Setup check: what to label (spec 006, T1b)
 
-Made-up text only. Start Label Studio as in `docs/annotation-setup.md` §2 with
-`ANNOTATOR=setupcheck`, create a project with `check-pass1.xml`, import `check-task.json`, then:
+Made-up text only. Start Label Studio with
+`docs/annotation-setup/start-label-studio.sh setupcheck` (see `docs/annotation-setup.md` §2),
+create a project with `check-pass1.xml`, import `check-task.json`, then:
 
 1. **CLAIM** over `The proposed oxygen criteria are too strict 🐟 for small utilities.`
    (it contains a character outside the Basic Multilingual Plane). Fill in: statement (any
