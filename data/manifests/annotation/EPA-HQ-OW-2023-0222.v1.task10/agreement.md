@@ -56,14 +56,14 @@ With A as the reference: a *merge* is one B occurrence that is a candidate for t
 
 ## Pass 3: pair labels
 
-Pairs labeled by both: 177 (random_cross_issue 10, within_issue 167); labeled by one only: 0. Distinct groups touched: 48.
+Pairs labeled by both: 251 (cross_issue_recommendation 74, random_cross_issue 10, within_issue 167); labeled by one only: 0. Distinct groups touched: 51.
 
 | Measure | Value | Threshold | Status |
 |---|---|---|---|
-| κ, six labels | 0.681 (95% CI 0.566 to 0.795; n = 177) | ≥ 0.6 | at or above |
-| κ, collapsed (conflict / compatible / other) | 0.675 (95% CI 0.558 to 0.792; n = 177) | — | — |
-| Raw agreement, six labels | 152/177 = 0.859 | — | — |
-| Raw agreement, collapsed | 152/177 = 0.859 | — | — |
+| κ, six labels | 0.639 (95% CI 0.545 to 0.732; n = 251) | ≥ 0.6 | at or above |
+| κ, collapsed (conflict / compatible / other) | 0.639 (95% CI 0.540 to 0.738; n = 251) | — | — |
+| Raw agreement, six labels | 207/251 = 0.825 | — | — |
+| Raw agreement, collapsed | 209/251 = 0.833 | — | — |
 
 Method: Cohen's kappa; 95% interval from the large-sample SE of Fleiss, Cohen and Everitt (1969), kappa ± 1.96·SE, clipped to [−1, 1]. Pairs share groups, so they aren't independent (AM-11): the interval is too narrow.
 
@@ -72,11 +72,11 @@ Confusion matrix (six labels; rows A, columns B):
 | A \ B | EQUIVALENT | DIRECT_CONFLICT | PARTIAL_OR_QUALIFIED_CONFLICT | RELATED_COMPATIBLE | UNRELATED | INDETERMINATE |
 |---|---|---|---|---|---|---|
 | EQUIVALENT | 0 | 0 | 0 | 0 | 0 | 0 |
-| DIRECT_CONFLICT | 0 | 2 | 0 | 0 | 0 | 0 |
+| DIRECT_CONFLICT | 0 | 6 | 0 | 0 | 0 | 0 |
 | PARTIAL_OR_QUALIFIED_CONFLICT | 0 | 0 | 0 | 0 | 0 | 0 |
-| RELATED_COMPATIBLE | 0 | 0 | 0 | 110 | 15 | 3 |
-| UNRELATED | 0 | 0 | 0 | 7 | 39 | 0 |
-| INDETERMINATE | 0 | 0 | 0 | 0 | 0 | 1 |
+| RELATED_COMPATIBLE | 0 | 0 | 0 | 146 | 8 | 3 |
+| UNRELATED | 0 | 0 | 0 | 19 | 53 | 1 |
+| INDETERMINATE | 0 | 0 | 0 | 12 | 1 | 2 |
 
 ## Timing (assumption A-05)
 
@@ -85,6 +85,6 @@ From Label Studio's `lead_time` (seconds with the task open; may include idle ti
 | Annotator | Pass | Tasks | Minutes | Page-equivalents | Minutes per page | Minutes per task | Edited after submission | No lead time |
 |---|---|---|---|---|---|---|---|---|
 | `claude-opus` | 1 | 5 | none recorded | 3.26 | undefined | undefined | 0 | 5 |
-| `claude-opus` | 3 | 177 | none recorded | 27.93 | undefined | undefined | 0 | 177 |
+| `claude-opus` | 3 | 251 | none recorded | 38.26 | undefined | undefined | 0 | 251 |
 | `claude-sonnet` | 1 | 5 | none recorded | 3.26 | undefined | undefined | 0 | 5 |
-| `claude-sonnet` | 3 | 177 | none recorded | 27.93 | undefined | undefined | 0 | 177 |
+| `claude-sonnet` | 3 | 251 | none recorded | 38.26 | undefined | undefined | 0 | 251 |

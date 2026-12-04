@@ -55,18 +55,18 @@ With A as the reference: a *merge* is one B occurrence that is a candidate for t
 
 ## Pass 3: pair labels
 
-Pairs labeled by both: 20 (random_cross_issue 10, within_issue 10); labeled by one only: 0. Distinct groups touched: 19.
+Pairs labeled by both: 38 (cross_issue_recommendation 18, random_cross_issue 10, within_issue 10); labeled by one only: 0. Distinct groups touched: 19.
 
 | Measure | Value | Threshold | Status |
 |---|---|---|---|
-| κ, six labels | 0.818 (95% CI 0.600 to 1.000; n = 20) | ≥ 0.6 | check only |
-| κ, collapsed (conflict / compatible / other) | 0.810 (95% CI 0.571 to 1.000; n = 20) | — | — |
-| Raw agreement, six labels | 18/20 = 0.900 | — | — |
-| Raw agreement, collapsed | 18/20 = 0.900 | — | — |
+| κ, six labels | 0.598 (95% CI 0.363 to 0.833; n = 38) | ≥ 0.6 | check only |
+| κ, collapsed (conflict / compatible / other) | 0.597 (95% CI 0.362 to 0.833; n = 38) | — | — |
+| Raw agreement, six labels | 30/38 = 0.789 | — | — |
+| Raw agreement, collapsed | 30/38 = 0.789 | — | — |
 
 Method: Cohen's kappa; 95% interval from the large-sample SE of Fleiss, Cohen and Everitt (1969), kappa ± 1.96·SE, clipped to [−1, 1]. Pairs share groups, so they aren't independent (AM-11): the interval is too narrow.
 
-With 20 pairs (fewer than 50), κ is a **check, not a verdict** (design §7): read the disagreements.
+With 38 pairs (fewer than 50), κ is a **check, not a verdict** (design §7): read the disagreements.
 
 Confusion matrix (six labels; rows A, columns B):
 
@@ -74,10 +74,10 @@ Confusion matrix (six labels; rows A, columns B):
 |---|---|---|---|---|---|---|
 | EQUIVALENT | 0 | 0 | 0 | 0 | 0 | 0 |
 | DIRECT_CONFLICT | 0 | 0 | 0 | 0 | 0 | 0 |
-| PARTIAL_OR_QUALIFIED_CONFLICT | 0 | 0 | 0 | 0 | 0 | 0 |
-| RELATED_COMPATIBLE | 0 | 0 | 0 | 9 | 1 | 0 |
-| UNRELATED | 0 | 0 | 0 | 0 | 9 | 0 |
-| INDETERMINATE | 0 | 0 | 1 | 0 | 0 | 0 |
+| PARTIAL_OR_QUALIFIED_CONFLICT | 0 | 0 | 1 | 0 | 0 | 0 |
+| RELATED_COMPATIBLE | 0 | 1 | 0 | 10 | 6 | 0 |
+| UNRELATED | 0 | 0 | 0 | 1 | 19 | 0 |
+| INDETERMINATE | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Timing (assumption A-05)
 
@@ -86,6 +86,6 @@ From Label Studio's `lead_time` (seconds with the task open; may include idle ti
 | Annotator | Pass | Tasks | Minutes | Page-equivalents | Minutes per page | Minutes per task | Edited after submission | No lead time |
 |---|---|---|---|---|---|---|---|---|
 | `claude-opus` | 1 | 5 | none recorded | 2.00 | undefined | undefined | 0 | 5 |
-| `claude-opus` | 3 | 20 | none recorded | 4.19 | undefined | undefined | 0 | 20 |
+| `claude-opus` | 3 | 38 | none recorded | 8.16 | undefined | undefined | 0 | 38 |
 | `claude-sonnet` | 1 | 5 | none recorded | 2.00 | undefined | undefined | 0 | 5 |
-| `claude-sonnet` | 3 | 20 | none recorded | 4.19 | undefined | undefined | 0 | 20 |
+| `claude-sonnet` | 3 | 38 | none recorded | 8.16 | undefined | undefined | 0 | 38 |

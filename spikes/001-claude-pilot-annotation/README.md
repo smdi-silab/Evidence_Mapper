@@ -17,7 +17,7 @@ Nothing here holds comment text; it is read from, and written to, gitignored fol
 ## Answer
 **Yes, for exercising the pipeline and finding rubric gaps; no, as evidence that people would agree.** The whole spec 006 flow ran end to end on the five pilot comments with no manual step: two pass 1 imports, `agree1`, 60 adjudication decisions, groups with a sign-off, 177 pairs and two pass 3 imports. Every span passed the exact check against the freeze. Report: [`agreement.md`](../../data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.task10/agreement.md).
 
-**Measured (Claude Opus vs Claude Sonnet; never toward the gate):**
+**Measured (Claude Opus vs Claude Sonnet; never toward the gate).** The pass 3 figures in this list come from the original within-issue pairing (report as committed in `5f78d21`). The rerun with the FR-7 amendment is under [Pass 3 rerun](#pass-3-rerun-with-cross-issue-recommendation-pairs-fr-7-amendment).
 - Pass 1 span F1 86/99 = 0.869 (claims 0.838, recommendations 0.800), above the 0.70 bar. Kind agreement 41/43, primary issue 36/43.
 - Evidence status: 40/43 raw, but κ 0.374 (CI −0.17 to 0.92): nearly every occurrence is `NO_EVIDENCE_IDENTIFIED`, so κ has almost nothing to work with.
 - Pass 3 κ (six labels) 0.681 (CI 0.566 to 0.795, n = 177), above 0.6. **This says little about conflicts.** 171 of 177 pairs were labeled `RELATED_COMPATIBLE` or `UNRELATED`. There were 0 `EQUIVALENT` and 0 `PARTIAL_OR_QUALIFIED_CONFLICT`, and only 2 `DIRECT_CONFLICT`, on which both agreed. All 25 disagreements involve `RELATED_COMPATIBLE`: 22 against `UNRELATED`, 3 against `INDETERMINATE`.
@@ -45,11 +45,11 @@ Set `EPA-HQ-OW-2023-0222.v1.task10b`: five new dev comments ([selection](../../d
 - Pass 1 span F1 52/57 = 0.912 (claims 0.914, recommendations 0.909); round 1 was 0.869. Kind agreement 26/26, primary issue 23/26, evidence status 26/26 (every occurrence `NO_EVIDENCE_IDENTIFIED`, so κ is undefined).
 - Adjudication: 50 items, 24 decided. 5 unmatched occurrences dropped, 8 span items (6 to A), 11 issue items; no base record flipped.
 - Pass 2: 19 groups, 7 with two members: six exact duplicates (the shared letter) and one cross-commenter pair of requests to finalize the rule. The reviewer approved.
-- Pass 3 κ (six labels) 0.818 (CI 0.600 to 1.000, n = 20), raw 18/20. Labels: only `RELATED_COMPATIBLE` and `UNRELATED`, plus one pair that A called `INDETERMINATE` and B called `PARTIAL_OR_QUALIFIED_CONFLICT`. Two disagreements: one `RELATED_COMPATIBLE` vs `UNRELATED`, and that conflict-or-indeterminate pair.
+- Pass 3 κ (six labels) 0.818 (CI 0.600 to 1.000, n = 20), raw 18/20, under the original pairing (see the rerun below). Labels: only `RELATED_COMPATIBLE` and `UNRELATED`, plus one pair that A called `INDETERMINATE` and B called `PARTIAL_OR_QUALIFIED_CONFLICT`. Two disagreements: one `RELATED_COMPATIBLE` vs `UNRELATED`, and that conflict-or-indeterminate pair.
 - The higher numbers come from a smaller and easier set (26 occurrences, not 51; 20 pairs, not 177), so they don't show that v0.2 works. Measured on these five comments, they show only that v0.2 didn't make agreement worse.
 
 **Findings:**
-11. **Conflicts are still not tested, for two structural reasons that the v0.1 `ISS-OVERALL` rule can't fix.** (a) Pairs are drawn only within kind, so a supporter's claim that the rule is overdue is never paired with an opponent's request for more review time. (b) The opponents here don't ask for a decision on the rule. They ask EPA to reconsider costs and benefits and to work with utilities, which stays under `ISS-COST`, while the supporters' requests to finalize sit under `ISS-OVERALL`. Of 20 pairs, only one set a supporter against an opponent, and both labeled it `RELATED_COMPATIBLE`. **Proposal (spec 006 FR-7 change, needs the lead):** pair every recommendation group with every other recommendation group across issues (here 9 groups give 36 pairs), and optionally draw stance-crossing claim pairs. The other route, choosing comments by stance, only works if the selection already knows where the conflicts are.
+11. **Conflicts are still not tested, for two structural reasons that the v0.1 `ISS-OVERALL` rule can't fix.** (a) Pairs are drawn only within kind, so a supporter's claim that the rule is overdue is never paired with an opponent's request for more review time. (b) The opponents here don't ask for a decision on the rule. They ask EPA to reconsider costs and benefits and to work with utilities, which stays under `ISS-COST`, while the supporters' requests to finalize sit under `ISS-OVERALL`. Of 20 pairs, only one set a supporter against an opponent, and both labeled it `RELATED_COMPATIBLE`. **Proposal (spec 006 FR-7 change; adopted 2026-12-04, see below):** pair every recommendation group with every other recommendation group across issues (here 7 groups give 21 pairs, 18 of them across issues), and optionally draw stance-crossing claim pairs. The other route, choosing comments by stance, only works if the selection already knows where the conflicts are.
 12. **Comment selection should check for shared text.** Two of the five comments carried the same letter. That inflated adjudication and made pass 2 look productive with exact duplicates only. Paraphrase merges remain untested.
 13. **Rubric gaps that are still open** (reported by the annotators and the adjudicator):
     - trailing punctuation in spans (3 span items);
@@ -58,7 +58,37 @@ Set `EPA-HQ-OW-2023-0222.v1.task10b`: five new dev comments ([selection](../../d
     - urgency claims (the rule is overdue) read as a claim or as a recommendation not to delay;
     - premise links with no cue word;
     - whether a first-person community reference counts as an EJ population when another sentence calls it overburdened;
-    - a home for wastewater ammonia levels and the science behind a limit (`ISS-DATA` vs `ISS-CRITERIA` vs `ISS-IMPL`);
+    - a home for wastewater ammonia levels and the scientific basis for a limit (`ISS-DATA` vs `ISS-CRITERIA` vs `ISS-IMPL`);
     - an issue for a request for more review time;
     - duplicate pages from extraction;
     - in pass 3, the strength threshold for "related", presupposition, subtypes for recommendation pairs, and pairs of a prediction against a claim.
+
+## Pass 3 rerun with cross-issue recommendation pairs (FR-7 amendment)
+On 2026-12-04 the lead approved finding 11's proposal (spec 006 FR-7 and AC-10 amended, commit `0f4f74c`). Pass 3 was rebuilt for both rounds (seed 20261204) and labeled again from scratch by fresh agents. Round 1 was relabeled under rubric v0.1, the version its records carry (hash checked), so its change is the pairing alone. Round 2 used v0.2. The earlier pass 3 reports are in git history (`5f78d21`, `7bc4a59`).
+
+| | Round 1 before | Round 1 now | Round 2 before | Round 2 now |
+|---|---|---|---|---|
+| Pairs (within issue / recommendations across issues / sampled) | 177 (167 / 0 / 10) | 251 (167 / 74 / 10) | 20 (10 / 0 / 10) | 38 (10 / 18 / 10) |
+| κ, six labels | 0.681 | 0.639 (CI 0.545 to 0.732) | 0.818 | 0.598 (CI 0.363 to 0.833) |
+| Raw agreement | n/a | 207/251 | 18/20 | 30/38 |
+| Conflicts both labelers agree on | 2 direct | 6 direct | 0 | 1 partial |
+| Conflicts only one labeler saw | 0 | 0 | 1 (vs `INDETERMINATE`) | 1 direct (vs `RELATED_COMPATIBLE`) |
+
+Raw agreement by pair source (A vs B):
+
+| Source | Round 1 | Round 2 |
+|---|---|---|
+| Within issue | 156/167 | 8/10 |
+| Recommendations across issues | 43/74 | 13/18 |
+| Random cross-issue sample | 8/10 | 9/10 |
+
+**Findings:**
+14. **The new pairs find conflicts.** In round 1, 4 of the 6 agreed direct conflicts are cross-issue recommendation pairs that the old pairing never drew. Six conflicts are still far below AM-05's 30, and none are `PARTIAL_OR_QUALIFIED_CONFLICT` or `EQUIVALENT`, so this checks whether conflicts can be found. It doesn't measure how well they are labeled.
+15. **Cross-issue recommendation pairs are where the labelers disagree** (43/74 against 156/167 within issue). In round 1, 16 of their 31 disagreements are `RELATED_COMPATIBLE` vs `UNRELATED` and 13 are `INDETERMINATE` vs `RELATED_COMPATIBLE`. The recurring hard cases, in the labelers' own notes:
+    - a process request (reconsider, take a closer look at the scientific basis, allow more review time) against finalize or don't delay;
+    - finalize against strengthen;
+    - an endorsement of another party's comments;
+    - a request about the designated use against stronger criteria.
+
+    The rubric needs a rule for recommendations that pull in opposite directions but could both be adopted.
+16. **Each labeler is only about as consistent with itself as with the other.** Round 1 pairs labeled in both runs: Opus agrees with its own earlier label on 156/169 and Sonnet on 149/169 (round 2: 10/12 and 9/12). Between-labeler raw agreement on round 1's within-issue pairs is 156/167, about the same. So part of what κ counts as disagreement is a single model's run-to-run noise on borderline related-or-unrelated calls, not a difference between the two models. When people annotate, a test-retest subsample would separate the two.
