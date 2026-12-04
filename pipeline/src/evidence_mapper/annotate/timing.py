@@ -7,6 +7,9 @@ the committed import manifest:
   assumption-laden estimate and is labeled so;
 - pass 3: minutes per pair.
 
+Rates use only the tasks that have a `lead_time`; with none, there is no rate (an export
+made outside Label Studio, such as the Claude pilot of ADR 0018, has none).
+
 `lead_time` counts time with the task open, which may include idle time. Annotations updated
 well after they were created (reopened and saved again) are flagged, because their lead time
 may be inflated (plan 006, Risks).
@@ -29,6 +32,8 @@ class Timing(BaseModel):
     tasks: int
     seconds: float
     page_chars: int
+    timed_tasks: int
+    timed_page_chars: int
     missing_lead_time: list[str]
     edited: list[str]
 
@@ -42,11 +47,14 @@ class Timing(BaseModel):
 
     @property
     def minutes_per_page(self) -> float | None:
-        return self.minutes / self.page_equivalents if self.page_chars else None
+        """Over the tasks that have a lead time only; None when none has."""
+        if not self.timed_page_chars:
+            return None
+        return self.minutes / (self.timed_page_chars / CHARS_PER_PAGE)
 
     @property
     def minutes_per_task(self) -> float | None:
-        return self.minutes / self.tasks if self.tasks else None
+        return self.minutes / self.timed_tasks if self.timed_tasks else None
 
     @property
     def projected_hours(self) -> float | None:
@@ -78,6 +86,10 @@ def timings(manifest: ImportManifest) -> list[Timing]:
                 tasks=len(rows),
                 seconds=sum(float(r["lead_time"] or 0) for r in rows),
                 page_chars=sum(int(r["page_chars"]) for r in rows),
+                timed_tasks=sum(1 for r in rows if r.get("lead_time") is not None),
+                timed_page_chars=sum(
+                    int(r["page_chars"]) for r in rows if r.get("lead_time") is not None
+                ),
                 missing_lead_time=[r[item] for r in rows if r.get("lead_time") is None],
                 edited=[r[item] for r in rows if _edited(r.get("created_at"), r.get("updated_at"))],
             )

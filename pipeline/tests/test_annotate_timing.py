@@ -63,3 +63,33 @@ def test_missing_lead_time_is_listed() -> None:
     )
     [t] = timings(manifest)
     assert t.missing_lead_time == ["C-1"] and t.seconds == 0
+
+
+def _manifest(rows: list[dict]) -> ImportManifest:
+    return ImportManifest(
+        set_id="s",
+        imports={
+            "ann-a.pass1": ImportEntry(
+                annotator="ann-a", pass_no=1, export_sha256="0", files={}, counts={}, timing=rows
+            )
+        },
+    )
+
+
+def test_ac12_rate_uses_timed_tasks_only() -> None:
+    """Bug (pilot 2026-12-04): untimed tasks counted as 0 seconds but kept their pages,
+    so the rate was understated. 300 s over the one timed task's 2,900 characters is
+    5.0 minutes per page, whatever the untimed task holds."""
+    [t] = timings(_manifest([_row("C-1", 300.0, 2900), _row("C-2", None, 5800)]))
+    assert t.minutes_per_page == pytest.approx(5.0)
+    assert t.minutes_per_task == pytest.approx(5.0)
+    assert t.missing_lead_time == ["C-2"]
+
+
+def test_ac12_no_lead_time_gives_no_rate() -> None:
+    """Bug (pilot 2026-12-04): with no lead time at all the report showed 0.00 minutes per
+    page and a 0.0-hour projection. There is no rate to report."""
+    [t] = timings(_manifest([_row("C-1", None, 2900), _row("C-2", None, 5800)]))
+    assert t.minutes_per_page is None
+    assert t.minutes_per_task is None
+    assert t.projected_hours is None

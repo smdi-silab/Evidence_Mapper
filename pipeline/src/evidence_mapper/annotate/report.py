@@ -213,7 +213,8 @@ def render(s: ReportSummary) -> str:
         ]
         for t in s.timings:
             out.append(
-                f"| `{t.annotator}` | {t.pass_no} | {t.tasks} | {t.minutes:.1f} | "
+                f"| `{t.annotator}` | {t.pass_no} | {t.tasks} | "
+                f"{f'{t.minutes:.1f}' if t.timed_tasks else 'none recorded'} | "
                 f"{t.page_equivalents:.2f} | {_f(t.minutes_per_page, 2)} | "
                 f"{_f(t.minutes_per_task, 2)} | {len(t.edited)} | {len(t.missing_lead_time)} |"
             )
