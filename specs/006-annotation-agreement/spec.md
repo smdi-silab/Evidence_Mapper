@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a))
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement

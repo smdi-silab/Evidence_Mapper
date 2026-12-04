@@ -1,7 +1,7 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress (code done; setup check done; issue list v0 committed and pilot tasks built 2026-12-04; Implemented once the pilot's inputs have run through)
+- **Status:** Done, 2026-12-04 (code and setup check done; the pilot ran through in four rounds, spike 001)
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -27,4 +27,4 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] `ruff check`, `ruff format --check` and `pytest` pass
 - [x] `docs/architecture.md` updated
 - [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)
-- [ ] Spec Status set to Implemented (after T1b and the real pilot inputs exist)
+- [x] Spec Status set to Implemented (after T1b and the real pilot inputs exist)

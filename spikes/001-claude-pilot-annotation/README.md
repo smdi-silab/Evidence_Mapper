@@ -120,3 +120,32 @@ Set `EPA-HQ-OW-2023-0222.v1.task10c`: five new dev comments, chosen after a shar
     - rhetorical-question and "based on X" frames in spans;
     - whether urgency wording (finalize with no more delay) is scope or emphasis. The pass 2 reviewer and both pass 3 labelers treated it as timing.
 21. **Pass 2 still can't be evaluated** (finding 10 stands). Five varied comments give no equivalent pairs. Testing equivalence needs a set chosen for overlap, such as several comments from one campaign's paraphrased variants (not the exact duplicates that clustering already collapses).
+
+## Round 4: overlap set, rubric v0.4, issue list v0.3
+Set `EPA-HQ-OW-2023-0222.v1.task10d`: eight short dev comments chosen **for overlap**, written independently with no shared 8-word run ([selection](../../data/manifests/pilot/EPA-HQ-OW-2023-0222.v1.task10d.md)). This is the first run of v0.4, with every decision confirmed. Report: [`agreement.md`](../../data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.task10d/agreement.md).
+
+| | Round 3 (v0.3) | Round 4 (v0.4, overlap set) |
+|---|---|---|
+| Pass 1 span F1 | 72/75 = 0.960 | 54/58 = 0.931 |
+| Adjudicated occurrences | 37 | 30 |
+| Pass 2 merges | 0 | 1 (30 occurrences in 29 groups) |
+| Pass 3 pairs | 143 | 103 |
+| κ, six labels | 0.802 | 0.831 (CI 0.727 to 0.935) |
+| Raw agreement | 125/143 | 94/103 |
+| Agreed `EQUIVALENT` | 0 | 1 |
+| Agreed conflicts | 9 direct | 0 |
+
+**Findings:**
+22. **The strict equivalence rule merges almost nothing, even in a set built for overlap.** Eight comments making the same few points gave one merge in pass 2. The reviewer sorted the 12 near misses by why §3.1 blocked them: 10 are real differences in meaning (different payers, conditions or hedges), and 2 come only from how pass 1 recorded scope. One of those two is the pair that both pass 3 labelers then called `EQUIVALENT` on their own (two requests to finalize, one carrying a purpose clause stored as `population`). So the measured cost of decision 1 (strict scope) is small on meaning and comes mostly from recording. **Proposed for v1:** a purpose clause (a "to …" or "so that …" clause giving the aim) is rationale, not scope, so it isn't recorded in `population` (this matches §4.2's attached-rationale rule). The scope fields say whom or where the action applies to, not why.
+23. **Pass 3 on this set:** κ 0.831 (n = 103), with 94/103 raw. The 9 disagreements are 7 related-or-unrelated calls and 2 `EQUIVALENT`-or-`RELATED_COMPATIBLE` calls, both over support that the commenter hedged. There are no conflicts, which is right under decision 13: the opponents asked who should pay, which EPA could do while finalizing. The pilot now has agreed labels for `EQUIVALENT` (1), `DIRECT_CONFLICT` (15 across rounds) and `PARTIAL_OR_QUALIFIED_CONFLICT` (1), so each of the six labels has been used at least once with agreement.
+24. **Pass 1 gaps still open:**
+    - evaluative "it's unfair to" or "it makes no sense to": claim or recommendation;
+    - a "they" with no clear referent as the actor;
+    - claims that have nothing to do with the rule (foreign policy, value judgments): occurrences or not;
+    - rhetorical questions that assert rather than request;
+    - a verb shared by split conjuncts;
+    - where a hedge on support goes;
+    - "raise the standard": a decision on the rule or the criteria's value;
+    - whether a reported source ("the utility told me X") covers claims split out of X.
+
+**Status of the pilot (2026-12-04).** Four rounds, 23 dev comments, all by Claude. The spec 006 tooling ran end to end every time with no manual step. Rubric v0.4's decisions are confirmed. Before v1 is frozen: settle finding 22's purpose-clause rule and the finding 24 items, then freeze the rubric and issue list before any holdout annotation (§5). Agreement between people (A-05, timing) is still unmeasured; ADR 0018 leaves that to a later human round.
