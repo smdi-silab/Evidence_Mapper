@@ -1,0 +1,658 @@
+[
+  {
+    "id": 17,
+    "annotations": [
+      {
+        "id": 5,
+        "completed_by": 1,
+        "result": [
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "labels": [
+                "CLAIM"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": [
+                "Setup check: criteria too strict."
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "statement",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "ISS-CRIT"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "issue_primary",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "EVIDENCE_INCLUDED"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "evidence_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": [
+                "small utilities"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_population_value",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "explicit"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_population_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_timeframe_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_geography_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_measurement_basis_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_condition_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 40,
+              "end": 106,
+              "text": "The proposed oxygen criteria are too strict 🐟 for small utilities.",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "BwYTshdEkp",
+            "from_name": "scope_modality_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "labels": [
+                "RECOMMENDATION"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": [
+                "Setup check: extend the schedule."
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "statement",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "ISS-COST"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "issue_primary",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "UNMAPPED"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "issue_secondary",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "NO_EVIDENCE_IDENTIFIED"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "evidence_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": [
+                "extend"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "action_value",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "explicit"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "action_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": [
+                "compliance schedule"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "target_value",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "explicit"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "target_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": [
+                "EPA"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "actor_value",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "explicit"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "actor_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_population_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_timeframe_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_geography_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_measurement_basis_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_condition_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "unknown"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "scope_modality_status",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": "EPA should extend the compliance schedule by ten years",
+              "choices": [
+                "uncertain"
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "uncertain",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 107,
+              "end": 161,
+              "text": [
+                "Setup check note."
+              ]
+            },
+            "id": "akmLLNICii",
+            "from_name": "notes",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 162,
+              "end": 169,
+              "text": "because",
+              "labels": [
+                "CUE"
+              ]
+            },
+            "id": "ZQGrx7Nln7",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 246,
+              "end": 316,
+              "text": "covers only one summer season.\\n\\n[Attachment 1, page 3]\\nPage three says",
+              "labels": [
+                "EVIDENCE"
+              ]
+            },
+            "id": "lnUZ6EB3CF",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 246,
+              "end": 316,
+              "text": "covers only one summer season.\\n\\n[Attachment 1, page 3]\\nPage three says",
+              "choices": [
+                "attachment_content"
+              ]
+            },
+            "id": "lnUZ6EB3CF",
+            "from_name": "source_type",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 246,
+              "end": 316,
+              "text": "covers only one summer season.\\n\\n[Attachment 1, page 3]\\nPage three says",
+              "choices": [
+                "included"
+              ]
+            },
+            "id": "lnUZ6EB3CF",
+            "from_name": "included",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 246,
+              "end": 316,
+              "text": "covers only one summer season.\\n\\n[Attachment 1, page 3]\\nPage three says",
+              "choices": [
+                "inferred"
+              ]
+            },
+            "id": "lnUZ6EB3CF",
+            "from_name": "link_basis",
+            "to_name": "text",
+            "type": "choices",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 246,
+              "end": 316,
+              "text": [
+                "Setup check: edited on reopen."
+              ]
+            },
+            "id": "lnUZ6EB3CF",
+            "from_name": "evidence_notes",
+            "to_name": "text",
+            "type": "textarea",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 350,
+              "end": 364,
+              "text": "spawning reach",
+              "labels": [
+                "SCOPE_SPAN"
+              ]
+            },
+            "id": "x6dEM8_4im",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "value": {
+              "start": 465,
+              "end": 491,
+              "text": "Its last page about costs.",
+              "labels": [
+                "RESTATEMENT"
+              ]
+            },
+            "id": "Jsnq6SjSv_",
+            "from_name": "region",
+            "to_name": "text",
+            "type": "labels",
+            "origin": "manual"
+          },
+          {
+            "from_id": "lnUZ6EB3CF",
+            "to_id": "BwYTshdEkp",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "evidence_for"
+            ]
+          },
+          {
+            "from_id": "akmLLNICii",
+            "to_id": "BwYTshdEkp",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "justified_by"
+            ]
+          },
+          {
+            "from_id": "ZQGrx7Nln7",
+            "to_id": "BwYTshdEkp",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "cue"
+            ]
+          },
+          {
+            "from_id": "x6dEM8_4im",
+            "to_id": "BwYTshdEkp",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "scope:geography"
+            ]
+          },
+          {
+            "from_id": "Jsnq6SjSv_",
+            "to_id": "akmLLNICii",
+            "type": "relation",
+            "direction": "right",
+            "labels": [
+              "restates"
+            ]
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-04T18:30:21.065217Z",
+        "updated_at": "2026-12-04T18:31:00.407711Z",
+        "draft_created_at": "2026-12-04T18:29:34.862246Z",
+        "lead_time": 88.453,
+        "prediction": {},
+        "result_count": 7,
+        "unique_id": "110b8e92-48b6-4915-8730-f4ed479e61c3",
+        "import_id": null,
+        "last_action": null,
+        "bulk_created": false,
+        "task": 17,
+        "project": 1,
+        "updated_by": 1,
+        "parent_prediction": null,
+        "parent_annotation": null,
+        "last_created_by": null
+      }
+    ],
+    "drafts": [],
+    "predictions": [],
+    "data": {
+      "comment_id": "EPA-HQ-OW-2099-0010-0700",
+      "text": "[Comment body]\nSENTINEL-ANNOT-TEXT-7c2d The proposed oxygen criteria are too strict 🐟 for small utilities. EPA should extend the compliance schedule by ten years because costs are high.\n\n[Attachment 1, page 1]\nPage one says the monitoring record covers only one summer season.\n\n[Attachment 1, page 3]\nPage three says sturgeon need more oxygen in the spawning reach.\n\n[Attachment 2, page 1]\nSecond attachment first page about ammonia limits.\n\n[Attachment 2, page 2]\nIts last page about costs."
+    },
+    "meta": {},
+    "created_at": "2026-12-04T18:29:23.963636Z",
+    "updated_at": "2026-12-04T18:31:00.683397Z",
+    "allow_skip": true,
+    "inner_id": 17,
+    "total_annotations": 1,
+    "cancelled_annotations": 0,
+    "total_predictions": 0,
+    "comment_count": 0,
+    "unresolved_comment_count": 0,
+    "last_comment_updated_at": null,
+    "project": 1,
+    "updated_by": 1,
+    "comment_authors": []
+  }
+]

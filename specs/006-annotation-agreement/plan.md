@@ -38,9 +38,9 @@ I checked each item below in **that wheel's own source**: the Python settings an
 | **Usage analytics** | `COLLECT_ANALYTICS` (default true) gates the backend context log and the frontend `/__lsa` beacons, plus the `labelstud.io/track` iframe and Google Tag Manager on the login pages. | Setup sets `COLLECT_ANALYTICS=false`. |
 | **Error reporting (Sentry)** | **Not covered by the analytics switch.** `settings/label_studio.py` sets default `SENTRY_DSN` and `FRONTEND_SENTRY_DSN` to Heartex's Sentry, and error reports can carry request data. An empty value turns each off (`init_sentry` and `base.html` check truthiness). | Setup sets `SENTRY_DSN=` and `FRONTEND_SENTRY_DSN=`. **Not in the spec**: see Security and privacy. |
 | **Version check** | At startup it calls `pypi.org/pypi/label-studio/json` unless `LATEST_VERSION_CHECK=false`. It sends no data. | Setup turns it off anyway, so Label Studio makes no outbound calls. |
-| **Per-region visibility** | `visibleWhen="region-selected"` and `whenLabelValue` exist in the bundle. | The pass 1 config shows each block of fields only for the matching region label. Task 1's setup check confirms it renders. |
+| **Per-region visibility** | `visibleWhen="region-selected"` and `whenLabelValue` exist in the bundle. **Setup check (T1b):** confirmed in the UI; the recommendation fields showed only for RECOMMENDATION regions and the evidence fields only for EVIDENCE regions. | The pass 1 config shows each block of fields only for the matching region label. |
 
-**Not verified (checked in task 1):** whether `lead_time` keeps growing when an annotator reopens a submitted annotation and saves it again. The report flags every annotation whose `updated_at` is later than its `created_at`, and the setup guide tells annotators to submit each task once.
+**Setup check (T1b, 2026-12-04): `lead_time` keeps growing on a reopen.** Submitted at 54.6 s; reopened, left for 30 s, edited and updated: 88.5 s. So an annotation edited after submission overstates the time. The report flags every annotation whose `updated_at` is later than its `created_at`, and the setup guide tells annotators to submit each task once. Label Studio also keeps **Update** disabled until something actually changes.
 
 ### Module layout (`pipeline/src/evidence_mapper/annotate/`)
 | Module | Role | Reuses from spec 005 |
@@ -287,7 +287,7 @@ Every command is checked with `ruff check`, `ruff format --check` and the full `
 ## Risks
 - **Issue list v0 blocks the real pilot.** The code doesn't wait for it (it's tested with a fixture), but `tasks`, `config` and pass 1 annotation do. Claude (chat) should draft it now.
 - **The pass 1 config has many fields.** About 30 per-region controls could slow annotators and bias the A-05 timing upward. The report states the config version, and task 1's setup check is a chance to drop or merge fields before the pilot. Dropping fields would change rubric §6, so it would come to you as a proposal.
-- **`lead_time` semantics** (idle time, reopened tasks) aren't fully verified. The report flags edited annotations and labels timing as an estimate.
-- **Label Studio behaviour that differs from the source reading** (for example, `whenLabelValue` with several labels). Task 1's setup check catches it before any real comment is loaded. If it fails, I'll fall back to one per-region block per label.
+- **`lead_time` semantics.** It grows on a reopen (setup check); idle time with the task open is still counted. The report flags edited annotations and labels timing as an estimate.
+- **Label Studio behaviour that differs from the source reading.** The setup check found one such difference (offsets are code points, not UTF-16 units) and the span text's escaped line breaks; both are handled in import. `whenLabelValue` behaved as read.
 - **Text normalization drift:** if a later freeze kept newlines, the headers would still work, since segments are defined by offsets, not by searching for `\n`. The AC-1 test includes a page with a newline.
 - **Occurrence-ID suffix for same-span splits** goes slightly beyond TX-06's wording (source ID and offsets). Approved by the lead, 2026-12-03.

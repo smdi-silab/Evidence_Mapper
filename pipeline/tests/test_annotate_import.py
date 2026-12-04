@@ -338,3 +338,18 @@ def test_real_ls_1_23_2_export_imports(ann_env: AnnEnv) -> None:
     sid = f"{ann_env.freeze_id}.setupcheck"
     result = _import(ann_env, sid, REAL_EXPORT, "setupcheck")
     assert result.exit_code == 0, result.output
+    # What the setup check (T1b, 2026-12-04) export proves about Label Studio 1.23.2:
+    rec = _records(ann_env, sid, "setupcheck")
+    occ = {o["kind"]: o for o in rec["occurrences"]}
+    assert set(occ) == {"claim", "recommendation"}
+    claim, recommendation = occ["claim"], occ["recommendation"]
+    # code-point offsets: the claim holds the non-BMP character and starts where Python says
+    assert claim["spans"][0]["start"] == BODY.index("The proposed oxygen")
+    assert claim["scope"]["geography"]["span"] is not None  # scope:geography relation
+    assert recommendation["restatement_spans"]  # restates relation
+    assert recommendation["action"]["status"] == "explicit"  # whenLabelValue fields exported
+    [link] = rec["evidence_links"]
+    assert link["occurrence_id"] == claim["occurrence_id"] and link["link_basis"] == "inferred"
+    [premise] = rec["premise_links"]
+    assert premise["recommendation_id"] == recommendation["occurrence_id"]
+    assert premise["claim_id"] == claim["occurrence_id"] and premise["cue_span"] is not None

@@ -1,14 +1,14 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress (code done; waiting on T1b, the lead's setup check, and issue list v0 before the pilot)
+- **Status:** In progress (code done; setup check done; waiting on issue list v0 before the pilot)
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 
 ## Tasks
 - [x] **T1:** Label Studio setup guide `docs/annotation-setup.md` (pinned 1.23.2; data dir, localhost, analytics, Sentry, version check) (covers FR-11). The setup-check files in `docs/annotation-setup/` (task, config, steps) are generated from the test fixture once T3 and T4 exist; see T4
-- [ ] **T1b (lead, manual):** run the setup check: label the check task, export JSON, confirm no requests leave 127.0.0.1, give the export to Claude Code to commit as `pipeline/tests/fixtures/ls_1_23_2_export.json`. Confirms the export shape, `whenLabelValue` and `lead_time` on reopen (plan: Risks)
+- [x] **T1b (done 2026-12-04, automated with a headless browser on made-up text):** run the setup check: label the check task, export JSON, confirm no requests leave 127.0.0.1, give the export to Claude Code to commit as `pipeline/tests/fixtures/ls_1_23_2_export.json`. Confirms the export shape, `whenLabelValue` and `lead_time` on reopen (plan: Risks)
 - [x] **T2:** `annotate/models.py` (rubric §6 records and enums) and `annotate/inputs.py` (issue-list loader with `UNMAPPED`, rubric version and hash) (covers FR-2, FR-3 groundwork)
 - [x] **T3:** Test fixture `tests/fake_annotation.py` (freeze with a no-text page and a long attachment, split manifest with sides and sections, fixture issue list, export builder); `annotate/tasks.py` and `annotate tasks` (covers FR-1, AC-1, AC-2, AC-3). The offset map lives in the committed task manifest's segments (numbers only), so no separate `offsets.json` is written
 - [x] **T4:** `annotate/config.py` and `annotate config`; commit `pass3.xml` (pass 1 config waits for issue list v0) (covers FR-2, AC-6)
@@ -22,7 +22,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
 
 ## Definition of done
-- [x] Every acceptance criterion has a passing test (AC-1 to AC-13; the real-export test runs once T1b's export is committed)
+- [x] Every acceptance criterion has a passing test (AC-1 to AC-13, including the real Label Studio 1.23.2 export from T1b)
 - [x] `ruff check`, `ruff format --check` and `pytest` pass
 - [x] `docs/architecture.md` updated
 - [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)

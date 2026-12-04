@@ -22,8 +22,8 @@ create a project with `check-pass1.xml`, import `check-task.json`, then:
 5. **SCOPE_SPAN** over `spawning reach` with a `scope:geography` relation to the claim.
 6. **RESTATEMENT** over `Its last page about costs.` with a `restates` relation to the
    recommendation.
-7. Submit. Reopen the task, wait 30 seconds, change nothing of substance (for example add a
-   space to the note and remove it), and **Update**.
+7. Submit. Reopen the task, wait 30 seconds, add a short evidence note to the EVIDENCE region
+   (Label Studio keeps **Update** disabled until something changes), and **Update**.
 8. Export **JSON** and hand the file over, with what you saw: any request to a host other than
    127.0.0.1; whether each field block appeared only for the right region; the `lead_time`
    in the export.

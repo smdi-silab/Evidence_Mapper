@@ -77,13 +77,15 @@ Follow [the rubric](annotation-rubric.md). In addition:
 
 ## 6. Setup check (once, before the pilot; tasks T1b)
 
+**Done on 2026-12-04,** driven by a headless browser, which is no substitute for a person's eyes but exercised the same UI. All 1,400 browser requests went to `127.0.0.1`; field blocks showed only for their region label; `lead_time` grew from 54.6 to 88.5 seconds on a reopen (so: submit each task once); the export is committed as the test fixture. Repeat the steps below only after a Label Studio upgrade.
+
 This confirms that the pinned version behaves as the plan says, using made-up text only.
 
 1. Start Label Studio as in §2: `docs/annotation-setup/start-label-studio.sh setupcheck`.
 2. Open the browser's developer tools on the **Network** tab, and keep it open the whole time.
 3. Create a project with the pass 1 configuration made from the fixture issue list: `docs/annotation-setup/check-pass1.xml`. Import `docs/annotation-setup/check-task.json`.
 4. Label the regions listed in `docs/annotation-setup/check-steps.md`. They include a span across the page boundary and one containing the non-ASCII character.
-5. Submit. Reopen the task, wait 30 seconds, then update it. This tests whether `lead_time` grows on a reopen.
+5. Submit. Reopen the task, wait 30 seconds, add an evidence note (Update stays disabled until something changes), then update it. This tests whether `lead_time` grows on a reopen.
 6. Export as JSON and send the file to Claude Code. It's committed as `pipeline/tests/fixtures/ls_1_23_2_export.json` (made-up text only), and `annotate import` must accept it.
 7. Report:
    - any network request to a host other than `127.0.0.1`;
