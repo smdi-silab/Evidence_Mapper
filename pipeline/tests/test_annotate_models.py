@@ -55,7 +55,7 @@ def test_issue_list_version_must_match_file_name(tmp_path: Path) -> None:
 
 def test_rubric_version_read_from_status_line() -> None:
     info = rubric_info()
-    assert info.version == "v0.1"
+    assert info.version == "v0.2"
     assert len(info.sha256) == 64
 
 

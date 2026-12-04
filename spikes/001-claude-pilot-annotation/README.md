@@ -26,7 +26,7 @@ Nothing here holds comment text; it is read from, and written to, gitignored fol
 
 **Why it can't stand in for people:** the two annotators are the same model family, so their shared blind spots don't show up as disagreement (ADR 0018).
 
-**Findings for the rubric and the method (proposals; nothing changed yet):**
+**Findings for the rubric and the method** (findings 1 to 9 are addressed in rubric v0.2 and issue list v0.1, 2026-12-04; finding 10 needs a larger set):
 1. **Pairing within a primary issue hides conflicts.** The pilot was chosen to produce supporter-against-opponent conflicts, but opposing recommendations landed under different issues (`ISS-OVERALL`, `ISS-CRITERIA`, `ISS-USE`), so they were never paired. Only 10 random cross-issue pairs are drawn. Candidate fixes: pair recommendations across issues, or tighten `ISS-OVERALL`.
 2. **`RELATED_COMPATIBLE` vs `UNRELATED` needs a test** (rubric §4.2); this one boundary is the whole of the pass 3 disagreement.
 3. **`INDETERMINATE` when every reading gives the same label** (§4.2 step 3): the two agents read this differently.
