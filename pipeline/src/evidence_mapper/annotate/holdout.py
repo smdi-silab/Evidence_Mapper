@@ -22,6 +22,7 @@ from pydantic import BaseModel
 
 from evidence_mapper.annotate.inputs import AnnotateError, manifests_dir
 from evidence_mapper.annotate.tasks import CHARS_PER_PAGE, Batch, TaskManifest
+from evidence_mapper.split.manifest import ClusterRecord
 
 StopName = Literal["floor", "target", "ceiling"]
 STOPS: dict[str, int] = {"floor": 30, "target": 75, "ceiling": 100}
@@ -166,3 +167,144 @@ def record_stop(
     record = StopRecord(at=at, clusters=clusters, recorded_at=_now(now))  # type: ignore[arg-type]
     log.stops.append(record)
     return record
+
+
+# Timing report (FR-16)
+
+
+class Totals(BaseModel):
+    hours: float
+    page_equivalents: float
+    occurrences: int
+
+    @property
+    def minutes_per_page(self) -> float | None:
+        return round(self.hours * 60 / self.page_equivalents, 2) if self.page_equivalents else None
+
+    @property
+    def minutes_per_occurrence(self) -> float | None:
+        return round(self.hours * 60 / self.occurrences, 2) if self.occurrences else None
+
+
+def totals(batches: list[BatchLog]) -> Totals:
+    return Totals(
+        hours=round(sum(b.hours for b in batches), 3),
+        page_equivalents=round(sum(b.page_equivalents for b in batches), 3),
+        occurrences=sum(b.claims + b.recommendations for b in batches),
+    )
+
+
+def estimated_page_equivalents(
+    freeze_manifest: Path, cluster: ClusterRecord, long_pages: int
+) -> float:
+    """Design v1 §4's metadata estimate for one cluster's representative: body characters /
+    2,900, plus attachment pages with text, limited to the DS-03 sections. Reads the freeze
+    manifest's metadata rows only, never comment text."""
+    rep = cluster.representative
+    body = 0
+    pages = 0
+    for line in freeze_manifest.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row.get("kind") == "comment" and row.get("item_id") == rep:
+            body = int(row.get("body_chars") or 0)
+        elif row.get("kind") == "attachment" and row.get("comment_id") == rep:
+            with_text = row.get("pages_with_text")
+            if with_text is None:
+                continue
+            sec = cluster.sections.get(row["attachment_id"])
+            no_text = set(row.get("excluded_pages") or [])
+            if sec is not None:
+                if not sec.excluded:
+                    pages += sum(
+                        1 for lo, hi in sec.pages for p in range(lo, hi + 1) if p not in no_text
+                    )
+            elif (row.get("pages_total") or 0) <= long_pages:
+                pages += int(with_text)
+    return round(body / CHARS_PER_PAGE + pages, 3)
+
+
+def remaining_to_stops(
+    order: list[str], built: set[str], estimates: dict[str, float], stops: dict[str, int]
+) -> dict[str, tuple[int, float]]:
+    """For each stop: (clusters still to build, their estimated page-equivalents). `order`
+    lists the marked clusters' representatives in split order."""
+    out = {}
+    for name, clusters in stops.items():
+        todo = [rep for rep in order[:clusters] if rep not in built]
+        out[name] = (len(todo), round(sum(estimates[r] for r in todo), 3))
+    return out
+
+
+def _f(x: float | None, digits: int = 2) -> str:
+    return "—" if x is None else f"{x:.{digits}f}"
+
+
+def render_timing(
+    log: HoldoutLog,
+    manifest: TaskManifest,
+    remaining: dict[str, tuple[int, float]],
+    built_estimate: float,
+) -> str:
+    """The committed timing report: hours, sizes and counts only (FR-16, FR-18)."""
+    built = len(manifest.tasks)
+    measured = round(sum(t.page_chars for t in manifest.tasks) / CHARS_PER_PAGE, 3)
+    t = totals(log.batches)
+    lines = [
+        f"# Holdout annotation timing: {log.set_id}",
+        "",
+        "Spec 006 FR-16; experiment design v1 §4. Hours are as the annotator logged them. "
+        "Counts are by kind only; this report holds no comment text and no labels. Claude "
+        "(chat) re-projects the stopping points from it; it gives no projected hours itself.",
+        "",
+        f"- **Rubric:** {manifest.rubric_version}, SHA-256 `{manifest.rubric_sha256}`",
+        f"- **Issue list:** {manifest.issue_list_version}, SHA-256 `{manifest.issue_list_sha256}`",
+        f"- **Built:** {built} clusters in {len(manifest.batches or [])} batches",
+        "- **Stop:** "
+        + (
+            f"{log.stops[-1].at} ({log.stops[-1].clusters} clusters), recorded "
+            f"{log.stops[-1].recorded_at}"
+            if log.stops
+            else "not recorded yet"
+        ),
+        "",
+        "## Pass 1 by batch",
+        "",
+        "| Batch | Orders | Hours | Page-equivalents | Claims | Recommendations | "
+        "Min / page-eq. | Min / occurrence | Label Studio time open (h) |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for b in log.batches:
+        bt = totals([b])
+        lines.append(
+            f"| {b.batch} | {b.first_order}–{b.last_order} | {_f(b.hours)} | "
+            f"{_f(b.page_equivalents)} | {b.claims} | {b.recommendations} | "
+            f"{_f(bt.minutes_per_page)} | {_f(bt.minutes_per_occurrence)} | "
+            f"{_f(b.lead_time_seconds / 3600)} ({b.lead_time_tasks} tasks) |"
+        )
+    lines += [
+        f"| **All logged** | | {_f(t.hours)} | {_f(t.page_equivalents)} | "
+        f"{sum(b.claims for b in log.batches)} | {sum(b.recommendations for b in log.batches)} | "
+        f"{_f(t.minutes_per_page)} | {_f(t.minutes_per_occurrence)} | |",
+        "",
+        "Minutes per page-equivalent = hours × 60 ÷ page-equivalents; minutes per occurrence = "
+        "hours × 60 ÷ (claims + recommendations).",
+        "",
+        "## Still to annotate (estimate)",
+        "",
+        "Page-equivalents for clusters not yet built are **estimates** from freeze and split "
+        "metadata (design v1 §4: body characters ÷ 2,900 plus attachment pages with text, "
+        "limited to the DS-03 sections). On the clusters built so far the estimate is "
+        f"{_f(built_estimate)} against {_f(measured)} measured from the task text"
+        + (f" ({built_estimate / measured:.0%})." if measured else "."),
+        "",
+        "| Stop | Clusters | Still to build | Estimated page-equivalents |",
+        "|---|---:|---:|---:|",
+    ]
+    for name, clusters in STOPS.items():
+        left, pe = remaining[name]
+        lines.append(f"| {name} | {clusters} | {left} | {_f(pe)} |")
+    return "\n".join(lines) + "\n"
+
+
+def timing_path(data_dir: Path, set_id: str) -> Path:
+    return manifests_dir(data_dir, set_id) / "timing.md"

@@ -31,8 +31,8 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T19:** `adopt` and `adoption.json` (covers FR-14, AC-17)
 - [x] **T20:** Holdout groups file location, the flags file, the review template and `groups-review` (covers FR-17, AC-18)
 - [x] **T21:** `holdout.py` log, `batch-log` and `stop` (covers FR-15, AC-19)
-- [ ] **T22:** `timing` and `timing.md` (covers FR-16, AC-21)
-- [ ] **T23:** Privacy test across the holdout commands (covers FR-18, AC-22)
+- [x] **T22:** `timing` and `timing.md` (covers FR-16, AC-21)
+- [x] **T23:** Privacy test across the holdout commands (covers FR-18, AC-22)
 - [ ] **T24:** Docs: holdout section in `docs/annotation-setup.md`, CLAUDE.md commands, `docs/architecture.md`, and the spec status set to Implemented for the amendment
 
 ## Definition of done

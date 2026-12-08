@@ -492,6 +492,49 @@ def stop_command(
     typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters). Wrote {path}")
 
 
+@annotate_app.command("timing")
+def timing_command(ctx: typer.Context, set_id: SetArg) -> None:
+    """Holdout: write the timing report (FR-16) to
+    data/manifests/annotation/<set-id>/timing.md (commit it): hours, sizes and counts only.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "timing")
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        index = SplitIndex.load(split_path(splits_dir(data_dir), manifest.split_id))
+        freeze = load_freeze(data_dir, manifest.freeze_id)
+        long_pages = index.manifest.params.long_attachment_pages
+        marked = tasks_mod.marked_holdout(index)
+        estimates = {
+            c.representative: holdout_mod.estimated_page_equivalents(
+                freeze.manifest_path, c, long_pages
+            )
+            for c in marked
+        }
+        built = {t.comment_id for t in manifest.tasks}
+        remaining = holdout_mod.remaining_to_stops(
+            [c.representative for c in marked], built, estimates, holdout_mod.STOPS
+        )
+        log = holdout_mod.load_log(data_dir, set_id)
+        text = holdout_mod.render_timing(
+            log, manifest, remaining, round(sum(estimates[c] for c in built), 3)
+        )
+        path = holdout_mod.timing_path(data_dir, set_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    t = holdout_mod.totals(log.batches)
+    logger.info("annotate timing: set %s", set_id)
+    typer.echo(
+        f"Logged: {t.hours} hours, {t.page_equivalents} page-equivalents, {t.occurrences} "
+        f"occurrences; {t.minutes_per_page} min per page-equivalent, "
+        f"{t.minutes_per_occurrence} min per occurrence"
+    )
+    typer.echo(f"Wrote {path} (committed: hours, sizes and counts)")
+
+
 @annotate_app.command("groups")
 def groups_command(
     ctx: typer.Context,
