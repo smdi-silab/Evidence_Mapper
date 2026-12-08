@@ -72,7 +72,7 @@ Regulations.gov API (read-only)
 | Source data | Regulations.gov (API v4, or files downloaded by hand) | Public data. The API needs an api.data.gov key from the environment and is throttled to the published rate limits (DS-06). Any source enters through an adapter (ADR 0014); an agency deployment would add its own feed. |
 | Frozen dataset | `data/` on the developer machine | Everything is gitignored except `data/manifests/` and the README. Layout (spike only) in [`data/README.md`](../data/README.md). |
 | LLM inference | AWS Bedrock (open-weight models) or a local runtime (Ollama/vLLM) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). Claude may be used during the pilot (ADR 0012). |
-| Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |
+| Embeddings | Local, CPU (sentence-transformers class) | ADR 0004. |
 | Annotation | Label Studio, local per annotator (AM-10, ADR 0017) | File import and export only; data folder under gitignored `data/work/`; analytics off. Tooling in spec 006. |
 
 **Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) is unblocked and is made on the development set only. MI-04 is moot: development runs on Bedrock.

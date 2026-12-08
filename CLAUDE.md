@@ -13,7 +13,7 @@ Regulatory Evidence Mapper is an AI-assisted accelerator being built on spec for
 **Spike (now):**
 - **Language and tooling:** Python 3.12, Pydantic v2, pytest. Dependency management with `uv`. Lint/format with `ruff`.
 - **Pipeline:** CLI package in `pipeline/` with JSONL artifacts and a hashed manifest (ADR 0006, proposed).
-- **Models:** open-weight only, developed on AWS Bedrock and runnable on local hardware without code changes (ADR 0003). Called only through a client interface that doesn't depend on the provider (ADR 0005, proposed). Claude may also be used during the pilot (ADR 0012).
+- **Models:** open-weight only, developed on AWS Bedrock and runnable on local hardware without code changes (ADR 0003). Called only through a client interface that doesn't depend on the provider (ADR 0005). Claude may also be used during the pilot (ADR 0012).
 - **Infrastructure:** Terraform (HCL) with the AWS provider, in `infra/`. State is stored remotely in S3 with state locking, never in the repo.
 
 **After the gate (provisional, ADR 0001):** FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16 (Docker locally, Amazon RDS in AWS), React + TypeScript (strict) frontend built with Vite and tested with Vitest (ADR 0013), and Docker Compose for local dev.
@@ -97,7 +97,7 @@ frontend/            after the gate: React app and frontend tests
 
 ## Conventions
 - **Python:** type hints everywhere; `ruff` clean.
-- **Pipeline (spike):** one module per stage (acquisition, extraction, canonicalization, retrieval, classification, evaluation), so failures can be traced to a stage (SiLab §10). Pydantic models are the schema source of truth (ADR 0009, proposed). Every output records the model, prompt version, run ID, and source locators (SiLab §4.7).
+- **Pipeline (spike):** one module per stage (acquisition, extraction, canonicalization, retrieval, classification, evaluation), so failures can be traced to a stage (SiLab §10). Pydantic models are the schema source of truth (ADR 0009). Every output records the model, prompt version, run ID, and source locators (SiLab §4.7).
 - **Config:** settings from environment variables (Pydantic Settings); `.env.example` documents every variable.
 - **After the gate:** FastAPI routers grouped by domain under `backend/app/api/`, with API routes versioned under `/api/v1`. Database schema changes go only through Alembic migrations, never by hand. Frontend API calls go in a dedicated client module, not scattered through components.
 
