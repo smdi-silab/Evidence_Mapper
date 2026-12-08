@@ -85,3 +85,28 @@ def import_all(env: HoldoutEnv, tmp: Path, *, replace: bool = True, **kw: Any) -
     path = export_all(env, tmp, **kw)
     args = ["import", str(path), "--set", env.set_id, "--pass", "1", "--annotator", "lead"]
     return cli(*args, *(["--replace"] if replace else []))
+
+
+def log_batch(env: HoldoutEnv, n: int, hours: float) -> Any:
+    return cli("batch-log", env.set_id, "--batch", str(n), "--hours", str(hours))
+
+
+def to_pass2(
+    env: HoldoutEnv, tmp: Path, *, flagged: set[str] = frozenset(), sentinel: str = ""
+) -> None:  # type: ignore[assignment]
+    """Batches of 10 and 10 (orders 1 to 20), one import, both batches logged, a stop at
+    `floor` (patched to 20 clusters by the caller), and the reference adopted."""
+    for args in ((10,), (10,)):
+        r = batch(env, *args)
+        assert r.exit_code == 0, r.output
+    r = import_all(env, tmp, flagged=flagged, sentinel=sentinel)
+    assert r.exit_code == 0, r.output
+    for n, h in ((1, 2.5), (2, 1.5)):
+        r = log_batch(env, n, h)
+        assert r.exit_code == 0, r.output
+    for args in (
+        ("stop", env.set_id, "--at", "floor"),
+        ("adopt", env.set_id, "--annotator", "lead"),
+    ):
+        r = cli(*args)
+        assert r.exit_code == 0, r.output

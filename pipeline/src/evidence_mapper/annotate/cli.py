@@ -38,7 +38,7 @@ from evidence_mapper.annotate.models import PairLabelRecord
 from evidence_mapper.config import Settings
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
-from evidence_mapper.split.text import SplitInputError, load_freeze, splits_dir
+from evidence_mapper.split.text import SplitInputError, load_freeze, sha256_file, splits_dir
 
 logger = logging.getLogger(__name__)
 
@@ -388,6 +388,110 @@ def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
     typer.echo(f"Wrote {paths[-1]} (committed: hashes and counts)")
 
 
+@annotate_app.command("adopt")
+def adopt_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    annotator: Annotated[str, typer.Option(callback=_annotator, help="The annotator.")],
+) -> None:
+    """Holdout: make the one annotator's pass 1 labels the reference set (FR-14).
+
+    No adjudication between people (design v1 §4 step 6). Rerun after each batch's import.
+    Writes data/annotations/holdout/<set-id>/adjudicated/ (local) and
+    data/manifests/annotation/<set-id>/adoption.json (committed: hashes and counts).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "adopt")
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        paths = adj_mod.adopt(data_dir, set_id, annotator, [t.comment_id for t in manifest.tasks])
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate adopt: set %s, %d tasks", set_id, len(manifest.tasks))
+    typer.echo(f"Reference set from {annotator}: {len(manifest.tasks)} tasks")
+    for p in paths[:-1]:
+        typer.echo(f"Wrote {p} (local only)")
+    typer.echo(f"Wrote {paths[-1]} (committed: hashes and counts)")
+
+
+@annotate_app.command("batch-log")
+def batch_log_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    batch: Annotated[int, typer.Option("--batch", min=1, help="Batch number.")],
+    hours: Annotated[float, typer.Option("--hours", help="Hours spent on its pass 1.")],
+) -> None:
+    """Holdout: record the hours a batch's pass 1 took (FR-15; design v1 §4).
+
+    Hours are as the annotator reports them; Label Studio's time-open total is logged beside
+    them as a secondary figure. Re-logging a batch keeps the earlier value in its history.
+    Writes data/manifests/annotation/<set-id>/holdout-log.json (committed).
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "batch-log")
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        names = adj_mod.pass1_annotators(data_dir, set_id)
+        if len(names) != 1:
+            raise AnnotateError(
+                f"The holdout has one annotator; pass 1 imports in {set_id}: "
+                + (", ".join(names) or "none")
+            )
+        entry = ls_import.load_import_manifest(data_dir, set_id).imports[f"{names[0]}.pass1"]
+        lead_times = {str(t["comment_id"]): t.get("lead_time") for t in entry.timing}
+        kinds: dict[str, tuple[int, int]] = {}
+        for o in adj_mod.load_raw(data_dir, set_id, names[0]).occurrences:
+            c_, r_ = kinds.get(o.comment_id, (0, 0))
+            kinds[o.comment_id] = (c_ + (o.kind == "claim"), r_ + (o.kind == "recommendation"))
+        log = holdout_mod.load_log(data_dir, set_id)
+        logged = holdout_mod.log_batch(
+            log, manifest, batch, hours, kinds=kinds, lead_times=lead_times
+        )
+        path = holdout_mod.write_log(data_dir, log)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate batch-log: set %s, batch %d", set_id, batch)
+    typer.echo(
+        f"Batch {batch} (orders {logged.first_order} to {logged.last_order}): {hours} hours, "
+        f"{logged.page_equivalents} page-equivalents, {logged.claims} claims, "
+        f"{logged.recommendations} recommendations"
+    )
+    if logged.last_order >= holdout_mod.CHECK_ORDER and not log.stops:
+        typer.echo(
+            f"This batch reaches order {holdout_mod.CHECK_ORDER}: run `annotate timing`, then "
+            "pick a stop with `annotate stop` (from time alone)"
+        )
+    typer.echo(f"Wrote {path} (committed: hours and counts)")
+
+
+@annotate_app.command("stop")
+def stop_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    at: Annotated[str, typer.Option("--at", help="floor (30), target (75) or ceiling (100).")],
+) -> None:
+    """Holdout: record the stopping point (FR-15; design v1 §4).
+
+    Only after the batch that reaches order 20 is logged; it can be lowered later, never
+    raised, and never set below the clusters already built. Pick it from time alone: no model
+    output or score.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "stop")
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        log = holdout_mod.load_log(data_dir, set_id)
+        record = holdout_mod.record_stop(log, manifest, at)
+        path = holdout_mod.write_log(data_dir, log)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate stop: set %s, %s", set_id, at)
+    typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters). Wrote {path}")
+
+
 @annotate_app.command("groups")
 def groups_command(
     ctx: typer.Context,
@@ -402,11 +506,28 @@ def groups_command(
     First run: every adjudicated occurrence in its own group, in
     data/manifests/annotation/<set-id>/groups.json (IDs only; commit it). Later runs validate
     the proposer's edits and fill in group IDs. Writes a local page of statements by group.
+
+    Holdout (FR-17): only once pass 1 has reached the recorded stop and the reference set is
+    adopted. The groups file, the flags file and the review template stay in the gitignored
+    data/annotations/holdout/<set-id>/; their hashes go to the holdout log.
     """
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
+    holdout = is_holdout(set_id)
+    flag_problems: list[str] = []
     try:
-        tasks_mod.load_task_manifest(data_dir, set_id)
+        manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        if holdout:
+            stop = holdout_mod.load_log(data_dir, set_id).current_stop()
+            if stop is None or len(manifest.tasks) < stop:
+                raise AnnotateError(
+                    f"Pass 2 starts once pass 1 reaches the recorded stop: {len(manifest.tasks)} "
+                    f"clusters built, stop {stop if stop is not None else 'not recorded'}"
+                )
+            if not adj_mod.adoption_current(data_dir, set_id):
+                raise AnnotateError(
+                    "The reference set isn't adopted from the latest import: run `annotate adopt`"
+                )
         occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
         existing = groups_mod.load_groups(data_dir, set_id)
         if existing is None:
@@ -424,6 +545,15 @@ def groups_command(
         page = groups_mod.page_path(data_dir, set_id)
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(groups_mod.render_page(gf, occurrences), encoding="utf-8")
+        if holdout:
+            ff = groups_mod.load_flags(data_dir, set_id) or groups_mod.FlagsFile(set_id=set_id)
+            flag_problems = groups_mod.flags_problems(ff, gf, occurrences)
+            flags = groups_mod.write_flags(data_dir, ff)
+            review = groups_mod.write_review(
+                data_dir,
+                groups_mod.review_template(gf, groups_mod.load_review(data_dir, set_id)),
+            )
+            _log_files(data_dir, set_id, [path, flags, review])
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
     multi = sum(len(g.members) > 1 for g in gf.groups)
@@ -432,8 +562,69 @@ def groups_command(
         f"{len(occurrences)} occurrences in {len(gf.groups)} groups ({multi} with two or more); "
         f"reviewed: {'yes' if groups_mod.is_reviewed(gf) else 'no'}"
     )
-    typer.echo(f"Wrote {path} (committed: IDs only)")
+    if holdout:
+        flagged = sum(o.flagged for o in occurrences)
+        typer.echo(f"Flagged occurrences: {flagged}; flag problems: {len(flag_problems)}")
+        for p in flag_problems:
+            typer.echo(f"  {p}")
+        typer.echo(f"Wrote {path}, {flags} and {review} (local only; hashes in the holdout log)")
+    else:
+        typer.echo(f"Wrote {path} (committed: IDs only)")
     typer.echo(f"Wrote {page} (local only: holds statements)")
+
+
+def _log_files(data_dir: Path, set_id: str, paths: list[Path]) -> None:
+    log = holdout_mod.load_log(data_dir, set_id)
+    log.files.update({p.name: sha256_file(p) for p in paths})
+    holdout_mod.write_log(data_dir, log)
+
+
+@annotate_app.command("groups-review")
+def groups_review_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    reviewer: Annotated[str, typer.Option(callback=_annotator, help="Reviewer's name.")],
+) -> None:
+    """Holdout: record the positive review of pass 2 (FR-17; design v1 §4).
+
+    Needs a decision (kept or changed) and a reason for every group with two or more members
+    in data/annotations/holdout/<set-id>/groups-review.json, and a flags file in which every
+    flagged occurrence is paired or dismissed. The reviewer may be the proposer. Editing the
+    groups afterwards voids the review.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "groups-review")
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+        gf = groups_mod.checked(data_dir, set_id, occurrences)
+        ff = groups_mod.load_flags(data_dir, set_id)
+        rf = groups_mod.load_review(data_dir, set_id)
+        if ff is None or rf is None:
+            raise AnnotateError("No flags or review file: run `annotate groups` first")
+        found = groups_mod.flags_problems(ff, gf, occurrences) + groups_mod.review_problems(rf, gf)
+        if found:
+            raise AnnotateError("Review refused:\n  " + "\n  ".join(found))
+        gf = gf.model_copy(
+            update={
+                "reviewer": reviewer,
+                "reviewed_groups_sha256": groups_mod.groups_hash(gf.groups),
+            }
+        )
+        path = groups_mod.write_groups(data_dir, gf)
+        flags, review = (
+            groups_mod.flags_path(data_dir, set_id),
+            groups_mod.review_path(data_dir, set_id),
+        )
+        _log_files(data_dir, set_id, [path, flags, review])
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    changed = sum(e.decision == "changed" for e in rf.entries)
+    logger.info("annotate groups-review: set %s, %d entries", set_id, len(rf.entries))
+    typer.echo(
+        f"Reviewed by {reviewer}: {len(rf.entries)} groups with two or more members "
+        f"({changed} changed); {len(ff.pairs)} flagged pairs, {len(ff.dismissed)} dismissed"
+    )
 
 
 @annotate_app.command("groups-signoff")

@@ -283,3 +283,260 @@ def test_dev_records_have_no_holdout_fields(ann_env: object, tmp_path: Path) -> 
         for line in path.read_text().splitlines():
             rec = json.loads(line)
             assert "rubric_sha256" not in rec and "flagged" not in rec
+
+
+# AC-17: adopt; AC-18: pass 2 review; AC-19: stop (T19 to T21)
+
+SMALL_STOPS = {"floor": 20, "target": 22, "ceiling": 25}
+
+
+@pytest.fixture
+def small_stops(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixture has 25 marked clusters, so the stops are scaled down for pass 2 tests."""
+    monkeypatch.setattr(holdout_mod, "STOPS", SMALL_STOPS)
+
+
+def _groups_file(env: HoldoutEnv) -> Path:
+    from evidence_mapper.annotate import groups as groups_mod
+
+    return groups_mod.groups_path(env.data_dir, env.set_id)
+
+
+def test_ac17_adopt_reference_equals_raw_and_raw_unchanged(
+    holdout_env: HoldoutEnv, tmp_path: Path
+) -> None:
+    import holdout_flow as hf
+
+    from evidence_mapper.annotate import adjudicate as adj_mod
+    from evidence_mapper.annotate import ls_import
+
+    env = holdout_env
+    assert hf.batch(env, 3).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    raw = {
+        k: ls_import.raw_path(env.data_dir, env.set_id, "lead", 1, k).read_bytes()
+        for k in ls_import.RECORD_FILES
+    }
+    r = hf.cli("adopt", env.set_id, "--annotator", "lead")
+    assert r.exit_code == 0, r.output
+    for k in ls_import.RECORD_FILES:
+        assert ls_import.raw_path(env.data_dir, env.set_id, "lead", 1, k).read_bytes() == raw[k]
+        ref = adj_mod.adjudicated_path(env.data_dir, env.set_id, k).read_text().splitlines()
+        src = raw[k].decode().splitlines()
+        assert len(ref) == len(src)
+        for a, b in zip(ref, src, strict=True):
+            ra, rb = json.loads(a), json.loads(b)
+            assert ra["annotator"] == "reference" and rb["annotator"] == "lead"
+            assert {**ra, "annotator": "lead"} == rb
+    summary = json.loads(adj_mod.adoption_path(env.data_dir, env.set_id).read_text())
+    assert summary["occurrences"] == 6 and summary["claims"] == 3
+    assert adj_mod.adoption_current(env.data_dir, env.set_id)
+
+
+@pytest.mark.parametrize("problem", ["two-annotators", "missing-task", "after-groups"])
+def test_ac17_adopt_refusals(
+    holdout_env: HoldoutEnv,
+    tmp_path: Path,
+    small_stops: None,
+    problem: str,
+) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    if problem == "after-groups":
+        hf.to_pass2(env, tmp_path)
+        assert hf.cli("groups", env.set_id, "--proposer", "lead").exit_code == 0
+    else:
+        assert hf.batch(env, 3).exit_code == 0
+        assert hf.import_all(env, tmp_path).exit_code == 0
+        if problem == "two-annotators":
+            export = hf.export_all(env, tmp_path, name="other")
+            args = ("import", str(export), "--set", env.set_id, "--pass", "1")
+            assert hf.cli(*args, "--annotator", "other").exit_code == 0
+        else:
+            assert hf.batch(env, 2).exit_code == 0
+    r = hf.cli("adopt", env.set_id, "--annotator", "lead")
+    assert r.exit_code != 0
+    expected = {
+        "two-annotators": "other",
+        "missing-task": "no import",
+        "after-groups": "Pass 2 has started",
+    }[problem]
+    assert expected in r.output
+
+
+def test_holdout_import_locked_once_groups_exist(
+    holdout_env: HoldoutEnv, tmp_path: Path, small_stops: None
+) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    hf.to_pass2(env, tmp_path)
+    assert hf.cli("groups", env.set_id, "--proposer", "lead").exit_code == 0
+    r = hf.import_all(env, tmp_path, sentinel="changed")
+    assert r.exit_code != 0 and "locked" in r.output
+
+
+def test_pass2_refused_before_stop_and_adoption(
+    holdout_env: HoldoutEnv, tmp_path: Path, small_stops: None
+) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 10).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    assert hf.cli("adopt", env.set_id, "--annotator", "lead").exit_code == 0
+    r = hf.cli("groups", env.set_id, "--proposer", "lead")
+    assert r.exit_code != 0 and "recorded stop" in r.output
+    assert not _groups_file(env).exists()
+
+
+def _merge_claims(env: HoldoutEnv, pairs: list[tuple[int, int]]) -> None:
+    """Merge the claim groups of the given comment pairs (by 0-based rep index)."""
+    from evidence_mapper.annotate import adjudicate as adj_mod
+
+    path = _groups_file(env)
+    gf = json.loads(path.read_text())
+    occ = {
+        o.occurrence_id: o for o in adj_mod.load_adjudicated_occurrences(env.data_dir, env.set_id)
+    }
+    by_comment = {occ[g["members"][0]].comment_id: g for g in gf["groups"] if g["kind"] == "claim"}
+    for i, j in pairs:
+        a, b = by_comment[env.reps[i]], by_comment[env.reps[j]]
+        a["members"] += b["members"]
+        gf["groups"].remove(b)
+    path.write_text(json.dumps(gf))
+
+
+def test_ac18_review_must_cover_every_multi_member_group(
+    holdout_env: HoldoutEnv, tmp_path: Path, small_stops: None
+) -> None:
+    import holdout_flow as hf
+
+    from evidence_mapper.annotate import groups as groups_mod
+
+    env = holdout_env
+    hf.to_pass2(env, tmp_path)
+    assert hf.cli("groups", env.set_id, "--proposer", "lead").exit_code == 0
+    _merge_claims(env, [(0, 1), (2, 3), (4, 5)])
+    r = hf.cli("groups", env.set_id)
+    assert r.exit_code == 0, r.output
+    rf = groups_mod.load_review(env.data_dir, env.set_id)
+    assert rf is not None and len(rf.entries) == 3
+    for e in rf.entries[:2]:
+        e.decision, e.reason = "kept", "Same claim."
+    groups_mod.write_review(env.data_dir, rf)
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
+    assert r.exit_code != 0 and rf.entries[2].group_id in r.output
+    rf.entries[2].decision, rf.entries[2].reason = "changed", "Split a member out, then kept."
+    groups_mod.write_review(env.data_dir, rf)
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")  # proposer reviews
+    assert r.exit_code == 0, r.output
+    gf = groups_mod.load_groups(env.data_dir, env.set_id)
+    assert gf is not None and groups_mod.is_reviewed(gf) and gf.reviewer == "lead"
+    log = holdout_mod.load_log(env.data_dir, env.set_id)
+    assert set(log.files) == {"groups.json", "flags.json", "groups-review.json"}
+    # Editing the groups afterwards clears the review.
+    _merge_claims(env, [(6, 7)])
+    r = hf.cli("groups", env.set_id)
+    assert r.exit_code == 0 and "cleared" in r.output
+
+
+def test_ac18_unresolved_flag_refused(
+    holdout_env: HoldoutEnv, tmp_path: Path, small_stops: None
+) -> None:
+    import holdout_flow as hf
+
+    from evidence_mapper.annotate import adjudicate as adj_mod
+    from evidence_mapper.annotate import groups as groups_mod
+
+    env = holdout_env
+    hf.to_pass2(env, tmp_path, flagged={env.reps[0]})
+    r = hf.cli("groups", env.set_id, "--proposer", "lead")
+    assert r.exit_code == 0 and "flag problems: 1" in r.output
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
+    assert r.exit_code != 0 and "is flagged" in r.output
+    occ = adj_mod.load_adjudicated_occurrences(env.data_dir, env.set_id)
+    flagged = next(o for o in occ if o.flagged)
+    gf = groups_mod.load_groups(env.data_dir, env.set_id)
+    assert gf is not None
+    own = next(g.group_id for g in gf.groups if flagged.occurrence_id in g.members)
+    other = next(g.group_id for g in gf.groups if g.group_id != own and g.kind == "claim")
+    ff = groups_mod.FlagsFile(
+        set_id=env.set_id, pairs=[groups_mod.FlagPair(a=str(own), b=str(other))]
+    )
+    groups_mod.write_flags(env.data_dir, ff)
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
+    assert r.exit_code == 0, r.output  # no multi-member groups, flag resolved
+
+
+def test_ac18_dev_signoff_still_refuses_proposer(ann_env: object, tmp_path: Path) -> None:
+    from annotate_flow import adjudicated, cli
+
+    sid = adjudicated(ann_env, tmp_path)  # type: ignore[arg-type]
+    assert cli("groups", sid, "--proposer", "ann-a").exit_code == 0
+    r = cli("groups-signoff", sid, "--reviewer", "ann-a")
+    assert r.exit_code != 0 and "proposer" in r.output
+    r = cli("groups-review", sid, "--reviewer", "ann-b")
+    assert r.exit_code != 0 and "holdout set only" in r.output
+
+
+def test_ac19_stop_before_order_20_refused(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 18).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    assert hf.log_batch(env, 1, 3.0).exit_code == 0
+    r = hf.cli("stop", env.set_id, "--at", "target")
+    assert r.exit_code != 0 and "order 20" in r.output
+    assert holdout_mod.load_log(env.data_dir, env.set_id).stops == []
+
+
+def test_ac19_stop_lowered_not_raised_and_logged(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 20).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    assert hf.log_batch(env, 1, 4.0).exit_code == 0
+    assert hf.cli("stop", env.set_id, "--at", "target").exit_code == 0
+    r = hf.cli("stop", env.set_id, "--at", "ceiling")
+    assert r.exit_code != 0 and "never raised" in r.output
+    assert hf.cli("stop", env.set_id, "--at", "floor").exit_code == 0
+    log = holdout_mod.load_log(env.data_dir, env.set_id)
+    assert [(s.at, s.clusters) for s in log.stops] == [("target", 75), ("floor", 30)]
+    assert log.current_stop() == 30
+
+
+def test_ac19_stop_below_built_refused(
+    holdout_env: HoldoutEnv, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    monkeypatch.setattr(holdout_mod, "STOPS", {"floor": 15, "target": 22, "ceiling": 25})
+    assert hf.batch(env, 20).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    assert hf.log_batch(env, 1, 4.0).exit_code == 0
+    r = hf.cli("stop", env.set_id, "--at", "floor")
+    assert r.exit_code != 0 and "below them" in r.output
+
+
+def test_batch_log_records_counts_and_history(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 4).exit_code == 0
+    r = hf.log_batch(env, 1, 1.0)
+    assert r.exit_code != 0 and "imports in" in r.output  # nothing imported yet
+    assert hf.import_all(env, tmp_path, lead=90.0).exit_code == 0
+    assert hf.batch(env, 2).exit_code == 0
+    r = hf.log_batch(env, 2, 1.0)
+    assert r.exit_code != 0 and "isn't imported" in r.output  # batch 2 not exported yet
+    assert hf.log_batch(env, 1, 1.0).exit_code == 0
+    assert hf.log_batch(env, 1, 1.25).exit_code == 0
+    b = holdout_mod.load_log(env.data_dir, env.set_id).batches[0]
+    assert (b.claims, b.recommendations, b.hours) == (4, 4, 1.25)
+    assert b.lead_time_seconds == 360.0 and b.lead_time_tasks == 4
+    assert [h.hours for h in b.history] == [1.0]

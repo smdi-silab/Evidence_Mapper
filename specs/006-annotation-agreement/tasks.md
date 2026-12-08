@@ -28,9 +28,9 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T16:** Fixture: 25 made-up holdout clusters. `tasks --holdout --next N` with batches in `tasks.json`, the limits and the first-batch requirements (covers FR-12, AC-14, AC-15)
 - [x] **T17:** `rubric_sha256` and `flagged` on records (left out when unset), the lock check in `tasks` and `import`, and the holdout import lock once groups exist. Dev byte-identity test (covers FR-13, AC-16)
 - [x] **T18:** Pass 1 `flag` field in `config.py`; regenerate and commit the pass 1 XML files (covers FR-2 for Q9, AC-6)
-- [ ] **T19:** `adopt` and `adoption.json` (covers FR-14, AC-17)
-- [ ] **T20:** Holdout groups file location, the flags file, the review template and `groups-review` (covers FR-17, AC-18)
-- [ ] **T21:** `holdout.py` log, `batch-log` and `stop` (covers FR-15, AC-19)
+- [x] **T19:** `adopt` and `adoption.json` (covers FR-14, AC-17)
+- [x] **T20:** Holdout groups file location, the flags file, the review template and `groups-review` (covers FR-17, AC-18)
+- [x] **T21:** `holdout.py` log, `batch-log` and `stop` (covers FR-15, AC-19)
 - [ ] **T22:** `timing` and `timing.md` (covers FR-16, AC-21)
 - [ ] **T23:** Privacy test across the holdout commands (covers FR-18, AC-22)
 - [ ] **T24:** Docs: holdout section in `docs/annotation-setup.md`, CLAUDE.md commands, `docs/architecture.md`, and the spec status set to Implemented for the amendment

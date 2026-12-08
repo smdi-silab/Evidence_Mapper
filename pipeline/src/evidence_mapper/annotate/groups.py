@@ -16,6 +16,7 @@ import html
 import json
 from collections import defaultdict
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -190,7 +191,8 @@ def render_page(gf: GroupsFile, occurrences: list[Occurrence]) -> str:
         for g in groups:
             rows = "".join(
                 f"<li>{e(occ[m].normalized_statement)} <span class=id>{e(m)} "
-                f"({e(occ[m].comment_id)})</span></li>"
+                f"({e(occ[m].comment_id)})</span>"
+                f"{' <b>[flagged]</b>' if occ[m].flagged else ''}</li>"
                 for m in g.members
                 if m in occ
             )
@@ -199,3 +201,128 @@ def render_page(gf: GroupsFile, occurrences: list[Occurrence]) -> str:
             )
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
+
+
+# Holdout pass 2: flagged pairs and the positive review (FR-17; spec Q9, Q10)
+
+
+class FlagPair(BaseModel):
+    a: str
+    b: str
+    note: str | None = None
+
+
+class FlagsFile(BaseModel):
+    """Gitignored (notes are free text). Pairs of group IDs the annotator flagged while
+    reading (design v1 §5.3 item 5), and flagged occurrences dismissed on reflection."""
+
+    set_id: str
+    pairs: list[FlagPair] = []
+    dismissed: list[str] = []
+
+
+class ReviewEntry(BaseModel):
+    group_id: str
+    decision: Literal["kept", "changed"] | None = None
+    reason: str | None = None
+
+
+class ReviewFile(BaseModel):
+    """Gitignored (reasons are free text). One entry per multi-member group: the positive
+    review at the end of pass 2 (design v1 §4)."""
+
+    set_id: str
+    entries: list[ReviewEntry]
+
+
+def flags_path(data_dir: Path, set_id: str) -> Path:
+    return annotations_dir(data_dir, set_id) / "flags.json"
+
+
+def review_path(data_dir: Path, set_id: str) -> Path:
+    return annotations_dir(data_dir, set_id) / "groups-review.json"
+
+
+def _load[M: BaseModel](path: Path, model: type[M], what: str) -> M | None:
+    if not path.is_file():
+        return None
+    try:
+        return model.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValueError as err:
+        raise AnnotateError(f"The {what} file is invalid: {err}") from None
+
+
+def load_flags(data_dir: Path, set_id: str) -> FlagsFile | None:
+    return _load(flags_path(data_dir, set_id), FlagsFile, "flags")
+
+
+def load_review(data_dir: Path, set_id: str) -> ReviewFile | None:
+    return _load(review_path(data_dir, set_id), ReviewFile, "review")
+
+
+def _write(path: Path, model: BaseModel) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(model.model_dump(mode="json"), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def write_flags(data_dir: Path, ff: FlagsFile) -> Path:
+    return _write(flags_path(data_dir, ff.set_id), ff)
+
+
+def write_review(data_dir: Path, rf: ReviewFile) -> Path:
+    return _write(review_path(data_dir, rf.set_id), rf)
+
+
+def flags_problems(ff: FlagsFile, gf: GroupsFile, occurrences: list[Occurrence]) -> list[str]:
+    """Both ends of each pair are groups in the file, and differ; every flagged occurrence's
+    group is in a pair, or the occurrence is dismissed, so no flag is lost (spec Q9)."""
+    out = []
+    of_member = {m: g.group_id for g in gf.groups for m in g.members}
+    groups = set(of_member.values())
+    in_pairs: set[str | None] = set()
+    for n, p in enumerate(ff.pairs, start=1):
+        for end in (p.a, p.b):
+            if end not in groups:
+                out.append(f"flag pair #{n}: {end} isn't a group in the groups file")
+        if p.a == p.b:
+            out.append(f"flag pair #{n}: both ends are {p.a}")
+        in_pairs |= {p.a, p.b}
+    flagged = {o.occurrence_id for o in occurrences if o.flagged}
+    for oid in ff.dismissed:
+        if oid not in flagged:
+            out.append(f"dismissed {oid} isn't a flagged occurrence")
+    for oid in sorted(flagged - set(ff.dismissed)):
+        if of_member.get(oid) not in in_pairs:
+            out.append(f"{oid} is flagged: put its group in a flag pair, or dismiss it")
+    return out
+
+
+def multi_member(gf: GroupsFile) -> list[str]:
+    return [str(g.group_id) for g in gf.groups if len(g.members) > 1]
+
+
+def review_template(gf: GroupsFile, old: ReviewFile | None) -> ReviewFile:
+    """One entry per multi-member group; decisions already made for a group ID are kept."""
+    kept = {e.group_id: e for e in old.entries} if old else {}
+    return ReviewFile(
+        set_id=gf.set_id,
+        entries=[kept.get(gid, ReviewEntry(group_id=gid)) for gid in multi_member(gf)],
+    )
+
+
+def review_problems(rf: ReviewFile, gf: GroupsFile) -> list[str]:
+    out = []
+    wanted = set(multi_member(gf))
+    have = {e.group_id: e for e in rf.entries}
+    for gid in sorted(wanted - set(have)):
+        out.append(f"{gid}: a group with two or more members has no review entry")
+    for gid, e in sorted(have.items()):
+        if gid not in wanted:
+            out.append(f"{gid}: not a group with two or more members in the groups file")
+        elif e.decision is None or not (e.reason or "").strip():
+            out.append(f"{gid}: needs a decision (kept or changed) and a reason")
+    return out

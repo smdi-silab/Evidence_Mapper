@@ -443,3 +443,91 @@ def render_page(
 
 def page_path(data_dir: Path, set_id: str) -> Path:
     return work_dir(data_dir, set_id) / "adjudication.html"
+
+
+# Holdout: one annotator's labels as the reference (FR-14)
+
+REFERENCE = "reference"
+
+
+def adoption_path(data_dir: Path, set_id: str) -> Path:
+    """Committed: which annotator's raw records became the reference, by hash."""
+    return manifests_dir(data_dir, set_id) / "adoption.json"
+
+
+def pass1_annotators(data_dir: Path, set_id: str) -> list[str]:
+    imports = ls_import.load_import_manifest(data_dir, set_id)
+    return sorted({e.annotator for e in imports.imports.values() if e.pass_no == 1})
+
+
+def adopt(data_dir: Path, set_id: str, annotator: str, task_ids: list[str]) -> list[Path]:
+    """Copy one annotator's raw pass 1 records to the adjudicated location, marked
+    `reference`, with no adjudication between people (design v1 §4 step 6). Raw records are
+    only read; their hashes are checked before and after.
+
+    Refuses: imports from more than one annotator, or none from this one; a task with no
+    import (a later batch not yet exported and imported); an existing groups file (pass 2
+    has started, so the reference is fixed)."""
+    from evidence_mapper.annotate.groups import groups_path  # import cycle: groups imports us
+
+    names = pass1_annotators(data_dir, set_id)
+    if names != [annotator]:
+        found = ", ".join(names) or "none"
+        raise AnnotateError(
+            f"Adopt needs pass 1 imports from {annotator} only; set {set_id} has: {found}"
+        )
+    if groups_path(data_dir, set_id).exists():
+        raise AnnotateError(f"Pass 2 has started for {set_id}: the reference set is fixed")
+    entry = ls_import.load_import_manifest(data_dir, set_id).imports[f"{annotator}.pass1"]
+    imported = {str(t.get("comment_id")) for t in entry.timing}
+    missing = [cid for cid in task_ids if cid not in imported]
+    if missing:
+        raise AnnotateError(
+            f"{len(missing)} built tasks have no import (first: {missing[0]}): export the "
+            "Label Studio project and run `annotate import --replace` first"
+        )
+    before = raw_hashes(data_dir, set_id, [annotator])
+    raw = load_raw(data_dir, set_id, annotator)
+    mark = {"annotator": REFERENCE}
+    files = {
+        "occurrences": ls_import.jsonl([o.model_copy(update=mark) for o in raw.occurrences]),
+        "evidence_links": ls_import.jsonl([e.model_copy(update=mark) for e in raw.evidence_links]),
+        "premise_links": ls_import.jsonl([p.model_copy(update=mark) for p in raw.premise_links]),
+    }
+    paths = []
+    for kind, content in files.items():
+        p = adjudicated_path(data_dir, set_id, kind)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        paths.append(p)
+    if raw_hashes(data_dir, set_id, [annotator]) != before:
+        raise AnnotateError("Raw records changed during adoption")  # never expected
+    summary = {
+        "set_id": set_id,
+        "annotator": annotator,
+        "raw_sha256": before,
+        "reference_sha256": {
+            p.name: sha256_bytes(files[k].encode("utf-8"))
+            for k, p in zip(files, paths, strict=True)
+        },
+        "tasks": len(task_ids),
+        "occurrences": len(raw.occurrences),
+        "claims": sum(o.kind == Kind.claim for o in raw.occurrences),
+        "recommendations": sum(o.kind == Kind.recommendation for o in raw.occurrences),
+        "evidence_links": len(raw.evidence_links),
+        "premise_links": len(raw.premise_links),
+        "flagged": sum(o.flagged for o in raw.occurrences),
+    }
+    sp = adoption_path(data_dir, set_id)
+    sp.parent.mkdir(parents=True, exist_ok=True)
+    sp.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return [*paths, sp]
+
+
+def adoption_current(data_dir: Path, set_id: str) -> bool:
+    """True when the reference set was adopted from the raw records as they are now."""
+    sp = adoption_path(data_dir, set_id)
+    if not sp.is_file():
+        return False
+    summary = json.loads(sp.read_text(encoding="utf-8"))
+    return summary["raw_sha256"] == raw_hashes(data_dir, set_id, [summary["annotator"]])
