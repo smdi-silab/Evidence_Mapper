@@ -149,3 +149,5 @@ Set `EPA-HQ-OW-2023-0222.v1.task10d`: eight short dev comments chosen **for over
     - whether a reported source ("the utility told me X") covers claims split out of X.
 
 **Status of the pilot (2026-12-04).** Four rounds, 23 dev comments, all by Claude. The spec 006 tooling ran end to end every time with no manual step. Rubric v0.4's decisions are confirmed. Before v1 is frozen: settle finding 22's purpose-clause rule and the finding 24 items, then freeze the rubric and issue list before any holdout annotation (§5). Agreement between people (A-05, timing) is still unmeasured; ADR 0018 leaves that to a later human round.
+
+**Rubric v1 frozen (2026-12-08, lead; [ADR 0019](../../docs/decisions/0019-freeze-rubric-v1-without-human-agreement.md)).** Finding 22's purpose-clause rule was adopted (rubric §2.6). The finding 24 items are listed in rubric §5 as known open items. Agreement between people and annotation timing are not measured in the spike.

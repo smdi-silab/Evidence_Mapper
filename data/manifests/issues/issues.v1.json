@@ -1,0 +1,71 @@
+{
+  "version": "v1",
+  "source": "Frozen with rubric v1 on 2026-12-08 (TX-05, ADR 0019); the issues are those of v0.3, unchanged. v0.3: Revision of v0.2 after the third task 10 round (spike 001 finding 20): adds ISS-EFFECTS for effects of the rule on water quality, the ecosystem, public health and recreation, which had no issue. Otherwise as v0.2: Revision of v0.1 after the second task 10 round (spike 001 findings 13, 15): ISS-IMPL takes effluent limits for oxygen-demanding pollutants (ammonia, nitrogen) and their basis, and plants' own loads and performance; ISS-LEGAL takes requests for additional review or comment time. Otherwise as v0.1: Revision of v0 after the task 10 pilot (spike 001, ADR 0018): ISS-OVERALL now takes every recommendation about finalizing, withdrawing, delaying or reconsidering the rule or a part of it, so that opposing recommendations share an issue and get paired; tie-breaks for SPECIES/USE/ATTAIN, DATA/ATTAIN and JURIS/LEGAL; ISS-EJ needs explicitly identified communities. Seeded from the preamble of EPA-HQ-OW-2023-0222-0001. Drafted by Claude Code at the lead's request, 2026-12-04; no comment text in the file. Freeze before holdout annotation (TX-05). UNMAPPED is always available.",
+  "issues": [
+    {
+      "id": "ISS-OVERALL",
+      "label": "Decision on the rule",
+      "definition": "Recommendations about whether, when or in what form EPA should finalize the rule or a part of it: finalize, finalize the most protective version, don't finalize, withdraw, reconsider, delay or stop delaying; and claims about the rule as a whole. Use it as the primary issue for these even when they name a part (the criteria, the designated use); put that part in the secondary issue. A recommendation to change a part's content (set a different value, add a season, extend a schedule) takes that part's issue instead."
+    },
+    {
+      "id": "ISS-USE",
+      "label": "Designated use (propagation)",
+      "definition": "Whether Zones 3, 4 and upper 5 (river miles 108.4 to 70.0) should carry an aquatic life use that includes propagation, and which waters it covers (preamble III.D, III.E, IV.A, IV.B). Whether the use can be attained goes to ISS-ATTAIN. Whether sturgeon already propagate there goes to ISS-SPECIES."
+    },
+    {
+      "id": "ISS-CRITERIA",
+      "label": "Dissolved oxygen criteria: values and derivation",
+      "definition": "What the proposed criteria are and how EPA derived them: the 66% and 74% saturation magnitudes, daily-average duration, exceedance frequencies, the three seasons and their dates, percent saturation versus mg/L, the ecological modeling behind the values, and the alternatives EPA considered (IV.C)."
+    },
+    {
+      "id": "ISS-SPECIES",
+      "label": "Species and life stages protected",
+      "definition": "Which species and life stages the standards protect, their status and what they need: Atlantic and shortnose sturgeon (including whether they already spawn or thrive in the zones), other oxygen-sensitive fish, and Endangered Species Act consultation (III.B.2, V). Whether the zones should carry the propagation use goes to ISS-USE; whether the criteria can be met goes to ISS-ATTAIN."
+    },
+    {
+      "id": "ISS-ATTAIN",
+      "label": "Attainability",
+      "definition": "Whether the use and criteria can be met in the river from now on, and what limits that: causes of low oxygen, natural or background conditions, temperature, and the basin commission's attainability analysis (III.B.1, III.B.3). Past trends in water quality and what caused them go to ISS-DATA."
+    },
+    {
+      "id": "ISS-ASSESS",
+      "label": "Assessing attainment",
+      "definition": "How attainment would be judged in the river: where and how often oxygen is measured, how exceedances are counted, and impaired-waters listing under CWA 303(d)/305(b) (VIII.C). What the criteria values are goes to ISS-CRITERIA."
+    },
+    {
+      "id": "ISS-DATA",
+      "label": "Data, modeling and monitoring of river conditions",
+      "definition": "Data and models of the river's oxygen and water quality: past trends and their causes, the water-quality and eutrophication models, and the adequacy of monitoring (III.B.3). The ecological modeling behind the criteria values goes to ISS-CRITERIA; whether the criteria can be met in future goes to ISS-ATTAIN."
+    },
+    {
+      "id": "ISS-JURIS",
+      "label": "States and the basin commission",
+      "definition": "The relationship of the federal standards to the Delaware River Basin Commission's and the states' own standards, studies and rulemakings, including the pace and handling of their process, and the conditions under which EPA would not promulgate or would withdraw (III.C, VII). Whether EPA has, or properly used, its authority (including the Administrator's Determination) goes to ISS-LEGAL."
+    },
+    {
+      "id": "ISS-IMPL",
+      "label": "Implementation and compliance schedules",
+      "definition": "How the standards would be put into effect: NPDES permit limits, compliance schedules, variances, treatment upgrades and their timing, and other implementation mechanisms (VIII.A, VIII.B). This includes effluent limits for oxygen-demanding pollutants (ammonia, nitrogen) and the basis for them, and treatment plants' own loads and performance. What they cost goes to ISS-COST; data and models of the river itself go to ISS-DATA."
+    },
+    {
+      "id": "ISS-EFFECTS",
+      "label": "Environmental and public effects",
+      "definition": "Effects of the rule, or of not adopting it, on water quality in general, the wider ecosystem, public health and recreation on the river. Effects on the protected species and life stages go to ISS-SPECIES; costs and economic benefits go to ISS-COST; effects on communities identified as overburdened go to ISS-EJ. Whether the criteria can be met goes to ISS-ATTAIN."
+    },
+    {
+      "id": "ISS-COST",
+      "label": "Costs, benefits and economic effects",
+      "definition": "Costs of compliance (for example wastewater treatment plant upgrades), who pays (utilities, ratepayers), affordability, and the benefits and economic analysis (IX). Requests to weigh costs before acting take ISS-COST."
+    },
+    {
+      "id": "ISS-EJ",
+      "label": "Environmental justice and community effects",
+      "definition": "Effects on communities the comment explicitly identifies as overburdened, low-income, minority or environmental justice communities, including health, access to the river, and how costs or benefits fall on them (X.J). A mention of \"communities\" or \"households\" alone isn't enough: use ISS-COST or the issue the statement is about."
+    },
+    {
+      "id": "ISS-LEGAL",
+      "label": "Legal authority and procedure",
+      "definition": "Whether EPA has, or properly used, its authority under the Clean Water Act, including the Administrator's Determination and cooperative federalism; the comment period and hearings, including requests for additional review or comment time; and the statutory and executive order reviews other than environmental justice (III.A, I, X.A to X.I). How the federal action relates to the basin commission's or states' own process goes to ISS-JURIS."
+    }
+  ]
+}

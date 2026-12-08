@@ -1,7 +1,7 @@
-# Annotation rubric v0: Argument Relationship Feasibility Spike
+# Annotation rubric v1: Argument Relationship Feasibility Spike
 
-- **Status:** Draft v0.4, revised after the third Task 10 round (spike 001, findings 17–21). Drafted by Claude Code at the lead's request; the v0.2 to v0.4 decisions in §8 were confirmed by the lead on 2026-12-04. Becomes v1 after a further dev round and is then frozen before any holdout annotation.
-- **Date:** 2026-12-04 (v0.2 to v0.4); 2026-12-01 (v0)
+- **Status:** Frozen v1, 2026-12-08, by the lead's decision (ADR 0019). Revised from Draft v0.4 by adding the purpose-clause rule (§2.6). From here on it changes only on dev evidence, under §5; every holdout annotation uses v1.
+- **Date:** 2026-12-08 (v1, frozen); 2026-12-04 (v0.2 to v0.4); 2026-12-01 (v0)
 - **Docket:** EPA-HQ-OW-2023-0222, *Water Quality Standards to Protect Aquatic Life in the Delaware River*; freeze `EPA-HQ-OW-2023-0222.v1` (ADR 0016). Retargeted 2026-12-01 from EPA-HQ-OW-2017-0010 (ADR 0015, superseded)
 - **Register:** captures AM-01, AM-02 (annotation side), DS-03, TX-01, TX-02, TX-03, TX-04, TX-05, TX-07. Scoring is in [`experiment-design.md`](experiment-design.md).
 - **Depends on:** AM-01, DS-03, TX-01 to TX-05, TX-07 and ADR 0010, all Decided or Accepted by the lead on 2026-12-01 together with the decisions in §8.
@@ -132,7 +132,7 @@ A claim that implies a recommendation is still only a claim. Add the recommendat
   - **Source phrases** (v0.4): keep "based on X" or "according to X" in the span when X names the data, method or source (it sets `measurement_basis`, or is cited evidence, §2.10). Leave it out only when it is a vague appeal ("based on what everyone knows").
   - **Frames that carry a negation** (v0.3): if leaving the frame out would reverse the meaning ("We don't accept that X", "It is not true that X"), keep the frame in the span, and normalize as "[not] X" (§2.5).
   - **Bare support** (v0.3): in "I support the rule", the whole sentence is the span; the self-reference stays, because nothing is left without it.
-- **Keep in**: hedges and modal words ("may", "likely", "must"), because they set `modality`; and purpose or condition clauses attached to the action ("…at a level that protects juvenile sturgeon", "…before committing major funds"), because they qualify it.
+- **Keep in**: hedges and modal words ("may", "likely", "must"), because they set `modality`; and purpose or condition clauses attached to the action ("…at a level that protects juvenile sturgeon", "…before committing major funds"), because they qualify it. A purpose clause stays in the span and the normalized statement, but it isn't recorded as scope (§2.6, v1).
 - When a qualifier sits elsewhere (another sentence or paragraph), keep the main span tight and record the qualifier's location in that scope field's `span` (§2.6).
 - Don't fix typos. The span is verbatim.
 - An occurrence spanning two pages gets two locators, one per page.
@@ -164,6 +164,12 @@ Six fixed fields. Each holds a value, a status and, when explicit text is elsewh
 - `inferred`: you're confident from context but it isn't stated. Explain in `notes` when it isn't obvious.
 - `unknown`: not stated and not confidently inferable. **Never guess to fill a field** (SiLab §4.7). Docket defaults (§1.2) aren't recorded: leave the field `unknown`.
 
+**Purpose clauses aren't scope** (v1). Scope fields record whom, where, when and under what conditions a claim or request applies. A clause that gives the **aim** of an action ("…to make sure the fish have enough oxygen", "…so that the river can support spawning", "…in order to protect sturgeon") says why, not to whom or where: keep it in the span and the normalized statement, and leave it out of `population`, `geography` and the other fields. In "EPA should finalize the criteria to protect sturgeon", `population` is `unknown`, not "sturgeon".
+
+- **When the aim is a real limit**, it is scope. If the comment means the action applies only there or only to them ("set a stricter criterion where sturgeon spawn", "exempt plants that serve fewer than 10,000 people"), record it in `geography`, `population` or `condition` as usual.
+- **Test:** remove the clause. If the request or claim now covers more places, people, times or cases, the clause was scope. If it covers the same ones and only the reason is gone, it was a purpose clause.
+- This is the pass 1 counterpart of §4.2's rule that attached rationales and rebuttals aren't scope (decision 18). It keeps two requests for the same action from failing §3.1 rule 4 only because one states its aim (spike 001 finding 22).
+
 ### 2.7 Recommendation structure
 
 For each recommendation, also record `action` (finalize, withdraw, approve, revise, extend, exempt, fund, study…), `target` (the provision, criterion or program the action applies to) and `actor` (default EPA). Each carries the same explicit, inferred or unknown status.
@@ -189,7 +195,7 @@ Tag each occurrence with **one primary issue** from the frozen issue list, and o
 
 The issue list is seeded from the proposed rule's preamble headings, refined on dev comments, and **frozen before holdout annotation**. EPA's response-to-comments document (-0839, A-06) is used only as a check on the seed list's coverage, never as a source of labels. Illustrative shape only: the designated use (propagation); criteria values and derivation; species and life stages protected; attainability; assessment (magnitude, duration, frequency); relationship to the basin commission's and states' rules; costs and economic effects; legal authority and procedure; data, modeling and monitoring; implementation and compliance schedules.
 
-**Issue list v0.3** (2026-12-04, revised after the third Task 10 round; source of truth: `data/manifests/issues/issues.v0.3.json`, which this table copies; earlier versions are kept for the sets annotated with them). Label Studio shows only the ID, with the label on hover, so keep this table open while labeling. Where two issues seem to fit, the definitions say which one wins; if neither fits, use `UNMAPPED`.
+**Issue list v1** (frozen 2026-12-08 with the rubric, TX-05; source of truth: `data/manifests/issues/issues.v1.json`, which this table copies; its issues are those of v0.3; earlier versions are kept for the sets annotated with them). Label Studio shows only the ID, with the label on hover, so keep this table open while labeling. Where two issues seem to fit, the definitions say which one wins; if neither fits, use `UNMAPPED`.
 
 | ID | Label | Definition |
 |---|---|---|
@@ -254,7 +260,7 @@ All of the following must hold:
 1. **Same kind** (claim or recommendation).
 2. **Same proposition or action**, regardless of wording, emphasis or tone.
 3. **Same polarity and modality** ("must" ≠ "should"; "will cost" ≠ "could cost").
-4. **Same scope on all six fields.** A field that is `unknown` in one and explicit in the other is a **scope difference**, so the pair is **not** equivalent. The one exception is when the explicit value only states the docket default (§1.2).
+4. **Same scope on all six fields.** A field that is `unknown` in one and explicit in the other is a **scope difference**, so the pair is **not** equivalent. The one exception is when the explicit value only states the docket default (§1.2). A purpose clause isn't scope (§2.6, v1), so stating an aim never blocks a merge.
 5. **Same quantity**, after converting units: 25 µg/L = 0.025 mg/L. Different denominators are different quantities: $50 per household per year ≠ $50 million in total.
 
 Premises, cited evidence and the commenter's identity **don't matter**. Two recommendations to withdraw the rule are equivalent even if one cites cost and the other cites science (SiLab §7.8).
@@ -379,6 +385,16 @@ These look like conflicts or equivalents and usually aren't (SiLab §7.5, §7.8)
 - **Adjudication.** The two annotators discuss each disagreement and record the result, its reason and who decided. If they can't agree, the lead decides or the item becomes `INDETERMINATE`. Raw annotations are kept alongside adjudicated ones (SiLab §7.9).
 - **Rubric changes.** Every change gets an entry in the change log (§7) with its date, reason, and the dev comments that prompted it. **After v1 is frozen, the rubric changes only on dev evidence.** A change prompted by a holdout comment means re-annotating every holdout comment it affects, recorded in the contamination log.
 
+- **Known open items in v1** (spike 001 finding 24). v1 has no specific rule for these. Annotate by the general rules, set `uncertain`, say which item it is in `notes`, and let adjudication decide:
+  - evaluative "it is unfair to X" or "it makes no sense to X": a claim unless it asks someone to act (§2.2 test);
+  - a "they" with no clear referent as a recommendation's actor: `unknown` (§2.1);
+  - claims unrelated to the rule (foreign policy, general value judgments): annotate as `UNMAPPED` claims only if assessable (§2.1), otherwise skip;
+  - rhetorical questions that assert a claim rather than request an action (§2.2 table);
+  - a verb shared by split conjuncts: give each occurrence the shortest span that holds its own conjunct, and note the shared verb;
+  - a hedge on support ("in theory"): keep it in the span, and set `uncertain`;
+  - "raise the standard": `ISS-OVERALL` when it reads as support for the proposed rule, `ISS-CRITERIA` when it asks for a different value;
+  - a reported source ("the utility told me X"): its citation status applies to claims split out of X.
+
 ---
 
 ## 6. Record formats (for the annotation tool and Pydantic models)
@@ -405,6 +421,7 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 | v0.2 | 2026-12-04 | Decision tests added, none of the semantics changed (SiLab §4.4, §4.6, §7.5): neutral record descriptions, frames, endorsements (§2.1); obligation vs possibility (§2.2); restatement test, presuppositions, lists (§2.3); span frames (§2.4); primary and secondary issue rules, decision-on-the-rule rule, issue list v0.1 (§2.9); evidence edge cases (§2.10); related vs unrelated test, `INDETERMINATE` only when it changes the label, bracketed inferences, claim subtypes (§4.2); docket geography confirmed (§1.2) | Task 10 pilot, Claude annotators (ADR 0018, spike 001): dev comments -0589, -0519, -0362, -0337, -0378 |
 | v0.3 | 2026-12-04 | Decision tests added, none of the semantics changed: duplicate text (§1.1); support isn't "unchanged" (§2.1); legal-requirement and urgency statements are claims (§2.2); trailing punctuation, request frames, negating frames, bare support (§2.4); no cue, no link (§2.8); references resolved before EJ, more-time requests (§2.9), issue list v0.2; one-step related test, related recommendations share a target, general duties (§4.2 step 1); recommendations labeled on the actions: process vs decision, finalize vs change, dependency, endorsements, attached rebuttals (§4.2 step 4); presupposition, recommendation subtypes, predictions (§4.2); examples R7–R12; `cross_issue_recommendation` pair source (§6, spec 006 FR-7 amendment) | Task 10 round 2 and the pass 3 rerun (spike 001, findings 11–16): dev comments -0341, -0284, -0689, -0606, -0625, and the round 1 comments |
 | v0.4 | 2026-12-04 | Decision tests added, none of the semantics changed: other actors, wishes, claims inside an "if" (§2.1); which mention anchors a restatement, urgency as a restatement, everyday lists (§2.3); question frames, source phrases (§2.4); urgency is timeframe (§2.6); issue list v0.3 with `ISS-EFFECTS` (§2.9); two effects of the same thing, who pays (§4.2 step 1); postponing against finalizing, starting over against finalizing, purpose clauses, urgency isn't rationale (§4.2 step 4); examples R13–R15 | Task 10 round 3 (spike 001, findings 17–21): dev comments -0714, -0610, -0644, -0659, -0511 |
+| v1 | 2026-12-08 | Frozen. Purpose clauses aren't scope (§2.4, §2.6, §3.1); issue list v1 (the issues of v0.3, frozen); known open items listed with interim handling (§5). No other rule changed | Task 10 round 4 (spike 001, finding 22): dev comments -0663, -0467; lead's decision to freeze (ADR 0019) |
 
 ## 8. Decisions in this draft (confirmed by the lead, 2026-12-01)
 
@@ -442,3 +459,8 @@ Annotation files hold quoted spans, so they live in the gitignored `data/annotat
 23. **A new issue, `ISS-EFFECTS`** (issue list v0.3), for effects on water quality, the ecosystem, health and recreation. Round 3 had 4 such claims under `UNMAPPED`. The alternative is to leave them `UNMAPPED`, which the rubric allows; a separate issue lets pass 3 pair them within an issue.
 24. **Everyday lists stay one occurrence** (§2.3). This narrows A6's split-by-default to things the agency sets separately.
 25. **Source phrases that name data stay in the span** (§2.4). This reverses one round 3 span decision.
+
+### v1 decisions (confirmed by the lead 2026-12-08)
+
+26. **Purpose clauses aren't scope** (§2.6). A clause giving the aim of an action stays in the span and the statement but not in the scope fields, unless removing it would widen the action's reach.
+27. **Rubric v1 and issue list v1 are frozen** (ADR 0019). Holdout annotation uses them; later changes need dev evidence and follow §5. The finding 24 items are handled as known open items (§5), not as new rules.
