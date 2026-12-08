@@ -37,7 +37,7 @@ Split (`evidence_mapper/split/`, spec 005): reads a freeze and never writes to i
 - `manifest.py`: `split make` writes the split manifest with exclusive create (the holdout lock, AM-06); `split verify` checks it against the freeze.
 - `lookup.py`: `SplitIndex`, the one place later stages learn whether a comment is development or holdout.
 
-Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Studio 1.23.2, which each annotator runs locally (ADR 0017). The pipeline never calls it. Development comments only.
+Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Studio 1.23.2, which each annotator runs locally (ADR 0017). The pipeline never calls it. Dev sets, and the holdout set `<freeze-id>.holdout` (amendment 2026-12-08, FR-12 to FR-18): one annotator, batches in split order, records under `data/annotations/holdout/`; dev-only commands refuse it.
 - `models.py`, `inputs.py`: rubric §6 records and enums (the schema, ADR 0009); the issue list (TX-05, `UNMAPPED` always available); the rubric version and hash; set IDs (`<freeze-id>.<name>`) and paths.
 - `tasks.py`: `annotate tasks` builds one task per development representative from the frozen pages (header line per page, DS-03 sections only) and commits a manifest of hashes and page-offset segments.
 - `config.py`: `annotate config` generates the Label Studio XML from the enums and the issue list (escaping `Text` tag; evidence fields on the evidence region).
@@ -46,6 +46,7 @@ Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Stu
 - `adjudicate.py`: `annotate agree1` (disagreement items and a local side-by-side page) and `annotate adjudicate` (the adjudicated set; raw records never change).
 - `groups.py`, `pairs.py`: pass 2 groups file with sign-off; pass 3 pairs (all within-issue same-kind pairs plus a seeded cross-issue sample) and the pass 3 import.
 - `timing.py`, `report.py`: minutes per page from `lead_time` with the A-05 projection; `annotate agreement` writes the committed report from IDs and numbers only.
+- `holdout.py` and the holdout paths in `tasks.py`, `adjudicate.py`, `groups.py`: `tasks --holdout --next N` (batches in split order; rubric v1.1 and issue list v1 locked by hash at the first batch), `adopt` (one annotator's labels as the reference), `batch-log` and `stop` (hours and the stopping point, never raised), `groups-review` (the positive review, with flagged pairs), `timing` (rates and metadata estimates of what is left). Holdout groups, flags and review files stay gitignored; the committed holdout log holds their hashes.
 
 Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
 

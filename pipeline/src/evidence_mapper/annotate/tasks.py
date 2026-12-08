@@ -11,6 +11,10 @@ by offsets, never by searching for newlines.
   pages (DS-03).
 - Only development representatives are accepted. Every refusal is found before any file is
   written, and pages are read only for accepted comments (AM-06).
+- Holdout (FR-12, FR-13): the `holdout` set is built in batches of the next marked holdout
+  clusters in split order, from their representatives; no comment can be chosen. The first
+  batch needs rubric v1.1 and issue list v1 and locks their hashes; every later batch checks
+  them. A batch may not pass the recorded stop (holdout log, FR-15) or the last marked cluster.
 
 The committed task manifest holds IDs, hashes and offsets only. The Label Studio task file
 holds the text and goes to the gitignored data/work/.
@@ -18,15 +22,18 @@ holds the text and goes to the gitignored data/work/.
 
 import json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
 from evidence_mapper import __version__
 from evidence_mapper.annotate.inputs import (
     AnnotateError,
     IssueList,
     RubricInfo,
+    is_holdout,
     manifests_dir,
     work_dir,
 )
@@ -37,6 +44,9 @@ from evidence_mapper.split.text import Freeze, FreezeComment, sha256_text
 BODY_HEADER = "[Comment body]"
 BLOCK_SEPARATOR = "\n\n"
 CHARS_PER_PAGE = 2900  # page-equivalent (experiment design §4)
+# Holdout annotation uses these (experiment design v1 §4 step 6, §10; rubric v1.1 header).
+HOLDOUT_RUBRIC_VERSION = "v1.1"
+HOLDOUT_ISSUE_LIST_VERSION = "v1"
 
 _ITEM_ID = re.compile(r'"item_id":\s*"([^"]+)"')
 
@@ -67,6 +77,16 @@ class TaskRecord(BaseModel):
     segments: list[Segment]
 
 
+class Batch(BaseModel):
+    """One holdout batch (FR-12): the clusters it covers, by split order."""
+
+    batch: int
+    created_at: str
+    first_order: int
+    last_order: int
+    comment_ids: list[str]
+
+
 class TaskManifest(BaseModel):
     set_id: str
     split_id: str
@@ -79,6 +99,14 @@ class TaskManifest(BaseModel):
     tool_version: str
     chars_per_page: int = CHARS_PER_PAGE
     tasks: list[TaskRecord]
+    batches: list[Batch] | None = None  # holdout sets only; absent from dev manifests
+
+    @model_serializer(mode="wrap")
+    def _omit_batches(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("batches") is None:
+            data.pop("batches", None)
+        return data
 
     def task(self, comment_id: str) -> TaskRecord:
         for t in self.tasks:
@@ -179,6 +207,22 @@ def build_task(
     )
 
 
+def _built(freeze: Freeze, index: SplitIndex, comment_ids: list[str]) -> list[BuiltTask]:
+    clusters = {c.cluster_id: c for c in index.manifest.clusters}
+    wanted: set[str] = set()
+    for cid in comment_ids:
+        wanted.add(cid)
+        wanted.update(a.attachment_id for a in freeze.comments[cid].attachments)
+    rows = _page_rows(freeze, wanted)
+    long_pages = index.manifest.params.long_attachment_pages
+    return [
+        build_task(
+            freeze.comments[cid], clusters[index.assignment(cid).cluster_id], rows, long_pages
+        )
+        for cid in comment_ids
+    ]
+
+
 def build_tasks(
     freeze: Freeze,
     index: SplitIndex,
@@ -190,21 +234,11 @@ def build_tasks(
 ) -> tuple[TaskManifest, list[BuiltTask]]:
     if problems := refusals(index, comment_ids):
         raise AnnotateError("Refused: " + "; ".join(problems))
+    if is_holdout(set_id):
+        raise AnnotateError(f"{set_id} is the holdout set: build it with --holdout --next N")
     if index.manifest.freeze_id != freeze.freeze_id:
         raise AnnotateError(f"Split {index.split_id} is not over freeze {freeze.freeze_id}")
-    clusters = {c.cluster_id: c for c in index.manifest.clusters}
-    wanted: set[str] = set()
-    for cid in comment_ids:
-        wanted.add(cid)
-        wanted.update(a.attachment_id for a in freeze.comments[cid].attachments)
-    rows = _page_rows(freeze, wanted)
-    long_pages = index.manifest.params.long_attachment_pages
-    built = [
-        build_task(
-            freeze.comments[cid], clusters[index.assignment(cid).cluster_id], rows, long_pages
-        )
-        for cid in comment_ids
-    ]
+    built = _built(freeze, index, comment_ids)
     manifest = TaskManifest(
         set_id=set_id,
         split_id=index.split_id,
@@ -220,6 +254,141 @@ def build_tasks(
     return manifest, built
 
 
+def marked_holdout(index: SplitIndex) -> list[ClusterRecord]:
+    """The holdout clusters marked for annotation, in split order (design v1 §3.2 step 5)."""
+    return sorted(
+        (c for c in index.manifest.clusters if c.side == "holdout" and c.annotate),
+        key=lambda c: c.order,
+    )
+
+
+def build_holdout_batch(
+    freeze: Freeze,
+    index: SplitIndex,
+    existing: TaskManifest | None,
+    n: int,
+    *,
+    set_id: str,
+    rubric: RubricInfo,
+    issues: IssueList,
+    stop_clusters: int | None,
+    now: datetime | None = None,
+) -> tuple[TaskManifest, list[BuiltTask], Batch]:
+    """The next `n` marked holdout clusters after those already in the set (FR-12, FR-13).
+
+    Refuses, naming the reason, before reading any page: a set that isn't the holdout, a
+    rubric or issue list other than the holdout's (first batch) or changed since the first
+    batch (later batches), a batch past the recorded stop or past the last marked cluster.
+    """
+    if not is_holdout(set_id):
+        raise AnnotateError(f"{set_id} isn't the holdout set")
+    if n < 1:
+        raise AnnotateError("--next must be at least 1")
+    if index.manifest.freeze_id != freeze.freeze_id:
+        raise AnnotateError(f"Split {index.split_id} is not over freeze {freeze.freeze_id}")
+    if existing is None:
+        if rubric.version != HOLDOUT_RUBRIC_VERSION:
+            raise AnnotateError(
+                f"The holdout uses rubric {HOLDOUT_RUBRIC_VERSION}; the rubric file is "
+                f"{rubric.version}"
+            )
+        if issues.version != HOLDOUT_ISSUE_LIST_VERSION:
+            raise AnnotateError(
+                f"The holdout uses issue list {HOLDOUT_ISSUE_LIST_VERSION}; got {issues.version}"
+            )
+    else:
+        if existing.split_id != index.split_id:
+            raise AnnotateError(f"Set {set_id} was built from split {existing.split_id}")
+        if existing.freeze_manifest_sha256 != freeze.manifest_sha256:
+            raise AnnotateError(f"Freeze {freeze.freeze_id} changed since the set was built")
+        check_lock(existing, rubric, issues)
+    marked = marked_holdout(index)
+    built_count = len(existing.tasks) if existing else 0
+    done = max((b.last_order for b in existing.batches or []), default=0) if existing else 0
+    todo = [c for c in marked if c.order > done][:n]
+    if len(todo) < n:
+        raise AnnotateError(
+            f"Only {len(todo)} marked holdout clusters remain after order {done}; "
+            f"--next {n} would pass the last marked cluster"
+        )
+    if stop_clusters is not None and built_count + n > stop_clusters:
+        raise AnnotateError(
+            f"The recorded stop is {stop_clusters} clusters and {built_count} are built; "
+            f"--next {n} would pass it"
+        )
+    comment_ids = [c.representative for c in todo]
+    built = _built(freeze, index, comment_ids)
+    batch = Batch(
+        batch=len(existing.batches or []) + 1 if existing else 1,
+        created_at=(now or datetime.now(UTC)).isoformat(timespec="seconds"),
+        first_order=todo[0].order,
+        last_order=todo[-1].order,
+        comment_ids=comment_ids,
+    )
+    if existing is None:
+        manifest = TaskManifest(
+            set_id=set_id,
+            split_id=index.split_id,
+            freeze_id=freeze.freeze_id,
+            freeze_manifest_sha256=freeze.manifest_sha256,
+            rubric_version=rubric.version,
+            rubric_sha256=rubric.sha256,
+            issue_list_version=issues.version,
+            issue_list_sha256=issues.sha256,
+            tool_version=__version__,
+            tasks=[b.record for b in built],
+            batches=[batch],
+        )
+    else:
+        manifest = existing.model_copy(
+            update={
+                "tasks": [*existing.tasks, *(b.record for b in built)],
+                "batches": [*(existing.batches or []), batch],
+            }
+        )
+    return manifest, built, batch
+
+
+def check_lock(manifest: TaskManifest, rubric: RubricInfo, issues: IssueList) -> None:
+    """The holdout's rubric and issue list are those of its first batch (FR-13)."""
+    if rubric.sha256 != manifest.rubric_sha256:
+        raise AnnotateError(
+            f"The rubric (docs/annotation-rubric.md) changed since the first holdout batch of "
+            f"{manifest.set_id}; the holdout keeps rubric {manifest.rubric_version}"
+        )
+    if issues.sha256 != manifest.issue_list_sha256 or issues.version != manifest.issue_list_version:
+        raise AnnotateError(
+            f"The issue list (issues.{issues.version}.json) differs from the one locked at the "
+            f"first holdout batch of {manifest.set_id} ({manifest.issue_list_version})"
+        )
+
+
+def batch_file_path(data_dir: Path, set_id: str, batch: int) -> Path:
+    return work_dir(data_dir, set_id) / f"pass1.batch-{batch}.tasks.json"
+
+
+def write_holdout_batch(
+    data_dir: Path, manifest: TaskManifest, built: list[BuiltTask], batch: Batch
+) -> list[Path]:
+    """Write the grown manifest and this batch's task file. Earlier tasks and batches must be
+    unchanged in the manifest on disk."""
+    mpath = manifest_path(data_dir, manifest.set_id)
+    if mpath.is_file():
+        old = TaskManifest.model_validate_json(mpath.read_text(encoding="utf-8"))
+        k, b = len(old.tasks), len(old.batches or [])
+        if old.tasks != manifest.tasks[:k] or (old.batches or []) != (manifest.batches or [])[:b]:
+            raise AnnotateError(f"Set {manifest.set_id}: earlier batches would change")
+    tpath = batch_file_path(data_dir, manifest.set_id, batch.batch)
+    if tpath.exists():
+        raise AnnotateError(f"Batch {batch.batch} task file already exists: {tpath}")
+    mpath.parent.mkdir(parents=True, exist_ok=True)
+    mpath.write_text(dump(manifest), encoding="utf-8")
+    tpath.parent.mkdir(parents=True, exist_ok=True)
+    ls_tasks = [{"data": {"comment_id": b.record.comment_id, "text": b.text}} for b in built]
+    tpath.write_text(json.dumps(ls_tasks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return [mpath, tpath]
+
+
 def manifest_path(data_dir: Path, set_id: str) -> Path:
     return manifests_dir(data_dir, set_id) / "tasks.json"
 
@@ -231,6 +400,13 @@ def task_file_path(data_dir: Path, set_id: str, pass_no: int) -> Path:
 def dump(model: BaseModel) -> str:
     """Stable JSON for committed files: a rerun on the same inputs is byte-identical."""
     return json.dumps(model.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+
+
+def load_task_manifest_or_none(data_dir: Path, set_id: str) -> TaskManifest | None:
+    path = manifest_path(data_dir, set_id)
+    if not path.is_file():
+        return None
+    return TaskManifest.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def load_task_manifest(data_dir: Path, set_id: str) -> TaskManifest:

@@ -9,7 +9,12 @@
 
 Paths: committed outputs (IDs, hashes, numbers) under data/manifests/annotation/<set-id>/;
 local files with comment text under data/work/annotation/<set-id>/; annotation records under
-data/annotations/dev/<set-id>/. Both of the latter are gitignored (data/*).
+data/annotations/dev/<set-id>/, or data/annotations/holdout/<set-id>/ for the holdout set.
+The latter two are gitignored (data/*).
+
+Holdout (FR-12 to FR-18, amendment 2026-12-08): the set named `holdout` (set ID
+`<freeze-id>.holdout`) is the holdout set; every other set is a dev set. `is_holdout` decides,
+and `refuse_holdout` / `require_holdout` guard the commands that serve only one side.
 """
 
 import re
@@ -24,6 +29,7 @@ from evidence_mapper.split.text import SplitInputError, sha256_file
 RUBRIC_PATH = REPO_ROOT / "docs" / "annotation-rubric.md"
 ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.-]*$"
 SET_NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+HOLDOUT_SET_NAME = "holdout"
 
 
 class AnnotateError(SplitInputError):
@@ -75,8 +81,10 @@ class RubricInfo(BaseModel):
     sha256: str
 
 
-def rubric_info(path: Path = RUBRIC_PATH) -> RubricInfo:
-    """The rubric's version, from its `Status:` line (for example `Draft v0.1` -> `v0.1`)."""
+def rubric_info(path: Path | None = None) -> RubricInfo:
+    """The rubric's version, from its `Status:` line (for example `Draft v0.1` -> `v0.1`).
+    `RUBRIC_PATH` is read at call time, so tests can point it at a copy."""
+    path = path or RUBRIC_PATH
     if not path.is_file():
         raise AnnotateError(f"No rubric at {path}")
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -91,6 +99,26 @@ def set_id(freeze_id: str, name: str) -> str:
     if not SET_NAME_PATTERN.match(name):
         raise AnnotateError(f"Set name {name!r} must be lowercase letters, digits and hyphens")
     return f"{freeze_id}.{name}"
+
+
+def is_holdout(set_id: str) -> bool:
+    """True for the holdout set, `<freeze-id>.holdout` (FR-12)."""
+    return set_id.rsplit(".", 1)[-1] == HOLDOUT_SET_NAME
+
+
+def refuse_holdout(set_id: str, command: str) -> None:
+    """Dev-only commands refuse the holdout set (FR-17)."""
+    if is_holdout(set_id):
+        raise AnnotateError(f"`annotate {command}` is for dev sets only; {set_id} is the holdout")
+
+
+def require_holdout(set_id: str, command: str) -> None:
+    """Holdout-only commands refuse dev sets (FR-12)."""
+    if not is_holdout(set_id):
+        raise AnnotateError(
+            f"`annotate {command}` is for the holdout set only (named {HOLDOUT_SET_NAME!r}); "
+            f"{set_id} is a dev set"
+        )
 
 
 def manifests_dir(data_dir: Path, set_id: str) -> Path:
@@ -108,8 +136,9 @@ def work_dir(data_dir: Path, set_id: str) -> Path:
 
 
 def annotations_dir(data_dir: Path, set_id: str) -> Path:
-    """Local, gitignored: annotation records. Dev only in this spec (holdout is a non-goal)."""
-    return data_dir / "annotations" / "dev" / set_id
+    """Local, gitignored: annotation records, under `holdout/` for the holdout set (FR-12)."""
+    side = "holdout" if is_holdout(set_id) else "dev"
+    return data_dir / "annotations" / side / set_id
 
 
 def adjudication_path(data_dir: Path, set_id: str) -> Path:

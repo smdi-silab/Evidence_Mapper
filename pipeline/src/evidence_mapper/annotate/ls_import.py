@@ -35,6 +35,7 @@ from evidence_mapper.annotate.inputs import (
     AnnotateError,
     IssueList,
     annotations_dir,
+    is_holdout,
     load_issue_list,
     manifests_dir,
 )
@@ -306,6 +307,7 @@ def build_records(
                     "issue_secondary": secondary,
                     "evidence_status": _one_choice(f, c.EVIDENCE_STATUS),
                     "uncertain": c.UNCERTAIN_VALUE in (f.get(c.UNCERTAIN) or []),
+                    "flagged": c.FLAG_VALUE in (f.get(c.FLAG) or []),
                     "notes": f.get(c.NOTES),
                     "rubric_version": rubric_version,
                     "restatement_spans": [],
@@ -526,6 +528,12 @@ def import_pass1(
     if problems:
         raise AnnotateError("Import refused, nothing written:\n  " + "\n  ".join(problems))
     result.timing.sort(key=lambda t: t["comment_id"])
+    if is_holdout(manifest.set_id):
+        # FR-13: every holdout record carries the locked rubric's hash.
+        stamp = {"rubric_sha256": manifest.rubric_sha256}
+        result.occurrences = [o.model_copy(update=stamp) for o in result.occurrences]
+        result.evidence_links = [e.model_copy(update=stamp) for e in result.evidence_links]
+        result.premise_links = [p.model_copy(update=stamp) for p in result.premise_links]
     return result
 
 
@@ -595,7 +603,8 @@ def write_import(
     changed = [p for k, p in paths.items() if p.exists() and p.read_text() != files[k]]
     if changed and locked:
         raise AnnotateError(
-            f"Raw pass {pass_no} records for {annotator} are locked: adjudication has started"
+            f"Raw pass {pass_no} records for {annotator} are locked: adjudication (dev) or "
+            "pass 2 (holdout) has started"
         )
     if changed and not replace:
         raise AnnotateError(

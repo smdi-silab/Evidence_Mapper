@@ -73,8 +73,8 @@ def _write_split(data_dir: Path, freeze_id: str, clusters: list[dict[str, Any]])
             stratum=stratum,
             stratum_key=stratum.key,
             side=c["side"],
-            order=i,
-            annotate=False,
+            order=c.get("order", i),
+            annotate=c.get("annotate", False),
             sections=c.get("sections", {}),
         )
         for i, c in enumerate(clusters)
@@ -294,3 +294,80 @@ def write_export(path: Path, tasks: list[dict[str, Any]]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(tasks, ensure_ascii=False), encoding="utf-8")
     return path
+
+
+# Holdout fixture (spec 006 FR-12 to FR-18)
+
+HOLDOUT_CLUSTERS = 25
+HOLDOUT_LONG_ORDER = 3  # its representative has an 18-page attachment with sections
+HOLDOUT_PAIR_ORDER = 1  # a cluster of two: representative and member
+ISSUES_V1 = {**ISSUES, "version": "v1"}
+
+
+@dataclass
+class HoldoutEnv:
+    data_dir: Path
+    freeze_id: str
+    split_id: str
+    issues_path: Path
+    dev: str  # a dev representative
+    reps: list[str]  # holdout representatives by split order (index 0 is order 1)
+    member: str  # the non-representative member of the order-1 cluster
+    unmarked: str  # a holdout representative after the marked prefix
+
+    @property
+    def set_id(self) -> str:
+        return f"{self.freeze_id}.holdout"
+
+
+def build_holdout_env(tmp_path: Path) -> HoldoutEnv:
+    """One dev cluster, 25 marked holdout clusters (orders 1 to 25) and one unmarked holdout
+    cluster (order 26). Made-up text with sentinels."""
+    dev = FakeComment(800, body=f"{ANN_SENTINEL} Dev comment about costs.")
+    reps = [
+        FakeComment(
+            810 + k,
+            body=f"{ANN_SENTINEL} Holdout comment {k} says criteria are too strict. "
+            f"EPA should delay the rule {k}.",
+            attachments=["pdf"] if k == HOLDOUT_LONG_ORDER else [],
+        )
+        for k in range(1, HOLDOUT_CLUSTERS + 1)
+    ]
+    member = FakeComment(899, body=f"{ANN_SENTINEL} Holdout comment 1 copy.")
+    unmarked = FakeComment(898, body=f"{ANN_SENTINEL} Unmarked holdout comment.")
+    long_rep = reps[HOLDOUT_LONG_ORDER - 1]
+    files = {
+        long_rep.file_name(1): pdf_bytes(
+            [f"Holdout long page {n} on dissolved oxygen." for n in range(1, LONG_PAGES + 1)]
+        )
+    }
+    data_dir, freeze_id = build_freeze(tmp_path, [dev, *reps, member, unmarked], files)
+    freeze = load_freeze(data_dir, freeze_id)
+    long_att = freeze.comments[long_rep.id].attachments[0].attachment_id
+    clusters: list[dict[str, Any]] = [{"members": [dev.id], "side": "dev", "order": 1}]
+    for k, c in enumerate(reps, start=1):
+        members = [c.id, member.id] if k == HOLDOUT_PAIR_ORDER else [c.id]
+        entry: dict[str, Any] = {
+            "members": members,
+            "side": "holdout",
+            "order": k,
+            "annotate": True,
+        }
+        if k == HOLDOUT_LONG_ORDER:
+            entry["sections"] = {long_att: SectionRecord(pages=LONG_SECTIONS)}
+        clusters.append(entry)
+    clusters.append({"members": [unmarked.id], "side": "holdout", "order": HOLDOUT_CLUSTERS + 1})
+    split_id = _write_split(data_dir, freeze_id, clusters)
+    issues_path = data_dir / "manifests" / "issues" / "issues.v1.json"
+    issues_path.parent.mkdir(parents=True, exist_ok=True)
+    issues_path.write_text(json.dumps(ISSUES_V1, indent=2), encoding="utf-8")
+    return HoldoutEnv(
+        data_dir=data_dir,
+        freeze_id=freeze_id,
+        split_id=split_id,
+        issues_path=issues_path,
+        dev=dev.id,
+        reps=[c.id for c in reps],
+        member=member.id,
+        unmarked=unmarked.id,
+    )

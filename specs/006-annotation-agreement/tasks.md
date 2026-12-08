@@ -1,7 +1,7 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** Done, 2026-12-04 (code and setup check done; the pilot ran through in four rounds, spike 001)
+- **Status:** Done, 2026-12-04 (code and setup check done; the pilot ran through in four rounds, spike 001). Holdout amendment tasks T15 to T24 done, 2026-12-08
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -22,6 +22,18 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
 - [x] **T13 (FR-7 amendment, 2026-12-04; done, both pilot rounds rerun):** pair every recommendation group across issues (`cross_issue_recommendation`); sample the 10 from the remaining cross-issue pairs; `--no-cross-issue-recommendations` for the original pairing. Rebuild pass 3 for both pilot rounds and rerun it (covers FR-7, AC-10)
 - [x] **T14 (FR-7 amendment, 2026-12-08):** `--max-pairs` cap for large sets: drop same-comment pairs, seeded stratified sample, strata recorded (covers FR-7, AC-10)
+
+### Holdout amendment (FR-12 to FR-18; plan approved 2026-12-08)
+- [x] **T15:** `inputs.py`: `is_holdout`, the holdout annotations folder, and the guards. Refuse `agree1`, `adjudicate`, `groups-signoff`, `pairs` and `agreement` on holdout sets (covers FR-12 separation, FR-17 refusals, AC-20)
+- [x] **T16:** Fixture: 25 made-up holdout clusters. `tasks --holdout --next N` with batches in `tasks.json`, the limits and the first-batch requirements (covers FR-12, AC-14, AC-15)
+- [x] **T17:** `rubric_sha256` and `flagged` on records (left out when unset), the lock check in `tasks` and `import`, and the holdout import lock once groups exist. Dev byte-identity test (covers FR-13, AC-16)
+- [x] **T18:** Pass 1 `flag` field in `config.py`; regenerate and commit the pass 1 XML files (covers FR-2 for Q9, AC-6)
+- [x] **T19:** `adopt` and `adoption.json` (covers FR-14, AC-17)
+- [x] **T20:** Holdout groups file location, the flags file, the review template and `groups-review` (covers FR-17, AC-18)
+- [x] **T21:** `holdout.py` log, `batch-log` and `stop` (covers FR-15, AC-19)
+- [x] **T22:** `timing` and `timing.md` (covers FR-16, AC-21)
+- [x] **T23:** Privacy test across the holdout commands (covers FR-18, AC-22)
+- [x] **T24:** Docs: holdout section in `docs/annotation-setup.md`, CLAUDE.md commands, `docs/architecture.md`, and the spec status set to Implemented for the amendment
 
 ## Definition of done
 - [x] Every acceptance criterion has a passing test (AC-1 to AC-13, including the real Label Studio 1.23.2 export from T1b)
