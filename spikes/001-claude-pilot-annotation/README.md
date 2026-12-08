@@ -151,3 +151,34 @@ Set `EPA-HQ-OW-2023-0222.v1.task10d`: eight short dev comments chosen **for over
 **Status of the pilot (2026-12-04).** Four rounds, 23 dev comments, all by Claude. The spec 006 tooling ran end to end every time with no manual step. Rubric v0.4's decisions are confirmed. Before v1 is frozen: settle finding 22's purpose-clause rule and the finding 24 items, then freeze the rubric and issue list before any holdout annotation (§5). Agreement between people (A-05, timing) is still unmeasured; ADR 0018 leaves that to a later human round.
 
 **Rubric v1 frozen (2026-12-08, lead; [ADR 0019](../../docs/decisions/0019-freeze-rubric-v1-without-human-agreement.md)).** Finding 22's purpose-clause rule was adopted (rubric §2.6). The finding 24 items are listed in rubric §5 as known open items. Agreement between people and annotation timing are not measured in the spike.
+
+## Dev annotation: the 30 marked dev clusters (set `dev30`)
+On 2026-12-08 the lead extended Claude annotation from the pilot to the 30 dev clusters the split marks for annotation (experiment design §4 step 4; [ADR 0020](../../docs/decisions/0020-claude-annotates-dev-clusters.md); register task 11). None of the 30 were pilot comments. The set ran under rubric v1 and issue list v1, with the same flow as the pilot. Pass 1 was split into three batches per annotator (the 28 shorter comments; -0338; -0313), and adjudication into three parts by comment, then merged. Report: [`agreement.md`](../../data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.dev30/agreement.md). Its banner still says "register task 10" and its rubric line says v1, because the report template and the task manifest predate this set. -0313 was annotated again and adjudicated under v1.1 (below).
+
+**Measured (Claude Opus vs Claude Sonnet; never toward the gate):**
+
+| | First run (v1) | After -0313 under v1.1 |
+|---|---|---|
+| Occurrences, A / B | 495 / 329 | 387 / 307 |
+| -0313, A / B | 203 / 58 | 95 / 36 |
+| Span F1 | 616/824 = 0.748 | 578/694 = 0.833 |
+| Claims / recommendations F1 | 0.685 / 0.884 | 0.791 / 0.894 |
+
+- Kind agreement 284/289, evidence status 277/289 (κ 0.866), primary issue 228/289.
+- Adjudication: 599 items, 310 decided by Claude, none `INDETERMINATE`; 73 unmatched occurrences kept, 43 dropped. 362 adjudicated occurrences: 266 claims, 96 recommendations. -0338 holds 138 and -0313 63.
+- Pass 2: 6 merges covering 19 occurrences, giving 349 groups. The largest merge has 9 requests to finalize the rule, from 9 comments. The reviewer approved; of 27 near misses, 25 are real differences and 2 to 3 come from recording.
+- Pass 3, capped at 400 pairs (FR-7 amendment, [ADR 0021](../../docs/decisions/0021-rubric-v1-1-and-pass-3-cap.md)). The full pairing was about 9,700, with 7,566 same-comment pairs dropped. The draw: recommendation pairs 195 of 2,351, within-issue claim pairs 195 of 3,140, cross-issue claim pairs 10 of 25,229. κ (six labels) 0.698 (CI 0.585 to 0.810), raw 376/400. Every disagreement (24) is `RELATED_COMPATIBLE` vs `UNRELATED`. Both labelers found the same 2 `DIRECT_CONFLICT` pairs (polarity), and there were no other conflicts and no `EQUIVALENT` pairs. By source, agreement was 207/217 within issue, 159/173 on cross-issue recommendation pairs and 10/10 on the random sample.
+
+**Findings:**
+25. **A submitted literature review is a different kind of comment, and v1 didn't say how to annotate it.** On -0313 the annotators split 203 to 58: one recorded every finding the review attributes to a cited study, the other only its conclusions. Lead's decision: rubric v1.1, under which cited findings are evidence, not occurrences (ADR 0021). Annotated again from scratch under v1.1, the split narrowed to 95 to 36. The cited-finding test itself was applied cleanly: neither annotator recorded a sentence whose subject is a cited author. What still separates them: (a) unattributed background (textbook facts, species ranges), which §2.1's "neutral description" covers only for the commission, states and EPA, so the adjudicator dropped 32 of the 59 extras as background; (b) the report restating its own tables as summaries, which have no bar between synthesis and restatement; (c) whether an extract like "the need for more testing exists" is a claim or a recommendation.
+26. **The exhaustive FR-7 pairing doesn't scale past a few short comments.** The full pairing came to about 9,700 pairs, and to 6,000 even with same-comment pairs dropped, mostly from two long technical comments. Lead's decision: a recorded, stratified cap (ADR 0021). The cost shows here: 195 recommendation pairs out of 2,351 found 2 conflicts. Any conflict rate from a capped set has to be weighted by stratum, and experiment design §5.3's estimate (about 150 holdout occurrences in 100 clusters) is several times too low: these 30 dev clusters gave 362.
+27. **Long technical comments drive both size and disagreement.** -0338 (a state agency's 12-page technical letter) gave 138 of the 362 occurrences, mostly requests to clarify or document things in EPA's technical support document. The annotators differ on how far to split joined requests, on `ISS-CRITERIA` vs `ISS-DATA` for modeling questions, and on when a description of the record counts as a reason. Its claims are specific to a season, species or station, so it merged with nothing in pass 2.
+28. **Gaps the adjudicators met repeatedly** (candidates for a later version; v1.1 is frozen otherwise):
+    - `ISS-EJ` vs `ISS-COST` for statements about the city's poverty and who pays;
+    - frames §2.4 doesn't list: "the EPA should" and "we must" against frames that stress importance, and a purpose clause placed before a request frame;
+    - whether a recommendation takes its evidence status from its premises (§2.10 says "usually");
+    - information requests ("can EPA explain…") as recommendations;
+    - general protection wishes ("protect the river") and their issue;
+    - two related claims on different measurement bases (percent saturation vs mg/L) in pass 3.
+
+**Status (2026-12-08).** Dev annotation for experiment design §4 step 4 is done for the 30 marked clusters, by Claude: 362 adjudicated occurrences, 349 signed-off groups, 400 labeled pairs. Step 5 (model shortlist, prompts and thresholds on dev) can use them. Holdout annotation (the lead, rubric v1.1) is unaffected.

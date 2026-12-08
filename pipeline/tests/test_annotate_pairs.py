@@ -185,3 +185,76 @@ def test_pass3_import(grouped: tuple[AnnEnv, str], tmp_path: Path) -> None:
     )
     result = cli("import", str(bad), "--set", sid, "--pass", "3", "--annotator", "ann-b")
     assert result.exit_code == 1 and "invalid label" in result.output
+
+
+def test_ac10_cap_cli(grouped: tuple[AnnEnv, str]) -> None:
+    """FR-7 amendment (2026-12-08), through the CLI: a cap at or above the full pairing
+    changes nothing; below it, same-comment pairs are dropped (here every group comes from
+    the one fake comment) and the cap is recorded."""
+    env, sid = grouped
+    assert cli("groups-signoff", sid, "--reviewer", "ann-b").exit_code == 0
+    path = pairs_mod.pairs_path(env.data_dir, sid)
+    # A cap at or above the full pairing changes nothing, byte for byte.
+    assert cli("pairs", sid, "--seed", "5").exit_code == 0
+    full = path.read_bytes()
+    n_full = len(pairs_mod.load_pairs(env.data_dir, sid).pairs)
+    path.unlink()
+    assert cli("pairs", sid, "--seed", "5", "--max-pairs", str(n_full)).exit_code == 0
+    assert path.read_bytes() == full
+    assert "max_pairs" not in json.loads(full)
+    path.unlink()
+    result = cli("pairs", sid, "--seed", "5", "--max-pairs", "3")
+    assert result.exit_code == 0, result.output
+    assert "Capped at 3" in result.output
+    pf = pairs_mod.load_pairs(env.data_dir, sid)
+    assert pf.max_pairs == 3 and pf.pairs == [] and pf.same_comment_dropped > 0
+
+
+def _many_groups() -> tuple[groups_mod.GroupsFile, dict[str, frozenset[str]]]:
+    """Groups over four comments: each comment has two claims and two recommendations in
+    each of two issues."""
+    groups, comments = [], {}
+    for c in range(4):
+        for issue in ("ISS-A", "ISS-B"):
+            for kind in ("claim", "recommendation"):
+                for k in range(2):
+                    gid = f"grp_{c}{issue[-1]}{kind[0]}{k}"
+                    groups.append(
+                        groups_mod.Group(group_id=gid, issue=issue, kind=kind, members=[gid])
+                    )
+                    comments[gid] = frozenset({f"c{c}"})
+    gf = groups_mod.GroupsFile(set_id="s", occurrences_sha256="0" * 64, proposer="p", groups=groups)
+    gf = gf.model_copy(
+        update={"reviewer": "r", "reviewed_groups_sha256": groups_mod.groups_hash(groups)}
+    )
+    return gf, comments
+
+
+def test_ac10_cap_stratified_sample() -> None:
+    gf, comments = _many_groups()
+    full = pairs_mod.build_pairs(gf, seed=5, cross_issue=10)
+    pf = pairs_mod.build_pairs(gf, seed=5, cross_issue=4, max_pairs=30, comments=comments)
+    assert len(full.pairs) > 30 and pf.max_pairs == 30 and len(pf.pairs) == 30
+    assert all(len(comments[p.a] | comments[p.b]) == 2 for p in pf.pairs)
+    assert pf.same_comment_dropped > 0
+    s = pf.strata
+    assert s["claim_cross_issue"].drawn == 4
+    assert s["recommendation"].drawn == 13 and s["claim_within_issue"].drawn == 13
+    assert sum(x.drawn for x in s.values()) == 30
+    kinds = {g.group_id: g.kind for g in gf.groups}
+    issues = {g.group_id: g.issue for g in gf.groups}
+    recs = [p for p in pf.pairs if kinds[p.a] == "recommendation"]
+    assert len(recs) == 13
+    assert {p.pair_source for p in recs} <= {"within_issue", "cross_issue_recommendation"}
+    claims = [p for p in pf.pairs if kinds[p.a] == "claim"]
+    assert sum(issues[p.a] == issues[p.b] for p in claims) == 13
+    unordered = [frozenset((p.a, p.b)) for p in pf.pairs]
+    assert len(set(unordered)) == 30
+    again = pairs_mod.build_pairs(gf, seed=5, cross_issue=4, max_pairs=30, comments=comments)
+    assert again == pf
+    other = pairs_mod.build_pairs(gf, seed=6, cross_issue=4, max_pairs=30, comments=comments)
+    assert {p.pair_id for p in other.pairs} != {p.pair_id for p in pf.pairs}
+    # A stratum too small for its share passes the rest to the other.
+    small = pairs_mod.build_pairs(gf, seed=5, cross_issue=0, max_pairs=100, comments=comments)
+    assert small.strata["claim_within_issue"].drawn == small.strata["claim_within_issue"].pool == 48
+    assert small.strata["recommendation"].drawn == 52 and len(small.pairs) == 100

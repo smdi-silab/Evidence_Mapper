@@ -8,6 +8,13 @@ Pairs come from the reviewed groups:
 - `random_cross_issue`: a sample of the remaining same-kind pairs across issues, drawn with
   the recorded seed (all of them when fewer exist).
 
+Cap (FR-7 amendment, 2026-12-08): with `max_pairs`, a set whose full pairing is larger is
+sampled instead. Pairs whose two groups come from one and the same comment are dropped
+(within a comment, equivalence is a restatement, settled in pass 1). The cross-issue claim
+sample is drawn as before; the rest of the budget is split evenly between recommendation pairs
+(within and across issues) and within-issue claim pairs, any unused share going to the other.
+The pool and drawn counts of each stratum are recorded, so rates can be weighted back.
+
 Each unordered pair appears once with `a < b` (labels are symmetric, TX-07); its ID is a hash
 of the two group IDs. The task order is shuffled with the same seed. Tasks show each group's
 normalized statements and span texts, never who proposed the pair or its source.
@@ -47,6 +54,11 @@ class Pair(BaseModel):
     text_b_sha256: str = ""
 
 
+class CapStratum(BaseModel):
+    pool: int
+    drawn: int
+
+
 class PairsFile(BaseModel):
     set_id: str
     seed: int
@@ -55,6 +67,10 @@ class PairsFile(BaseModel):
     cross_issue_available: int
     groups_sha256: str
     pairs: list[Pair]
+    # FR-7 cap (2026-12-08); absent from files built without a cap.
+    max_pairs: int | None = None
+    same_comment_dropped: int = 0
+    strata: dict[str, CapStratum] = {}
 
     def pair(self, pair_id: str) -> Pair:
         for p in self.pairs:
@@ -69,7 +85,13 @@ def pair_id(a: str, b: str) -> str:
 
 
 def build_pairs(
-    gf: GroupsFile, *, seed: int, cross_issue: int, cross_issue_recommendations: bool = True
+    gf: GroupsFile,
+    *,
+    seed: int,
+    cross_issue: int,
+    cross_issue_recommendations: bool = True,
+    max_pairs: int | None = None,
+    comments: dict[str, frozenset[str]] | None = None,
 ) -> PairsFile:
     if not is_reviewed(gf):
         raise AnnotateError(
@@ -96,6 +118,13 @@ def build_pairs(
         + [(x, y, PairSource.cross_issue_recommendation) for x, y in recs]
         + [(x, y, PairSource.random_cross_issue) for x, y in sampled]
     )
+    cap: dict[str, Any] = {}
+    if max_pairs is not None and len(chosen) > max_pairs:
+        if comments is None:
+            raise AnnotateError("A pair cap needs each group's comments")
+        chosen, cap = _capped(
+            within, recs, across, comments, seed=seed, cross_issue=cross_issue, cap=max_pairs
+        )
     pairs = []
     for x, y, source in chosen:
         lo, hi = sorted((x.group_id or "", y.group_id or ""))
@@ -110,10 +139,73 @@ def build_pairs(
         seed=seed,
         cross_issue_recommendations=cross_issue_recommendations,
         cross_issue_requested=cross_issue,
-        cross_issue_available=len(across),
         groups_sha256=groups_hash(gf.groups),
         pairs=pairs,
+        **{"cross_issue_available": len(across), **cap},
     )
+
+
+Triple = tuple[Group, Group, PairSource]
+
+
+def _capped(
+    within: list[tuple[Group, Group]],
+    recs: list[tuple[Group, Group]],
+    across: list[tuple[Group, Group]],
+    comments: dict[str, frozenset[str]],
+    *,
+    seed: int,
+    cross_issue: int,
+    cap: int,
+) -> tuple[list[Triple], dict[str, Any]]:
+    """The FR-7 cap: drop same-comment pairs, then draw a stratified sample (seeded)."""
+
+    def same(x: Group, y: Group) -> bool:
+        return len(comments[x.group_id or ""] | comments[y.group_id or ""]) == 1
+
+    dropped = 0
+
+    def keep(pairs: list[tuple[Group, Group]], source: PairSource) -> list[Triple]:
+        nonlocal dropped
+        out = [(x, y, source) for x, y in pairs if not same(x, y)]
+        dropped += len(pairs) - len(out)
+        return out
+
+    rec_pool = keep(
+        [(x, y) for x, y in within if x.kind == Kind.recommendation], PairSource.within_issue
+    ) + keep(recs, PairSource.cross_issue_recommendation)
+    claim_pool = keep(
+        [(x, y) for x, y in within if x.kind != Kind.recommendation], PairSource.within_issue
+    )
+    across_pool = keep(across, PairSource.random_cross_issue)
+    rng = random.Random(f"{seed}:cap")
+    n_across = min(cross_issue, len(across_pool), cap)
+    budget = cap - n_across
+    n_rec = min(len(rec_pool), (budget + 1) // 2)
+    n_claim = min(len(claim_pool), budget - n_rec)
+    n_rec = min(len(rec_pool), budget - n_claim)
+    chosen = (
+        rng.sample(rec_pool, n_rec)
+        + rng.sample(claim_pool, n_claim)
+        + rng.sample(across_pool, n_across)
+    )
+    strata = {
+        "recommendation": CapStratum(pool=len(rec_pool), drawn=n_rec),
+        "claim_within_issue": CapStratum(pool=len(claim_pool), drawn=n_claim),
+        "claim_cross_issue": CapStratum(pool=len(across_pool), drawn=n_across),
+    }
+    return chosen, {
+        "max_pairs": cap,
+        "same_comment_dropped": dropped,
+        "strata": strata,
+        "cross_issue_available": len(across_pool),
+    }
+
+
+def group_comments(gf: GroupsFile, occurrences: list[Occurrence]) -> dict[str, frozenset[str]]:
+    """The comments each group's members come from (for the FR-7 cap)."""
+    by_occ = {o.occurrence_id: o.comment_id for o in occurrences}
+    return {g.group_id or "": frozenset(by_occ[m] for m in g.members) for g in gf.groups}
 
 
 def group_text(
@@ -163,7 +255,9 @@ def load_pairs(data_dir: Path, set_id: str) -> PairsFile:
 
 def write_pairs(data_dir: Path, pf: PairsFile, tasks: list[dict[str, Any]]) -> list[Path]:
     path = pairs_path(data_dir, pf.set_id)
-    text = json.dumps(pf.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+    # Files built without a cap keep their earlier shape, byte for byte.
+    skip = {"max_pairs", "same_comment_dropped", "strata"} if pf.max_pairs is None else set()
+    text = json.dumps(pf.model_dump(mode="json", exclude=skip), indent=2, sort_keys=True) + "\n"
     if path.is_file() and path.read_text(encoding="utf-8") != text:
         raise AnnotateError(
             f"Pairs for {pf.set_id} already exist and differ; pass 3 tasks may be out with "

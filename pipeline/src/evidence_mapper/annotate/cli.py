@@ -405,6 +405,14 @@ def pairs_command(
             help="Pair every recommendation group across issues (FR-7 amendment, 2026-12-04)."
         ),
     ] = True,
+    max_pairs: Annotated[
+        int | None,
+        typer.Option(
+            min=1,
+            help="Cap: if the full pairing is larger, drop same-comment pairs and draw a "
+            "stratified sample of this size (FR-7 amendment, 2026-12-08).",
+        ),
+    ] = None,
 ) -> None:
     """Build pass 3 pair-label tasks from the reviewed groups (FR-7).
 
@@ -422,6 +430,8 @@ def pairs_command(
             seed=seed,
             cross_issue=cross_issue,
             cross_issue_recommendations=cross_issue_recommendations,
+            max_pairs=max_pairs,
+            comments=pairs_mod.group_comments(gf, occurrences),
         )
         pf, tasks = pairs_mod.pass3_tasks(pf, gf, occurrences, _pages(data_dir, manifest))
         paths = pairs_mod.write_pairs(data_dir, pf, tasks)
@@ -436,6 +446,11 @@ def pairs_command(
         f"issues, {sampled} sampled cross-issue (of {pf.cross_issue_available} available); "
         f"seed {seed}"
     )
+    if pf.max_pairs is not None:
+        typer.echo(
+            f"Capped at {pf.max_pairs}: {pf.same_comment_dropped} same-comment pairs dropped; "
+            + "; ".join(f"{k} {v.drawn} of {v.pool}" for k, v in pf.strata.items())
+        )
     typer.echo(f"Wrote {paths[0]} (committed: IDs, order and hashes)")
     typer.echo(f"Wrote {paths[1]} (local only: holds statements; import into Label Studio)")
 
