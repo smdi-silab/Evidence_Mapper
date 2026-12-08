@@ -178,11 +178,11 @@ Bedrock access arrived on 2026-12-02 (D-05), so model selection and gate-countin
 
 - [x] 7\. ~~Review the docket shortlist and recommend a primary and a backup.~~ *(Superseded 2026-12-01: the lead chose the spike docket directly, ADR 0015, then EPA-HQ-OW-2023-0222, ADR 0016. The shortlist review applies to the larger docket after the spike.)*
 - [x] 8\. Annotation rubric v0 with worked examples, including the TX-01 split cases. *(Done 2026-12-01: `docs/annotation-rubric.md`, v0.1 retargeted to EPA-HQ-OW-2023-0222.)*
-- [x] 9\. Experiment design: variants A/B/C, pooling procedure, metric formulas, gate thresholds with minimum counts. *(Done 2026-12-01: `docs/experiment-design.md`, v0.1. Amended 2026-12-02 to v0.2: dependence-adjusted intervals and separate observed and statistical readings, AM-11. Amended 2026-12-08 to v0.3: one holdout annotator in parallel, stopping points, a stratified pass 3 pool with weighted rates, ADR 0022.)*
+- [x] 9\. Experiment design: variants A/B/C, pooling procedure, metric formulas, gate thresholds with minimum counts. *(Done 2026-12-01: `docs/experiment-design.md`, v0.1. Amended 2026-12-02 to v0.2: dependence-adjusted intervals and separate observed and statistical readings, AM-11. Amended 2026-12-08 to v0.3: one holdout annotator in parallel, stopping points, a stratified pass 3 pool with weighted rates, ADR 0022. **Frozen as v1 2026-12-08 (lead):** run manifests record its version, last commit and SHA-256.)*
 
 **Manual pilot (before task 10)**
 
-- [ ] 9a. Run the manual pilot: Claude drafts prompts v0 and runs the Claude pass in chat; a team member runs the same prompts on a local open-weight model and does the blind reference extraction. Findings feed tasks 8 and 9.
+- [x] 9a. ~~Run the manual pilot: Claude drafts prompts v0 and runs the Claude pass in chat; a team member runs the same prompts on a local open-weight model and does the blind reference extraction. Findings feed tasks 8 and 9.~~ *(Closed 2026-12-08 (lead), not run: overtaken. Rubric findings came from the Claude pilot and dev annotation (ADRs 0018 to 0021); prompts v0 come from experiment design step 5; pairwise vs whole-list matching (MP-05) is ablation 3. The MP entries stay as background. Experiment design v1 §10 item 6.)*
 
 **Both annotators**
 
