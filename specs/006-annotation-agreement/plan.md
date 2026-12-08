@@ -70,7 +70,7 @@ All run as `evidence-mapper annotate …`. A **set** names one batch of annotate
 | `adjudicate <set-id>` | FR-5: validates the adjudication file and builds the adjudicated set |
 | `groups <set-id>` | FR-6: writes the groups file and page, or validates them |
 | `groups-signoff <set-id> --reviewer NAME` | FR-6: records the review |
-| `pairs <set-id> --seed N --cross-issue 10` | FR-7 |
+| `pairs <set-id> --seed N --cross-issue 10 [--max-pairs N]` | FR-7 |
 | `agreement <set-id>` | FR-8, FR-9 and FR-10: the report |
 
 The two agreement commands keep the spec's `annotate agreement <set-id>` as the reporting entry point. `agree1` exists because adjudication has to happen between pass 1 and pass 2, before any pass 3 data exists. `agreement` then writes the full report from everything present: pass 1 always, and pass 3 once it's imported.
@@ -168,6 +168,7 @@ The two agreement commands keep the spec's `annotate agreement <set-id>` as the 
   - **Within each issue:** all same-kind pairs.
   - **Recommendations across issues (FR-7 amendment, 2026-12-04):** every pair of recommendation groups with different primary issues, `pair_source` `cross_issue_recommendation`. On by default; `--no-cross-issue-recommendations` gives the original pairing, so a set can be rebuilt as it was.
   - **Cross-issue sample:** `--cross-issue` same-kind pairs (default 10; all of them if fewer exist), drawn with `random.Random(seed)` from the cross-issue pairs not already included. `cross_issue_available` counts that pool.
+  - **Cap (FR-7 amendment, 2026-12-08):** `--max-pairs N`. Only when the full pairing exceeds N: drop pairs whose groups' members all come from one comment (`group_comments` maps each group to its comments); draw `--cross-issue` cross-issue claim pairs; split the rest of N between recommendation pairs and within-issue claim pairs (half each, rounded up for recommendations, an unfilled share passed to the other), all with `random.Random(f"{seed}:cap")`. `pairs.json` then also records `max_pairs`, `same_comment_dropped` and `strata` (pool and drawn per stratum); files built without a cap keep their earlier shape byte for byte.
   - **IDs and order:** `pair_id` = `pair_` plus a hash of the sorted `(a, b)`. The task order is shuffled with the same seed.
   - **Refusals:** a missing sign-off or an invalid groups file (AC-9).
   - **Files:**
@@ -270,7 +271,7 @@ Feasibility-spike code doesn't strictly need tests (CLAUDE.md), but the spec has
 | AC-7 | `test_annotate_agreement.py::test_ac7_pass1_hand_worked` (one exact match, one containment, one merge, one split and one only-A, with F1, error counts and kind and evidence-status agreement worked out in the docstring); `test_annotate_match.py::test_hungarian_matches_brute_force` | unit |
 | AC-8 | `test_annotate_agreement.py::test_ac8_kappa_hand_worked` (six-label and collapsed κ, raw agreement, SE worked by hand); `::test_ac8_perfect_kappa_is_one`; `::test_ac8_under_50_pairs_check_only` | unit |
 | AC-9 | `test_annotate_pairs.py::test_ac9_groups_rejected` (parametrized: mixed kind, mixed issue, missing occurrence, not reviewed) | CLI |
-| AC-10 | `test_annotate_pairs.py::test_ac10_deterministic_same_kind_unique_complete`; `::test_ac10_all_cross_issue_recommendation_pairs` (FR-7 amendment); `::test_ac10_cross_issue_recommendations_can_be_left_out` | unit + CLI |
+| AC-10 | `test_annotate_pairs.py::test_ac10_deterministic_same_kind_unique_complete`; `::test_ac10_all_cross_issue_recommendation_pairs` (FR-7 amendment); `::test_ac10_cross_issue_recommendations_can_be_left_out`; `::test_ac10_cap_cli` and `::test_ac10_cap_stratified_sample` (cap, 2026-12-08) | unit + CLI |
 | AC-11 | `test_annotate_privacy.py::test_ac11_no_sentinel_in_committed_files_or_logs` (every command at DEBUG; sentinels in page text, statements and notes; scans everything outside `data/work/` and `data/annotations/`, plus stdout and stderr); `::test_report_summary_has_no_text_fields` | CLI |
 | AC-12 | `test_annotate_timing.py::test_ac12_minutes_per_page_hand_worked` | unit |
 | AC-13 | `test_annotate_adjudicate.py::test_ac13_raw_unchanged_final_from_adjudication`; `::test_incomplete_adjudication_refused` | unit + CLI |

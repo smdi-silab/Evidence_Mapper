@@ -21,6 +21,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T11:** Privacy test across every command (covers AC-11, SP-01)
 - [x] **T12:** Docs: CLAUDE.md commands, `docs/architecture.md`, register task 10 note
 - [x] **T13 (FR-7 amendment, 2026-12-04; done, both pilot rounds rerun):** pair every recommendation group across issues (`cross_issue_recommendation`); sample the 10 from the remaining cross-issue pairs; `--no-cross-issue-recommendations` for the original pairing. Rebuild pass 3 for both pilot rounds and rerun it (covers FR-7, AC-10)
+- [x] **T14 (FR-7 amendment, 2026-12-08):** `--max-pairs` cap for large sets: drop same-comment pairs, seeded stratified sample, strata recorded (covers FR-7, AC-10)
 
 ## Definition of done
 - [x] Every acceptance criterion has a passing test (AC-1 to AC-13, including the real Label Studio 1.23.2 export from T1b)
