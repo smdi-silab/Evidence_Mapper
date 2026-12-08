@@ -218,8 +218,19 @@ def import_command(
     """
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
+    holdout = is_holdout(set_id)
     try:
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
+        if holdout:
+            if pass_no != 1:
+                raise AnnotateError(
+                    "Holdout pass 3 waits for the pool spec (design v1 §5.3.2); only pass 1 "
+                    "is imported for the holdout"
+                )
+            # FR-13: the rubric and issue list are those locked at the first batch.
+            tasks_mod.check_lock(
+                manifest, rubric_info(), ls_import.issue_list_for(data_dir, manifest)
+            )
         if pass_no == 1:
             freeze = load_freeze(data_dir, manifest.freeze_id)
             result = ls_import.import_pass1(
@@ -257,7 +268,12 @@ def import_command(
             counts=counts,
             timing=timing,
             replace=replace,
-            locked=adjudication_path(data_dir, set_id).exists() and pass_no == 1,
+            locked=pass_no == 1
+            and (
+                groups_mod.groups_path(data_dir, set_id).exists()
+                if holdout
+                else adjudication_path(data_dir, set_id).exists()
+            ),
         )
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None

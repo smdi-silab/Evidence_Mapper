@@ -199,3 +199,87 @@ def test_ac20_dev_only_commands_refuse_holdout(holdout_env: HoldoutEnv, args: li
 
 def test_holdout_pair_order_fixture_has_member(holdout_env: HoldoutEnv) -> None:
     assert HOLDOUT_PAIR_ORDER == 1 and holdout_env.member
+
+
+# AC-16 (import side), records, and the holdout import rules (T17)
+
+
+def _raw_lines(env: HoldoutEnv, kind: str = "occurrences") -> list[dict[str, object]]:
+    from evidence_mapper.annotate import ls_import
+
+    path = ls_import.raw_path(env.data_dir, env.set_id, "lead", 1, kind)
+    return [json.loads(x) for x in path.read_text().splitlines() if x]
+
+
+def test_ac16_records_carry_rubric_hash_and_flag(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 3).exit_code == 0
+    r = hf.import_all(env, tmp_path, flagged={env.reps[1]})
+    assert r.exit_code == 0, r.output
+    occ = _raw_lines(env)
+    assert len(occ) == 6
+    sha = manifest(env).rubric_sha256
+    assert all(o["rubric_sha256"] == sha and o["rubric_version"] == "v1.1" for o in occ)
+    flagged = {o["comment_id"] for o in occ if o.get("flagged")}
+    assert flagged == {env.reps[1]}
+    assert all("flagged" not in o for o in occ if o["comment_id"] != env.reps[1])
+    raw = inputs.annotations_dir(env.data_dir, env.set_id)
+    assert raw.parts[-2:] == ("holdout", env.set_id) and raw.is_dir()
+
+
+@pytest.mark.parametrize("what", ["rubric", "issues"])
+def test_ac16_import_refused_after_change(
+    holdout_env: HoldoutEnv, tmp_path: Path, what: str
+) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 2).exit_code == 0
+    if what == "rubric":
+        inputs.RUBRIC_PATH.write_text(inputs.RUBRIC_PATH.read_text() + "\nLate.\n")
+    else:
+        env.issues_path.write_text(env.issues_path.read_text().replace("Made up.", "X.", 1))
+    r = hf.import_all(env, tmp_path)
+    assert r.exit_code != 0
+    assert ("annotation-rubric.md" if what == "rubric" else "Issue list v1") in r.output
+    assert files_under(inputs.annotations_dir(env.data_dir, env.set_id)) == []
+
+
+def test_holdout_import_needs_every_batch(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 2).exit_code == 0
+    export = hf.export_all(env, tmp_path)  # holds batch 1 only
+    assert hf.batch(env, 2).exit_code == 0
+    r = hf.cli("import", str(export), "--set", env.set_id, "--pass", "1", "--annotator", "lead")
+    assert r.exit_code != 0 and "tasks not in the export" in r.output
+    assert hf.import_all(env, tmp_path).exit_code == 0  # the whole project's export
+
+
+def test_holdout_pass3_import_refused(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 2).exit_code == 0
+    export = hf.export_all(env, tmp_path)
+    r = hf.cli("import", str(export), "--set", env.set_id, "--pass", "3", "--annotator", "lead")
+    assert r.exit_code != 0 and "pool spec" in r.output
+
+
+def test_dev_records_have_no_holdout_fields(ann_env: object, tmp_path: Path) -> None:
+    """Dev records keep their earlier shape: no rubric_sha256, no flagged key."""
+    from annotate_flow import adjudicated
+    from fake_annotation import AnnEnv
+
+    from evidence_mapper.annotate import ls_import
+
+    assert isinstance(ann_env, AnnEnv)
+    sid = adjudicated(ann_env, tmp_path)
+    for who in ("ann-a", "ann-b"):
+        path = ls_import.raw_path(ann_env.data_dir, sid, who, 1, "occurrences")
+        for line in path.read_text().splitlines():
+            rec = json.loads(line)
+            assert "rubric_sha256" not in rec and "flagged" not in rec

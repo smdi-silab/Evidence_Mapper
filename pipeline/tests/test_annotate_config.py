@@ -47,6 +47,7 @@ def _accepted(issues: list[str]) -> dict[str, set[str]]:
         c.ISSUE_SECONDARY: set(issues),
         c.EVIDENCE_STATUS: vals(EvidenceStatus),
         c.UNCERTAIN: {c.UNCERTAIN_VALUE},
+        c.FLAG: {c.FLAG_VALUE},
         c.SOURCE_TYPE: vals(SourceType),
         c.INCLUDED: {c.INCLUDED_YES, c.INCLUDED_NO},
         c.LINK_BASIS: vals(LinkBasis),

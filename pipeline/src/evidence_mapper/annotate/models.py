@@ -8,12 +8,23 @@ ADR 0010).
 
 Records hold comment text (spans' text is not stored, but statements, notes and citation text
 are), so they are written only under the gitignored data/annotations/.
+
+Holdout amendment (FR-13, spec Q9): holdout records also carry `rubric_sha256`, and an
+occurrence may be `flagged` ("relates to another comment"). Both are left out of the JSON
+when unset, so dev records keep their earlier bytes.
 """
 
 from enum import StrEnum
 from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 
 class Kind(StrEnum):
@@ -122,8 +133,20 @@ UNMAPPED = "UNMAPPED"
 INDETERMINATE = "INDETERMINATE"
 
 
+# Optional fields left out of a record's JSON at their default (dev records keep their bytes).
+_OMIT_AT_DEFAULT: dict[str, Any] = {"rubric_sha256": None, "flagged": False}
+
+
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for key, default in _OMIT_AT_DEFAULT.items():
+            if key in data and data[key] == default:
+                del data[key]
+        return data
 
 
 class Locator(Record):
@@ -179,8 +202,10 @@ class Occurrence(Record):
     issue_secondary: str | None = None
     evidence_status: EvidenceStatus
     uncertain: bool = False
+    flagged: bool = False
     notes: str | None = None
     rubric_version: str
+    rubric_sha256: str | None = None
 
     @model_validator(mode="after")
     def _shape(self) -> Self:
@@ -209,6 +234,7 @@ class EvidenceLink(Record):
     included: bool
     link_basis: LinkBasis
     rubric_version: str
+    rubric_sha256: str | None = None
 
     @model_validator(mode="after")
     def _where(self) -> Self:
@@ -224,6 +250,7 @@ class PremiseLink(Record):
     annotator: str
     cue_span: Span | None = None
     rubric_version: str
+    rubric_sha256: str | None = None
 
 
 class EquivalenceGroup(Record):
@@ -249,6 +276,7 @@ class PairLabelRecord(Record):
     uncertain: bool = False
     notes: str | None = None
     rubric_version: str
+    rubric_sha256: str | None = None
 
     @model_validator(mode="after")
     def _label_fields(self) -> Self:

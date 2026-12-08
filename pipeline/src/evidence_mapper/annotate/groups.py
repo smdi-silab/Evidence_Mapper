@@ -20,7 +20,13 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from evidence_mapper.annotate.adjudicate import CSP, adjudicated_path
-from evidence_mapper.annotate.inputs import AnnotateError, manifests_dir, work_dir
+from evidence_mapper.annotate.inputs import (
+    AnnotateError,
+    annotations_dir,
+    is_holdout,
+    manifests_dir,
+    work_dir,
+)
 from evidence_mapper.annotate.models import Kind, Occurrence
 from evidence_mapper.split.text import sha256_file
 
@@ -46,6 +52,11 @@ def group_id(members: list[str]) -> str:
 
 
 def groups_path(data_dir: Path, set_id: str) -> Path:
+    """Committed for dev sets (IDs only). For the holdout, group membership is a holdout
+    label, so the file stays in the gitignored annotations folder and only its hash is
+    committed, in the holdout log (FR-17, FR-18; plan decision 1)."""
+    if is_holdout(set_id):
+        return annotations_dir(data_dir, set_id) / "groups.json"
     return manifests_dir(data_dir, set_id) / "groups.json"
 
 
