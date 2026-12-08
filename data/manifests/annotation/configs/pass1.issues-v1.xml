@@ -1,0 +1,161 @@
+<View>
+  <Style>.htx-text{white-space:pre-wrap}</Style>
+  <Header value="Pass 1: occurrences (rubric v1, issue list v1)" size="5" />
+  <Labels name="region" toName="text" choice="single">
+    <Label value="CLAIM" background="#4e79a7" />
+    <Label value="RECOMMENDATION" background="#f28e2b" />
+    <Label value="EVIDENCE" background="#59a14f" />
+    <Label value="RESTATEMENT" background="#b07aa1" />
+    <Label value="SCOPE_SPAN" background="#edc948" />
+    <Label value="CUE" background="#9c755f" />
+  </Labels>
+  <Relations>
+    <Relation value="evidence_for" />
+    <Relation value="justified_by" />
+    <Relation value="restates" />
+    <Relation value="cue" />
+    <Relation value="scope:population" />
+    <Relation value="scope:timeframe" />
+    <Relation value="scope:geography" />
+    <Relation value="scope:measurement_basis" />
+    <Relation value="scope:condition" />
+    <Relation value="scope:modality" />
+  </Relations>
+  <Text name="text" value="$text" valueType="text" granularity="symbol" />
+  <View visibleWhen="region-selected">
+    <Header value="Claim or recommendation (select its region)" size="6" />
+    <TextArea name="statement" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="Normalized statement (rubric §2.5)" />
+    <Header value="Primary issue" size="6" />
+    <Choices name="issue_primary" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="ISS-OVERALL" hint="Decision on the rule" />
+      <Choice value="ISS-USE" hint="Designated use (propagation)" />
+      <Choice value="ISS-CRITERIA" hint="Dissolved oxygen criteria: values and derivation" />
+      <Choice value="ISS-SPECIES" hint="Species and life stages protected" />
+      <Choice value="ISS-ATTAIN" hint="Attainability" />
+      <Choice value="ISS-ASSESS" hint="Assessing attainment" />
+      <Choice value="ISS-DATA" hint="Data, modeling and monitoring of river conditions" />
+      <Choice value="ISS-JURIS" hint="States and the basin commission" />
+      <Choice value="ISS-IMPL" hint="Implementation and compliance schedules" />
+      <Choice value="ISS-EFFECTS" hint="Environmental and public effects" />
+      <Choice value="ISS-COST" hint="Costs, benefits and economic effects" />
+      <Choice value="ISS-EJ" hint="Environmental justice and community effects" />
+      <Choice value="ISS-LEGAL" hint="Legal authority and procedure" />
+      <Choice value="UNMAPPED" />
+    </Choices>
+    <Header value="Secondary issue (optional)" size="6" />
+    <Choices name="issue_secondary" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="ISS-OVERALL" hint="Decision on the rule" />
+      <Choice value="ISS-USE" hint="Designated use (propagation)" />
+      <Choice value="ISS-CRITERIA" hint="Dissolved oxygen criteria: values and derivation" />
+      <Choice value="ISS-SPECIES" hint="Species and life stages protected" />
+      <Choice value="ISS-ATTAIN" hint="Attainability" />
+      <Choice value="ISS-ASSESS" hint="Assessing attainment" />
+      <Choice value="ISS-DATA" hint="Data, modeling and monitoring of river conditions" />
+      <Choice value="ISS-JURIS" hint="States and the basin commission" />
+      <Choice value="ISS-IMPL" hint="Implementation and compliance schedules" />
+      <Choice value="ISS-EFFECTS" hint="Environmental and public effects" />
+      <Choice value="ISS-COST" hint="Costs, benefits and economic effects" />
+      <Choice value="ISS-EJ" hint="Environmental justice and community effects" />
+      <Choice value="ISS-LEGAL" hint="Legal authority and procedure" />
+      <Choice value="UNMAPPED" />
+    </Choices>
+    <Header value="Evidence status" size="6" />
+    <Choices name="evidence_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="EVIDENCE_INCLUDED" />
+      <Choice value="EXTERNAL_EVIDENCE_CITED" />
+      <Choice value="EVIDENCE_UNCLEAR" />
+      <Choice value="NO_EVIDENCE_IDENTIFIED" />
+    </Choices>
+    <Header value="Scope: population" size="6" />
+    <TextArea name="scope_population_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="population (leave empty when unknown)" />
+    <Choices name="scope_population_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Scope: timeframe" size="6" />
+    <TextArea name="scope_timeframe_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="timeframe (leave empty when unknown)" />
+    <Choices name="scope_timeframe_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Scope: geography" size="6" />
+    <TextArea name="scope_geography_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="geography (leave empty when unknown)" />
+    <Choices name="scope_geography_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Scope: measurement_basis" size="6" />
+    <TextArea name="scope_measurement_basis_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="measurement_basis (leave empty when unknown)" />
+    <Choices name="scope_measurement_basis_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Scope: condition" size="6" />
+    <TextArea name="scope_condition_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="condition (leave empty when unknown)" />
+    <Choices name="scope_condition_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Scope: modality" size="6" />
+    <Choices name="scope_modality_value" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="must" />
+      <Choice value="should" />
+      <Choice value="can" />
+      <Choice value="will" />
+      <Choice value="is" />
+    </Choices>
+    <Choices name="scope_modality_status" toName="text" choice="single" perRegion="true" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Recommendation: action" size="6" />
+    <TextArea name="action_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" whenLabelValue="RECOMMENDATION" placeholder="action" />
+    <Choices name="action_status" toName="text" choice="single" perRegion="true" whenLabelValue="RECOMMENDATION" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Recommendation: target" size="6" />
+    <TextArea name="target_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" whenLabelValue="RECOMMENDATION" placeholder="target" />
+    <Choices name="target_status" toName="text" choice="single" perRegion="true" whenLabelValue="RECOMMENDATION" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Header value="Recommendation: actor" size="6" />
+    <TextArea name="actor_value" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" whenLabelValue="RECOMMENDATION" placeholder="actor" />
+    <Choices name="actor_status" toName="text" choice="single" perRegion="true" whenLabelValue="RECOMMENDATION" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+      <Choice value="unknown" />
+    </Choices>
+    <Choices name="uncertain" toName="text" choice="multiple" perRegion="true" showInline="true">
+      <Choice value="uncertain" />
+    </Choices>
+    <TextArea name="notes" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="Notes" />
+  </View>
+  <View visibleWhen="region-selected">
+    <Header value="Evidence region (select it)" size="6" />
+    <Choices name="source_type" toName="text" choice="single" perRegion="true" whenLabelValue="EVIDENCE" showInline="true">
+      <Choice value="attachment_content" />
+      <Choice value="in_text_data" />
+      <Choice value="firsthand_account" />
+      <Choice value="external_citation" />
+    </Choices>
+    <Choices name="included" toName="text" choice="single" perRegion="true" whenLabelValue="EVIDENCE" showInline="true">
+      <Choice value="included" />
+      <Choice value="not_included" />
+    </Choices>
+    <Choices name="link_basis" toName="text" choice="single" perRegion="true" whenLabelValue="EVIDENCE" showInline="true">
+      <Choice value="explicit" />
+      <Choice value="inferred" />
+    </Choices>
+    <TextArea name="evidence_notes" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" whenLabelValue="EVIDENCE" placeholder="Evidence notes" />
+  </View>
+</View>

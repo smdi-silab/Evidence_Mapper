@@ -1,6 +1,6 @@
 <View>
   <Style>.htx-text{white-space:pre-wrap}</Style>
-  <Header value="Pass 1: occurrences (rubric v0.4, issue list v0.3)" size="5" />
+  <Header value="Pass 1: occurrences (rubric v1, issue list v0.3)" size="5" />
   <Labels name="region" toName="text" choice="single">
     <Label value="CLAIM" background="#4e79a7" />
     <Label value="RECOMMENDATION" background="#f28e2b" />
