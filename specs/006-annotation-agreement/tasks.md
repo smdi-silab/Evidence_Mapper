@@ -23,9 +23,9 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T13 (FR-7 amendment, 2026-12-04; done, both pilot rounds rerun):** pair every recommendation group across issues (`cross_issue_recommendation`); sample the 10 from the remaining cross-issue pairs; `--no-cross-issue-recommendations` for the original pairing. Rebuild pass 3 for both pilot rounds and rerun it (covers FR-7, AC-10)
 - [x] **T14 (FR-7 amendment, 2026-12-08):** `--max-pairs` cap for large sets: drop same-comment pairs, seeded stratified sample, strata recorded (covers FR-7, AC-10)
 
-### Holdout amendment (FR-12 to FR-18; plan awaiting approval)
-- [ ] **T15:** `inputs.py`: `is_holdout`, the holdout annotations folder, and the guards. Refuse `agree1`, `adjudicate`, `groups-signoff`, `pairs` and `agreement` on holdout sets (covers FR-12 separation, FR-17 refusals, AC-20)
-- [ ] **T16:** Fixture: 25 made-up holdout clusters. `tasks --holdout --next N` with batches in `tasks.json`, the limits and the first-batch requirements (covers FR-12, AC-14, AC-15)
+### Holdout amendment (FR-12 to FR-18; plan approved 2026-12-08)
+- [x] **T15:** `inputs.py`: `is_holdout`, the holdout annotations folder, and the guards. Refuse `agree1`, `adjudicate`, `groups-signoff`, `pairs` and `agreement` on holdout sets (covers FR-12 separation, FR-17 refusals, AC-20)
+- [x] **T16:** Fixture: 25 made-up holdout clusters. `tasks --holdout --next N` with batches in `tasks.json`, the limits and the first-batch requirements (covers FR-12, AC-14, AC-15)
 - [ ] **T17:** `rubric_sha256` and `flagged` on records (left out when unset), the lock check in `tasks` and `import`, and the holdout import lock once groups exist. Dev byte-identity test (covers FR-13, AC-16)
 - [ ] **T18:** Pass 1 `flag` field in `config.py`; regenerate and commit the pass 1 XML files (covers FR-2 for Q9, AC-6)
 - [ ] **T19:** `adopt` and `adoption.json` (covers FR-14, AC-17)

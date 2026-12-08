@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md) (approved 2026-12-03)
 - **Status:** Approved by the lead, 2026-12-03 (with decisions 1–4: Sentry and version check off in setup; same-span ID suffix; `agree1`; cross-page spans allowed, header-touching spans refused)
-- **Holdout amendment plan (FR-12 to FR-18):** Draft, 2026-12-08, awaiting the lead's approval. See [Holdout amendment](#holdout-amendment-fr-12-to-fr-18) at the end.
+- **Holdout amendment plan (FR-12 to FR-18):** Approved by the lead, 2026-12-08, with decisions 1–4 (holdout groups file gitignored; `agreement` refused on the holdout; a stop never below what is built; `flag` in every regenerated pass 1 config). See [Holdout amendment](#holdout-amendment-fr-12-to-fr-18) at the end.
 
 ## Approach
 A new pipeline package, `evidence_mapper.annotate`, with a Typer sub-app `evidence-mapper annotate …` next to `split`. Everything runs offline, from files. Label Studio is a separate program, installed and run by each annotator. The pipeline doesn't import it and never talks to it over the network. Exchange happens only through the task files the pipeline writes and the JSON exports the annotators send back (ADR 0017).
@@ -300,7 +300,7 @@ Every command is checked with `ruff check`, `ruff format --check` and the full `
 ## Holdout amendment (FR-12 to FR-18)
 
 - **Spec:** FR-12 to FR-18 and AC-14 to AC-22, approved 2026-12-08 with open questions 7 to 10 answered as recommended.
-- **Status:** Draft plan, awaiting the lead's approval. No code until then.
+- **Status:** Approved by the lead, 2026-12-08, with decisions 1–4 below.
 
 ### Approach
 Holdout support is a mode of the existing commands, switched on by the set's name: a set named `holdout` (`<freeze-id>.holdout`) is a holdout set, and every other set is a dev set. One helper, `inputs.is_holdout(set_id)`, decides it, and every command checks it first. Dev sets keep their behaviour and their files byte for byte. Each existing test still passes unchanged.

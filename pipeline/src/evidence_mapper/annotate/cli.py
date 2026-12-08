@@ -14,6 +14,7 @@ from evidence_mapper.annotate import adjudicate as adj_mod
 from evidence_mapper.annotate import agreement as agreement_mod
 from evidence_mapper.annotate import config as config_mod
 from evidence_mapper.annotate import groups as groups_mod
+from evidence_mapper.annotate import holdout as holdout_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
 from evidence_mapper.annotate import report as report_mod
@@ -23,8 +24,11 @@ from evidence_mapper.annotate.inputs import (
     AnnotateError,
     adjudication_path,
     configs_dir,
+    is_holdout,
     load_issue_list,
     manifests_dir,
+    refuse_holdout,
+    require_holdout,
     rubric_info,
 )
 from evidence_mapper.annotate.inputs import (
@@ -39,7 +43,8 @@ from evidence_mapper.split.text import SplitInputError, load_freeze, splits_dir
 logger = logging.getLogger(__name__)
 
 annotate_app = typer.Typer(
-    help="Annotation in Label Studio and agreement measurement (spec 006). Dev comments only.",
+    help="Annotation in Label Studio and agreement measurement (spec 006). Dev sets, and the "
+    "holdout set built in split order (FR-12 to FR-18).",
     no_args_is_help=True,
 )
 
@@ -62,43 +67,92 @@ def _fail(err: Exception, code: int = 1) -> typer.Exit:
 def tasks_command(
     ctx: typer.Context,
     split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
-    comment_ids: Annotated[list[str], typer.Argument(help="Development representatives.")],
-    name: Annotated[str, typer.Option("--set", help="Set name, e.g. task10.")],
+    name: Annotated[str, typer.Option("--set", help="Set name, e.g. task10 or holdout.")],
     issues: IssuesOption,
+    comment_ids: Annotated[
+        list[str] | None, typer.Argument(help="Development representatives (dev sets only).")
+    ] = None,
+    holdout: Annotated[
+        bool, typer.Option("--holdout", help="Build the next holdout batch (FR-12).")
+    ] = False,
+    next_n: Annotated[
+        int | None, typer.Option("--next", min=1, help="Holdout: clusters in this batch.")
+    ] = None,
 ) -> None:
-    """Build pass 1 Label Studio tasks for development representatives (FR-1).
+    """Build pass 1 Label Studio tasks (FR-1; holdout batches FR-12).
 
-    Writes the task file (comment text) to data/work/annotation/<set-id>/ and the task manifest
-    (IDs, hashes, offsets) to data/manifests/annotation/<set-id>/tasks.json (commit it).
-    Refuses holdout comments, non-representatives and unknown IDs, writing nothing.
+    Dev sets: the named development representatives. Writes the task file (comment text) to
+    data/work/annotation/<set-id>/ and the task manifest (IDs, hashes, offsets) to
+    data/manifests/annotation/<set-id>/tasks.json (commit it). Refuses holdout comments,
+    non-representatives and unknown IDs, writing nothing.
+
+    Holdout: `--holdout --set holdout --next N` builds the next N marked holdout clusters in
+    split order; no comment IDs. Writes pass1.batch-<n>.tasks.json (local) and grows the
+    task manifest.
     """
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
         index = SplitIndex.load(split_path(splits_dir(data_dir), split_id))
-        if problems := tasks_mod.refusals(index, comment_ids):
-            for p in problems:
-                typer.echo(f"Refused {p}", err=True)
-            raise typer.Exit(code=REFUSED)
         freeze = load_freeze(data_dir, index.manifest.freeze_id)
         sid = make_set_id(freeze.freeze_id, name)
-        manifest, built = tasks_mod.build_tasks(
-            freeze,
-            index,
-            comment_ids,
-            set_id=sid,
-            rubric=rubric_info(),
-            issues=load_issue_list(issues),
-        )
-        paths = tasks_mod.write_tasks(data_dir, manifest, built)
+        if holdout:
+            if comment_ids:
+                raise AnnotateError(
+                    "Holdout batches take no comment IDs: they follow the split order (FR-12)"
+                )
+            if next_n is None:
+                raise AnnotateError("Give the batch size with --next N")
+            require_holdout(sid, "tasks --holdout")
+            existing = tasks_mod.load_task_manifest_or_none(data_dir, sid)
+            log = holdout_mod.load_log(data_dir, sid)
+            manifest, built, batch = tasks_mod.build_holdout_batch(
+                freeze,
+                index,
+                existing,
+                next_n,
+                set_id=sid,
+                rubric=rubric_info(),
+                issues=load_issue_list(issues),
+                stop_clusters=log.current_stop(),
+            )
+            paths = tasks_mod.write_holdout_batch(data_dir, manifest, built, batch)
+        else:
+            if is_holdout(sid):
+                raise AnnotateError(
+                    f"{sid} is the holdout set: build it with --holdout --next N (FR-12)"
+                )
+            if next_n is not None:
+                raise AnnotateError("--next is for holdout batches (with --holdout)")
+            if not comment_ids:
+                raise AnnotateError("Name the development representatives")
+            if problems := tasks_mod.refusals(index, comment_ids):
+                for p in problems:
+                    typer.echo(f"Refused {p}", err=True)
+                raise typer.Exit(code=REFUSED)
+            manifest, built = tasks_mod.build_tasks(
+                freeze,
+                index,
+                comment_ids,
+                set_id=sid,
+                rubric=rubric_info(),
+                issues=load_issue_list(issues),
+            )
+            paths = tasks_mod.write_tasks(data_dir, manifest, built)
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
     logger.info("annotate tasks: set %s, %d tasks", sid, len(built))
-    for t in manifest.tasks:
+    if holdout:
         typer.echo(
-            f"{t.comment_id}: {len(t.segments)} pages, {t.page_chars} characters "
-            f"({t.page_chars / tasks_mod.CHARS_PER_PAGE:.1f} page-equivalents)"
+            f"Batch {batch.batch}: orders {batch.first_order} to {batch.last_order}, "
+            f"{len(built)} clusters; {len(manifest.tasks)} built in all"
         )
+    else:
+        for t in manifest.tasks:
+            typer.echo(
+                f"{t.comment_id}: {len(t.segments)} pages, {t.page_chars} characters "
+                f"({t.page_chars / tasks_mod.CHARS_PER_PAGE:.1f} page-equivalents)"
+            )
     typer.echo(f"Wrote {paths[0]} (committed: IDs, hashes and offsets)")
     typer.echo(f"Wrote {paths[1]} (local only: holds comment text; import into Label Studio)")
 
@@ -243,6 +297,7 @@ def agree1_command(
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
+        refuse_holdout(set_id, "agree1")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         raw_a, raw_b = adj_mod.load_raw(data_dir, set_id, a), adj_mod.load_raw(data_dir, set_id, b)
         pages = _pages(data_dir, manifest)
@@ -288,6 +343,7 @@ def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
+        refuse_holdout(set_id, "adjudicate")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         adj = adj_mod.load_adjudication(data_dir, set_id)
         if adj is None:
@@ -375,6 +431,7 @@ def groups_signoff_command(
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
+        refuse_holdout(set_id, "groups-signoff")
         occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
         gf = groups_mod.checked(data_dir, set_id, occurrences)
         if reviewer == gf.proposer:
@@ -422,6 +479,7 @@ def pairs_command(
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
+        refuse_holdout(set_id, "pairs")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
         gf = groups_mod.checked(data_dir, set_id, occurrences)
@@ -482,6 +540,7 @@ def agreement_command(
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
     try:
+        refuse_holdout(set_id, "agreement")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         imports = ls_import.load_import_manifest(data_dir, set_id)
         if a is None or b is None:
