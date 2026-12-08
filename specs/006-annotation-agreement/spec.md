@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24)
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement
@@ -39,7 +39,9 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
 - Record adjudication, and keep the raw annotations alongside the adjudicated set (SiLab §7.9).
 
 ## Non-goals
-- **Holdout annotation.** Task building refuses holdout comments. Allowing them needs rubric v1 and a frozen issue list. It will be a small change to this spec, made when that time comes.
+- ~~**Holdout annotation.** Task building refuses holdout comments. Allowing them needs rubric v1 and a frozen issue list. It will be a small change to this spec, made when that time comes.~~ *(Approved 2026-12-08: holdout pass 1 and pass 2 are added by FR-12 to FR-18. Rubric v1.1 and issue list v1 are frozen, and experiment design v1 is frozen.)*
+- **Holdout pass 3** (the stratified pool, its strata and weights, experiment design v1 §5.3.2). It needs the variants' predictions, so it gets its own spec before steps 7 and 8. Until then `annotate pairs` refuses holdout sets (FR-17).
+- **Model output for the holdout annotator.** Nothing in this spec shows the holdout annotator model output or dev scores (ADR 0022 item 9).
 - **Writing or revising the rubric, or seeding the issue list.** That is design work for Claude (chat) and the lead (D-04). This spec only *loads* an issue list file.
 - **Hosting Label Studio** on a server or in AWS, accounts, SSO. Label Studio runs only on each annotator's own machine.
 - **Label Studio's API.** Exchange is by file import and export only, so no tokens and no network calls from the pipeline.
@@ -124,6 +126,31 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - error reporting (Sentry) and the startup version check turned off as well. In 1.23.2 they are on by default and separate from analytics, and an error report can carry request data (added with the lead's approval, 2026-12-03, plan 006).
   The setup names the setting for each of these, checked against the pinned version.
 
+### Holdout amendment (approved 2026-12-08)
+**Why.** Experiment design v1 §4 step 6 (ADR 0019, ADR 0022): the lead annotates the holdout alone, in split order, under rubric v1.1 and issue list v1, as time allows and in parallel with step 5. The spec as built refuses holdout comments (FR-1, AC-2), writes records only under `data/annotations/dev/`, stamps records with the rubric version but not its hash, needs two annotators for pass 1 (FR-4, FR-5) and a reviewer other than the proposer for pass 2 (FR-6), and projects timing onto a fixed 125 page-equivalents (FR-9). The design's own figure is 89.5 for the 100-cluster prefix, and it has stopping points at 30, 75 and 100 clusters. Nothing below changes how dev sets work.
+
+- **FR-12: Holdout sets and batches.** A holdout set is named `holdout` (set ID `<freeze-id>.holdout`), one per split. `annotate tasks <split-id> --holdout --set holdout --next N` builds the next batch.
+  - **Order, not choice:** it takes no comment IDs. It builds tasks for the next N holdout clusters marked for annotation, in split order, starting after the highest order already in the set. Tasks are built from each cluster's representative, as FR-1 builds them. The annotator can't skip or choose clusters (design v1 §3.2 step 4).
+  - **Limits:** it refuses a batch that would pass the recorded stop (FR-15) or the last marked cluster (order 100 in `split1`).
+  - **Batches:** the set's committed task manifest gains a batch list: batch number, creation date, first and last order, and the comment IDs. Earlier batches are never changed. Each batch's task file goes to `data/work/annotation/<set-id>/pass1.batch-<n>.tasks.json` (gitignored).
+  - **Records** go to `data/annotations/holdout/<set-id>/` (gitignored), never under `data/annotations/dev/`.
+  - **Separation:** holdout mode refuses any set not named `holdout`, and every dev command refuses the `holdout` set except those FR-17 allows. Without `--holdout`, FR-1 and AC-2 are unchanged.
+- **FR-13: Rubric and issue list lock.** The first holdout batch records the rubric's version and SHA-256 and the issue list's version and SHA-256. Every later batch, and every import, checks the current files against those hashes and refuses on any difference, naming the file. The rubric doesn't change once the first holdout comment is read (design v1 §10, v0.3 notes). Every holdout record carries `rubric_version` **and** `rubric_sha256`.
+- **FR-14: One annotator's labels as the reference (pass 1).** `annotate adopt <set-id> --annotator <name>` makes that annotator's pass 1 records the reference set, in place of FR-4 and FR-5. There is no adjudication between people (design v1 §4 step 6).
+  - It writes the reference set where the adjudicated set goes (records marked `reference`), so pass 2 reads it unchanged. Raw records are never changed.
+  - It refuses when records from more than one annotator are imported, or when a task up to the last batch has no import.
+  - It can be rerun after each batch. Imports for a batch can be replaced (`--replace`) until pass 2 starts (the groups file exists). After that, raw records are locked, as adjudication locks them on dev.
+- **FR-15: Batch log and stopping point (design v1 §4).**
+  - `annotate batch-log <set-id> --batch N --hours H` records the hours the annotator spent on that batch's pass 1, as they report them. Next to it, the committed log holds the batch's page-equivalents (task characters ÷ 2,900), its claim and recommendation counts, and Label Studio's time-open total. That total may include idle time and is reported as secondary.
+  - `annotate stop <set-id> --at {floor,target,ceiling}` records the stop (30, 75 or 100 clusters) with its date. It is refused until a logged batch reaches order 20 or beyond. A later call may lower the stop and is refused if it would raise it. Each call is kept in the log. No model output or score is read by either command.
+  - The log is committed: counts and hours only. Claude (chat) re-projects the stopping points from it.
+- **FR-16: Holdout timing report.** `annotate timing <set-id>` writes a committed report: per batch and in total, hours, page-equivalents and occurrences; minutes per page-equivalent and per occurrence; and the page-equivalents still to annotate up to each stopping point, from the task text sizes the split already fixes. A projection of the remaining hours, if given, is labeled a projection. For holdout sets this replaces FR-9's fixed 125-page budget. FR-9 is unchanged for dev sets.
+- **FR-17: Pass 2 on the holdout, and refusals.**
+  - `annotate groups` works on the reference set as on dev. The annotator is the proposer.
+  - **Positive review instead of sign-off (design v1 §4):** `annotate groups-review <set-id> --reviewer <name>` takes a review file with one entry per multi-member group: kept or changed, and a reason. It refuses if any multi-member group has no entry. On a holdout set the reviewer may be the proposer. On a dev set `groups-signoff` and its rule (FR-6, AC-9) are unchanged.
+  - **Refused on holdout sets:** `agree1`, `adjudicate`, `groups-signoff` and `pairs` (pairs waits for the pool spec, see Non-goals).
+- **FR-18: Privacy and who runs holdout commands.** Every rule in Non-functional requirements applies. Committed holdout files hold IDs, hashes, counts, hours and dates, never text or labels beyond counts by kind. The holdout annotator runs every holdout command. Claude Code doesn't read files under `data/work/annotation/<freeze-id>.holdout/` or `data/annotations/holdout/` (AM-06, CLAUDE.md). `docs/annotation-setup.md` says so, and adds a separate Label Studio project for the holdout.
+
 ## Acceptance criteria
 - **AC-1:** Given a dev representative with a body and two attachments (one page without a text layer), when tasks are built, then the task text holds the body and every text page in order, with headers. Every character outside the headers maps to the right `{doc_id, page, offset}`, and the page without text is absent.
 - **AC-2:** Given a holdout comment, a non-representative cluster member, or an unknown ID, when tasks are built, then the command exits non-zero, names the comment, and writes no task file.
@@ -138,6 +165,16 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
 - **AC-11:** Given annotations containing a sentinel string in spans, normalized statements and notes, when every command runs, then no committed file and no log line contains the sentinel (SP-01).
 - **AC-12:** Given annotations with known lead times and task lengths, when the report runs, then the minutes per page-equivalent equal the hand-worked values.
 - **AC-13:** Given adjudication records, when the adjudicated set is built, then the raw records are byte-for-byte unchanged, and each final value comes from its adjudication record.
+
+- **AC-14 (holdout batches):** Given a fake split with holdout clusters marked in order, when `--holdout --next 3` runs twice, then the batches hold orders 1–3 and 4–6, built from representatives; the first batch's manifest entry is unchanged by the second; records land under `data/annotations/holdout/`. Given comment IDs in holdout mode, a set not named `holdout`, or the `holdout` set without `--holdout`, the command exits non-zero and writes nothing.
+- **AC-15 (limits):** Given a recorded stop at 30 and 28 tasks built, when `--next 5` runs, then it exits non-zero, names the stop, and writes nothing; the same holds past the last marked cluster.
+- **AC-16 (lock):** Given a holdout set whose first batch recorded the rubric hash, when the rubric or issue list file changes and a batch is built or an export imported, then the command exits non-zero, names the file, and writes nothing. Every holdout record carries `rubric_version` and `rubric_sha256`.
+- **AC-17 (adopt):** Given one annotator's imports, when `adopt` runs, then the reference set equals the raw records apart from the `reference` mark, and the raw records are byte-for-byte unchanged. Given imports from two annotators, or a batch with no import, it exits non-zero and names the problem.
+- **AC-18 (positive review):** Given a holdout groups file with three multi-member groups and a review file covering two, when `groups-review` runs, then it exits non-zero and names the third group. With all three covered, it succeeds with the proposer as reviewer. On a dev set, AC-9 still holds.
+- **AC-19 (stop):** Given a log whose batches reach order 18, when `stop` runs, then it is refused. Given a batch reaching order 20, a stop at `target` is recorded; a later `ceiling` is refused; a later `floor` is recorded; both calls stay in the log.
+- **AC-20 (refusals):** Given the holdout set, when `agree1`, `adjudicate`, `groups-signoff` or `pairs` runs, then each exits non-zero and writes nothing.
+- **AC-21 (timing):** Given logged hours, task lengths and occurrence counts, when `timing` runs, then the minutes per page-equivalent and per occurrence, and the page-equivalents left to each stopping point, equal hand-worked values.
+- **AC-22 (privacy):** AC-11's sentinel test also covers every holdout command and the committed batch log, timing report and task manifest.
 
 ## Non-functional requirements
 - **Privacy (SP-01, ADR 0012):**
@@ -168,7 +205,7 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - the agreement report.
 
 ## Open questions
-All answered by the lead on 2026-12-03: every recommendation accepted.
+Questions 1 to 6 answered by the lead on 2026-12-03, and 7 to 10 on 2026-12-08: every recommendation accepted.
 - [x] **1. One Label Studio per annotator, or one shared instance?** *Recommendation:* one per annotator, each on their own machine, importing the same task file, with the exports merged by annotator name. A shared instance means hosting a server, and that is out of scope.
 - [x] **2. Issue list v0 (TX-05). It's a prerequisite, and it doesn't exist yet.**
   - Pass 1 needs it for `issue_primary`, and passes 2 and 3 need it for grouping.
@@ -185,7 +222,13 @@ All answered by the lead on 2026-12-03: every recommendation accepted.
 - [x] **5. Cross-issue sample size for pass 3.** *Recommendation:* 10 random same-kind cross-issue pairs in the pilot, so that `UNRELATED` gets exercised. *(Amended 2026-12-04, lead: all cross-issue recommendation pairs are included as well; the 10 are drawn from the remaining cross-issue pairs. See FR-7.)*
 - [x] **6. Install method.** *Recommendation:* `uv tool install label-studio==<pinned>`, which needs no Docker. Docker Compose arrives only after the gate (ADR 0001).
 
+- [x] **7. One holdout set with batches, or one set per batch?** *Recommendation:* one set (`holdout`) with batches. Pass 2 groups across all of pass 1, and the stopping rule works on one ordered prefix.
+- [x] **8. Hours: self-reported or Label Studio's time-open?** *Recommendation:* self-reported hours are the measure (design v1 §4: "the lead records hours spent"). Label Studio's `lead_time` is logged beside them as a check. It counts time with a task open, including idle time, and can miss work done outside the tool.
+- [x] **9. Flagged pairs (design v1 §5.3 item 5, stratum S1).** Pass 1 has no way to flag a pair. Label Studio relations can't cross tasks, and occurrence IDs don't exist until import. *Recommendation:* add a per-occurrence `flag` choice ("relates to another comment") to the pass 1 configuration now, before the first holdout read, as a reminder. During pass 2, the annotator turns each flag into group-ID pairs in a gitignored flags file with a committed hash, which the pool spec reads. The configuration change adds a field and changes no existing one; the dev records don't have it, which is fine because dev pairs don't use it.
+- [x] **10. Who builds the review page for pass 2?** *Recommendation:* the existing groups page (FR-6), run by the annotator. The positive review at the end of pass 3 belongs to the pool spec.
+
 ## Related
+- Holdout amendment: experiment design v1 §3.2, §3.3, §4 (step 6, self-check, stopping points), §9; ADRs 0019, 0021, 0022; register AM-03, AM-06, A-05.
 - Register: AM-02, AM-03, AM-06, AM-09, AM-10 (decided, ADR 0017), AM-11, TX-01 to TX-07, DS-03, A-05; task 10.
 - [ADR 0017](../../docs/decisions/0017-label-studio-annotation-tool.md) (Label Studio), ADR 0009 (Pydantic), ADR 0010 (taxonomy), ADR 0011 (data handling), ADR 0012 (permitted hosts).
 - [Annotation rubric v0.1](../../docs/annotation-rubric.md) §1, §5 and §6; [experiment design v0.2](../../docs/experiment-design.md) §4, §6.1 and §7.

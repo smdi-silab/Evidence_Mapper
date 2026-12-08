@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from fake_annotation import AnnEnv, build_ann_env
+from fake_annotation import AnnEnv, HoldoutEnv, build_ann_env, build_holdout_env
 from fake_freeze import campaign_freeze
 
 from evidence_mapper.config import Settings
@@ -50,6 +50,27 @@ def ann_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> "AnnEnv":
     for name in Settings.env_names():
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("EVIDENCE_MAPPER_DATA_DIR", str(env.data_dir))
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("network request attempted")
+
+    monkeypatch.setattr(httpx.Client, "send", refuse)
+    return env
+
+
+@pytest.fixture
+def holdout_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> "HoldoutEnv":
+    """Spec 006 holdout amendment: 25 marked holdout clusters, issue list v1, the rubric
+    copied to tmp (so tests can change it), the CLI pointed at it and the network refused."""
+    from evidence_mapper.annotate import inputs
+
+    env = build_holdout_env(tmp_path)
+    for name in Settings.env_names():
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("EVIDENCE_MAPPER_DATA_DIR", str(env.data_dir))
+    rubric = tmp_path / "annotation-rubric.md"
+    rubric.write_text(inputs.RUBRIC_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(inputs, "RUBRIC_PATH", rubric)
 
     def refuse(*args: object, **kwargs: object) -> None:
         raise AssertionError("network request attempted")

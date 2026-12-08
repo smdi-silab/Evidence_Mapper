@@ -136,6 +136,9 @@
     <Choices name="uncertain" toName="text" choice="multiple" perRegion="true" showInline="true">
       <Choice value="uncertain" />
     </Choices>
+    <Choices name="flag" toName="text" choice="multiple" perRegion="true" showInline="true">
+      <Choice value="related_elsewhere" hint="Relates to another comment (turn it into a flagged pair in pass 2)" />
+    </Choices>
     <TextArea name="notes" toName="text" maxSubmissions="1" editable="true" rows="2" perRegion="true" placeholder="Notes" />
   </View>
   <View visibleWhen="region-selected">

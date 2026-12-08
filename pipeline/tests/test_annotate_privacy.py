@@ -89,3 +89,90 @@ def test_ac11_no_sentinel_in_committed_files_or_logs(
 
     for name, before in frozen.items():
         assert _tree_hashes(data_dir / name) == before, name
+
+
+def test_ac22_holdout_commands_no_sentinel(
+    holdout_env: object, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-22: the holdout flow (batches, import, batch-log, stop, adopt, groups with flags
+    and review, groups-review, timing) at DEBUG. No sentinel in any output or committed
+    file; the text exists only under data/work/ and data/annotations/."""
+    import holdout_flow as hf
+    from fake_annotation import HoldoutEnv
+
+    from evidence_mapper.annotate import groups as groups_mod
+    from evidence_mapper.annotate import holdout as holdout_mod
+
+    assert isinstance(holdout_env, HoldoutEnv)
+    env = holdout_env
+    monkeypatch.setenv("EVIDENCE_MAPPER_LOG_LEVEL", "DEBUG")
+    monkeypatch.setattr(holdout_mod, "STOPS", {"floor": 20, "target": 22, "ceiling": 25})
+    data_dir = env.data_dir
+    frozen = {n: _tree_hashes(data_dir / n) for n in ("raw", "extracted", "manifests/freezes")}
+    hf.OUTPUTS.clear()
+
+    hf.to_pass2(env, tmp_path, flagged={env.reps[0]}, sentinel=STATEMENT_SENTINEL)
+    assert hf.cli("groups", env.set_id, "--proposer", "lead").exit_code == 0
+    gf = groups_mod.load_groups(data_dir, env.set_id)
+    assert gf is not None
+    from evidence_mapper.annotate import adjudicate as adj_mod
+
+    occ = adj_mod.load_adjudicated_occurrences(data_dir, env.set_id)
+    flagged = next(o.occurrence_id for o in occ if o.flagged)
+    own = next(str(g.group_id) for g in gf.groups if flagged in g.members)
+    other = next(str(g.group_id) for g in gf.groups if g.kind == "claim" and g.group_id != own)
+    groups_mod.write_flags(
+        data_dir,
+        groups_mod.FlagsFile(
+            set_id=env.set_id,
+            pairs=[groups_mod.FlagPair(a=own, b=other, note=STATEMENT_SENTINEL)],
+        ),
+    )
+    assert hf.cli("groups", env.set_id).exit_code == 0
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
+    assert r.exit_code == 0, r.output
+    assert hf.cli("timing", env.set_id).exit_code == 0
+    assert hf.cli("pairs", env.set_id, "--seed", "1").exit_code != 0  # refused by ID only
+
+    commands = {c for c, _ in hf.OUTPUTS}
+    assert {
+        "tasks",
+        "import",
+        "batch-log",
+        "stop",
+        "adopt",
+        "groups",
+        "groups-review",
+        "timing",
+        "pairs",
+    } <= commands
+    for command, out in hf.OUTPUTS:
+        for s in SENTINELS:
+            assert s not in out, f"{s!r} in the output of {command}"
+
+    committed = [p for p in (data_dir / "manifests").rglob("*") if p.is_file()]
+    names = {p.name for p in committed}
+    assert {
+        "tasks.json",
+        "annotations.json",
+        "adoption.json",
+        "holdout-log.json",
+        "timing.md",
+    } <= names
+    assert "groups.json" not in names  # holdout group membership stays local (plan decision 1)
+    for p in committed:
+        content = p.read_bytes()
+        for s in SENTINELS:
+            assert s.encode() not in content, f"{s!r} in {p.relative_to(data_dir)}"
+
+    with_text = [
+        p.relative_to(data_dir)
+        for p in data_dir.rglob("*")
+        if p.is_file() and any(s.encode() in p.read_bytes() for s in SENTINELS[:2])
+    ]
+    assert any(p.parts[:2] == ("annotations", "holdout") for p in with_text)
+    for p in with_text:
+        assert p.parts[0] in ("work", "annotations", "raw", "extracted", "sources"), p
+        assert "dev" not in p.parts, p
+    for name, before in frozen.items():
+        assert _tree_hashes(data_dir / name) == before, name

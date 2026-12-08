@@ -63,6 +63,11 @@ ISSUE_SECONDARY = "issue_secondary"
 EVIDENCE_STATUS = "evidence_status"
 UNCERTAIN = "uncertain"
 UNCERTAIN_VALUE = "uncertain"
+# Holdout amendment (spec Q9): a reminder that this occurrence relates to another comment;
+# turned into flagged group pairs in pass 2.
+FLAG = "flag"
+FLAG_VALUE = "related_elsewhere"
+FLAG_HINT = "Relates to another comment (turn it into a flagged pair in pass 2)"
 NOTES = "notes"
 # Per-region controls on evidence regions.
 SOURCE_TYPE = "source_type"
@@ -90,7 +95,7 @@ def rec_status(f: RecField) -> str:
 
 
 OCCURRENCE_CONTROLS = (
-    [STATEMENT, ISSUE_PRIMARY, ISSUE_SECONDARY, EVIDENCE_STATUS, UNCERTAIN, NOTES]
+    [STATEMENT, ISSUE_PRIMARY, ISSUE_SECONDARY, EVIDENCE_STATUS, UNCERTAIN, FLAG, NOTES]
     + [scope_value(f) for f in ScopeField]
     + [scope_status(f) for f in ScopeField]
 )
@@ -208,6 +213,7 @@ def pass1_config(issues: IssueList, rubric_version: str) -> str:
         _textarea(occ, rec_value(f), when=rlab, placeholder=f"{f}")
         _choices(occ, rec_status(f), [s.value for s in ScopeStatus], when=rlab)
     _choices(occ, UNCERTAIN, [UNCERTAIN_VALUE], multiple=True)
+    _choices(occ, FLAG, [FLAG_VALUE], multiple=True, hints={FLAG_VALUE: FLAG_HINT})
     _textarea(occ, NOTES, placeholder="Notes")
 
     ev = _el(root, "View", visibleWhen="region-selected")
