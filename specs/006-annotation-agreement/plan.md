@@ -2,6 +2,7 @@
 
 - **Spec:** [spec.md](spec.md) (approved 2026-12-03)
 - **Status:** Approved by the lead, 2026-12-03 (with decisions 1–4: Sentry and version check off in setup; same-span ID suffix; `agree1`; cross-page spans allowed, header-touching spans refused)
+- **Holdout amendment plan (FR-12 to FR-18):** Draft, 2026-12-08, awaiting the lead's approval. See [Holdout amendment](#holdout-amendment-fr-12-to-fr-18) at the end.
 
 ## Approach
 A new pipeline package, `evidence_mapper.annotate`, with a Typer sub-app `evidence-mapper annotate …` next to `split`. Everything runs offline, from files. Label Studio is a separate program, installed and run by each annotator. The pipeline doesn't import it and never talks to it over the network. Exchange happens only through the task files the pipeline writes and the JSON exports the annotators send back (ADR 0017).
@@ -293,3 +294,130 @@ Every command is checked with `ruff check`, `ruff format --check` and the full `
 - **Label Studio behaviour that differs from the source reading.** The setup check found one such difference (offsets are code points, not UTF-16 units) and the span text's escaped line breaks; both are handled in import. `whenLabelValue` behaved as read.
 - **Text normalization drift:** if a later freeze kept newlines, the headers would still work, since segments are defined by offsets, not by searching for `\n`. The AC-1 test includes a page with a newline.
 - **Occurrence-ID suffix for same-span splits** goes slightly beyond TX-06's wording (source ID and offsets). Approved by the lead, 2026-12-03.
+
+---
+
+## Holdout amendment (FR-12 to FR-18)
+
+- **Spec:** FR-12 to FR-18 and AC-14 to AC-22, approved 2026-12-08 with open questions 7 to 10 answered as recommended.
+- **Status:** Draft plan, awaiting the lead's approval. No code until then.
+
+### Approach
+Holdout support is a mode of the existing commands, switched on by the set's name: a set named `holdout` (`<freeze-id>.holdout`) is a holdout set, and every other set is a dev set. One helper, `inputs.is_holdout(set_id)`, decides it, and every command checks it first. Dev sets keep their behaviour and their files byte for byte. Each existing test still passes unchanged.
+
+The workflow for the lead, once built:
+
+1. **Batch:** `annotate tasks <split-id> --holdout --set holdout --next N`. This writes `pass1.batch-<n>.tasks.json` to `data/work/annotation/<freeze-id>.holdout/`.
+2. **Label:** add the batch's task file to the **same** Label Studio project (a new project used only for the holdout, with the pass 1 configuration) and label it.
+3. **Import:** export the whole project and run `annotate import <export> --set <freeze-id>.holdout --pass 1 --annotator <name> --replace`. Import already requires every task in the manifest, so each import covers every batch so far.
+4. **Log:** `annotate batch-log <set-id> --batch <n> --hours H`.
+5. **Stop:** after the batch that reaches order 20, `annotate stop <set-id> --at {floor,target,ceiling}`.
+6. **Pass 2,** once pass 1 has reached the stop:
+   - `annotate adopt` makes the lead's labels the reference.
+   - `annotate groups` writes the groups file. The lead edits it, records flagged pairs in the flags file, and reruns `annotate groups` to validate.
+   - `annotate groups-review` records the positive review.
+7. **Timing:** `annotate timing <set-id>` at any point.
+
+### Module changes (`pipeline/src/evidence_mapper/annotate/`)
+| Module | Change |
+|---|---|
+| `inputs.py` | `HOLDOUT_SET_NAME = "holdout"`, `is_holdout(set_id)`. `annotations_dir` returns `data/annotations/holdout/<set-id>/` for a holdout set. A `refuse_holdout(set_id, command)` guard for the dev-only commands, and `require_holdout` for the holdout-only ones. |
+| `tasks.py` | `build_holdout_batch(...)`: the next N marked holdout clusters after the highest order in the set. Adds an optional `batches` list to `TaskManifest`, left out of the JSON when absent so dev manifests don't change. The rubric and issue list lock is checked here (FR-13). |
+| `models.py` | Optional `rubric_sha256` on every record, and optional `flagged` on `Occurrence`. Both are left out of the JSON when unset (`model_serializer` wrapper), so dev records re-import byte for byte. |
+| `config.py` | Pass 1 gains a per-region `flag` choice ("relates to another comment"), built like `uncertain`. The committed pass 1 XML files are regenerated. |
+| `ls_import.py` | Reads `flag`. On a holdout set it stamps `rubric_sha256`, checks the lock before writing, and treats the raw records as locked once the groups file exists (where dev uses the adjudication file). |
+| `adjudicate.py` | `adopt(...)`: copies one annotator's raw pass 1 records into the adjudicated location, marked `reference`, so `load_adjudicated_occurrences` and pass 2 work unchanged. |
+| `groups.py` | On a holdout set the groups file lives in the gitignored annotations folder (below), the flags file is validated, and `groups-review` replaces `groups-signoff`. |
+| `holdout.py` (new) | The holdout log: batch hours, stops and the hashes of gitignored holdout files (FR-15). The timing report (FR-16). |
+| `cli.py` | New commands `adopt`, `groups-review`, `batch-log`, `stop`, `timing`, and the `--holdout --next` options on `tasks`. Guards on the rest. |
+
+### Commands
+| Command | Set | Does |
+|---|---|---|
+| `tasks <split-id> --holdout --set holdout --next N` | holdout only | FR-12, FR-13 |
+| `import <export> --set ID --pass 1 --annotator NAME [--replace]` | both | FR-3; on holdout also FR-13, and locked once groups exist |
+| `adopt <set-id> --annotator NAME` | holdout only | FR-14 |
+| `groups <set-id> --proposer NAME` | both | FR-6; on holdout, also validates the flags file and writes the review template |
+| `groups-review <set-id> --reviewer NAME` | holdout only | FR-17 |
+| `batch-log <set-id> --batch N --hours H` | holdout only | FR-15 |
+| `stop <set-id> --at {floor,target,ceiling}` | holdout only | FR-15 |
+| `timing <set-id>` | holdout only | FR-16 |
+| `agree1`, `adjudicate`, `groups-signoff`, `pairs`, `agreement` | dev only | refused on holdout (FR-17) |
+
+### FR-12: batches
+- **Which clusters:** holdout clusters with `annotate: true`, sorted by `order`. The batch is the first N whose order is above the highest order already in the set. In `split1` these are orders 1 to 100.
+- **Task text:** built from each cluster's representative with the existing `build_task`, so offsets, DS-03 sections and headers are exactly as on dev. The comment-ID argument is refused in holdout mode.
+- **Manifest:** `tasks.json` gains `batches: [{batch, created_at, first_order, last_order, comment_ids}]`. Its `tasks` list grows by appending, and earlier entries are checked byte-equal before writing.
+- **Limits:** refused if `last_order` would pass the recorded stop (in clusters: 30, 75 or 100) or the last marked order.
+- **First-batch requirements:** the rubric version must be `v1.1` and the issue list `v1` (design v1 §4 step 6). These are constants in the code, not options.
+- **Output:** one task file per batch; the earlier batch files are left as they are.
+
+### FR-13: the lock
+- The first batch's `rubric_sha256` and `issue_list_sha256` in `tasks.json` are the lock. Every later batch and every holdout import compares them with `rubric_info()` and the issue list file, and refuses on any difference, naming the file.
+- A later rubric change therefore can't reach the holdout silently. Changing it would need a new set and re-annotation (design v1 §10).
+
+### FR-14: adopt
+- Refused when `annotations.json` has pass 1 imports from more than one annotator, when any task in the manifest has no records in the import, or once the groups file exists (pass 2 has started; the raw records are locked).
+- Writes the adjudicated files with `annotator = "reference"`. A committed `adoption.json` records the raw and reference hashes, so the reference set's origin can be checked.
+
+### FR-15: holdout log (`data/manifests/annotation/<set-id>/holdout-log.json`, committed)
+- **Batches:** `{batch, first_order, last_order, hours, logged_at, page_equivalents, claims, recommendations, lead_time_seconds, lead_time_tasks}`.
+  - `page_equivalents` comes from the batch's task `page_chars` ÷ 2,900.
+  - The claim and recommendation counts come from the raw records of the batch's comments.
+  - `lead_time_seconds` is Label Studio's time-open total from the import manifest, kept as a secondary figure (Q8).
+  - Re-logging a batch replaces its hours and keeps the earlier value in a `history` list.
+- **Stops:** `[{at, clusters, recorded_at}]`. Refused until a logged batch has `last_order ≥ 20`. Refused if the new stop is above the last recorded one (never raised). Also refused if it's below the highest order already built, because annotated clusters can't be un-annotated, and the lead picks again.
+- **Hashes:** the hashes of the gitignored groups, flags and review files, written by `groups` and `groups-review`.
+- **What it holds:** IDs, orders, counts by kind, hours and dates only.
+
+### FR-16: timing
+`timing` writes `data/manifests/annotation/<set-id>/timing.md` (committed). It holds:
+- per batch and in total: hours, page-equivalents, occurrences, minutes per page-equivalent and minutes per occurrence;
+- the page-equivalents still to annotate up to each stopping point (30, 75, 100).
+
+Page-equivalents for unbuilt clusters come from the **freeze and split metadata**: body characters ÷ 2,900, plus attachment pages with text limited to the DS-03 sections. That is the method of design v1 §4 (97% of the measured figure on dev30). No holdout text is opened for them, and the report labels them estimates. The report gives no projected hours; Claude (chat) does that re-projection (design v1 §4).
+
+### FR-17: pass 2 on the holdout
+- **Groups file:** on a holdout set it is `data/annotations/holdout/<set-id>/groups.json` (**gitignored**), not under `data/manifests/`. Its hash goes to the holdout log. *This reads FR-18 strictly:* group membership is a holdout label, and on dev the groups file is committed. The lead may prefer it committed (IDs only); see the decision below.
+- **Starting pass 2:** `groups` is refused until the built batches reach the recorded stop and `adopt` has run on every batch.
+- **Flags file (Q9):** `data/annotations/holdout/<set-id>/flags.json` (gitignored), shaped `{pairs: [{a, b, note}], dismissed: [occurrence_id, …]}`.
+  - `groups` writes it empty on the first run, then validates it: both groups exist and differ, and each flagged occurrence's group is in at least one pair or its occurrence is listed in `dismissed`. That way no flag is lost.
+  - Kinds aren't checked here. The pool spec filters to same-kind pairs (design v1 §5.3).
+- **Review template:** `groups` also writes `groups-review.json` (gitignored) with one entry per multi-member group: `{group_id, decision: null, reason: null}`.
+- **Recording the review:** `groups-review` requires a valid groups file and flags file, and a decision (`kept` or `changed`) and a non-empty reason for every multi-member group. It records the reviewer, the time and the review hash in the groups file and the holdout log. The reviewer may be the proposer.
+- **After the review:** any later change to the groups file clears the review, as with dev sign-off.
+
+### FR-18: privacy and roles
+- **Where text goes:** everything with text, labels or notes stays under `data/work/` and `data/annotations/` (already gitignored by `data/*`). Committed: `tasks.json` (IDs, hashes, offsets), `annotations.json` (hashes, counts, timing), `adoption.json`, `holdout-log.json` and `timing.md`.
+- **Messages:** commands print counts and IDs only.
+- **Setup doc:** `docs/annotation-setup.md` gains a holdout section: a separate Label Studio project, the batch workflow above, and the rule that the annotator runs every holdout command and Claude Code doesn't read the holdout folders.
+- **CLAUDE.md:** the Commands entry gains the holdout commands.
+- **Claude Code's own role:** builds and tests the code with the fake fixture only. It never runs a holdout command on the real split.
+
+### Decisions for the lead (beyond the spec's wording)
+1. **The groups file stays gitignored on the holdout** (FR-17 above). *Recommendation:* gitignored. Group membership is a holdout label, and committing it would put it in front of Claude Code in every diff. The cost is that the pool spec reads it from the annotations folder, checked against the hash in the log.
+2. **`agreement` is refused on the holdout as well.** It isn't in FR-17's list, but it needs two annotators and `timing` replaces its timing part.
+3. **A stop can't go below what's already built** (FR-15 above). The spec only says it can't be raised.
+4. **Pass 1 configuration change:** the regenerated pass 1 XML files all gain the `flag` field, the dev-era ones included. Dev records don't use it (`flagged` is absent and means false).
+
+### Testing strategy (amendment)
+The fixture `tests/fake_annotation.py` gains a holdout of 25 tiny made-up clusters (orders 1 to 25, all marked, one with a long attachment and registered sections), so the order-20 rule can be tested.
+
+| Acceptance criterion | Test(s) | Type |
+|---|---|---|
+| AC-14 | `test_annotate_holdout.py::test_ac14_batches_in_split_order_from_representatives`; `::test_ac14_refusals` (parametrized: comment IDs given, set not named `holdout`, the holdout set without `--holdout`; exit non-zero, nothing written); `::test_ac14_records_under_holdout_folder` | CLI |
+| AC-15 | `::test_ac15_batch_past_stop_refused`; `::test_ac15_batch_past_last_marked_refused` | CLI |
+| AC-16 | `::test_ac16_rubric_or_issue_list_change_refused` (parametrized: tasks and import); `::test_ac16_records_carry_rubric_hash`; `::test_ac16_first_batch_requires_v1_1_and_issues_v1` | CLI |
+| AC-17 | `::test_ac17_adopt_reference_equals_raw_and_raw_unchanged`; `::test_ac17_adopt_refusals` (two annotators, missing task, after groups) | unit + CLI |
+| AC-18 | `::test_ac18_review_must_cover_every_multi_member_group`; `::test_ac18_proposer_may_review_on_holdout`; `::test_ac18_unresolved_flag_refused`; the existing AC-9 test unchanged | CLI |
+| AC-19 | `::test_ac19_stop_before_order_20_refused`; `::test_ac19_stop_lowered_not_raised_and_logged`; `::test_ac19_stop_below_built_refused` | CLI |
+| AC-20 | `::test_ac20_dev_only_commands_refuse_holdout` (parametrized: `agree1`, `adjudicate`, `groups-signoff`, `pairs`, `agreement`) | CLI |
+| AC-21 | `test_annotate_timing.py::test_ac21_holdout_rates_and_remaining_hand_worked` | unit |
+| AC-22 | `test_annotate_privacy.py::test_ac22_holdout_commands_no_sentinel` (every holdout command at DEBUG; scans committed files, stdout and stderr) | CLI |
+| (dev unchanged) | the full existing suite, plus `::test_dev_records_and_manifests_byte_identical` (a dev set rebuilt and re-imported gives the committed bytes) | CLI |
+
+### Risks (amendment)
+- **Label Studio exports with many batches.** Each import re-reads the whole export. At 100 tasks that is small, but the setup check only covered 1.23.2 with one task. The first real batch is the check.
+- **The flag field arrives with batch 1.** It must be in the configuration before the first holdout read, so T18 comes before the docs task, and the setup doc says to load the regenerated XML.
+- **Page-equivalent estimates for unbuilt clusters** rest on the design's metadata method (97% on dev30). They are labeled estimates and are replaced by measured task sizes as batches are built.
+- **The lead runs everything alone,** so a wrong command can't be caught by a second person. Every command refuses rather than guesses, and names what's wrong.
