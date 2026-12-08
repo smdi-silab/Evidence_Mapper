@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24)
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement

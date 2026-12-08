@@ -1,7 +1,7 @@
 # Tasks 006: Annotation in Label Studio and agreement measurement
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** Done, 2026-12-04 (code and setup check done; the pilot ran through in four rounds, spike 001). Holdout amendment tasks T15 to T24 open, 2026-12-08
+- **Status:** Done, 2026-12-04 (code and setup check done; the pilot ran through in four rounds, spike 001). Holdout amendment tasks T15 to T24 done, 2026-12-08
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -33,7 +33,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T21:** `holdout.py` log, `batch-log` and `stop` (covers FR-15, AC-19)
 - [x] **T22:** `timing` and `timing.md` (covers FR-16, AC-21)
 - [x] **T23:** Privacy test across the holdout commands (covers FR-18, AC-22)
-- [ ] **T24:** Docs: holdout section in `docs/annotation-setup.md`, CLAUDE.md commands, `docs/architecture.md`, and the spec status set to Implemented for the amendment
+- [x] **T24:** Docs: holdout section in `docs/annotation-setup.md`, CLAUDE.md commands, `docs/architecture.md`, and the spec status set to Implemented for the amendment
 
 ## Definition of done
 - [x] Every acceptance criterion has a passing test (AC-1 to AC-13, including the real Label Studio 1.23.2 export from T1b)
