@@ -1,7 +1,7 @@
 # Plan 007: Model shortlist and choice, prompts, thresholds and K on dev
 
 - **Spec:** [spec.md](spec.md) (open questions answered 2026-12-08)
-- **Status:** Draft, for the lead's approval. **Approving this plan also approves the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13)**, which must happen before the lead's first holdout read and before any scored run.
+- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation.
 
 ## Approach
 New code in `pipeline/`, built in six phases, with a commit after each task. Phases 1 and 3 run fully offline against fake clients. Bedrock is called only from phase 2's smoke test onward, and every call is behind a cost estimate and a `--budget-usd` that the lead approves in the session.
@@ -80,7 +80,7 @@ Every model command first runs the dev guard (FR-3), the design check (FR-5) and
 - **Span location (FR-2, AM-09).** E1 returns quoted text, not offsets. The verifier finds it exactly in the chunk's normalized text; if it appears more than once, it takes the first match at or after the previous occurrence's start and records `ambiguous`. No exact match: a fuzzy fallback (token Jaccard ≥ 0.9 on a sliding window) is tried and the span is marked `fuzzy`; otherwise the occurrence is rejected and counted.
 - **Prompts (SP-02).** Comment text goes in a delimited block (`<comment_data id=...> ... </comment_data>`, with any such tag inside the text escaped), after an instruction that the block is data. No tools. Every output is validated; up to 2 retries with the validation error (not the output) named in the retry message.
 - **C canonicalization.** Candidate pairs: same kind, sharing a primary or secondary issue, each occurrence's top-M neighbours by cosine (M from rule R6). Merge: union-find over `equivalent` judgments, applied in descending cosine order; a union is skipped if it would join two occurrences that have a `not_equivalent` judgment or a scope veto (cannot-link). **Scope veto:** a scope field explicit on both sides with different normalized values, modality included.
-- **C classification downgrade (FR-11).** A predicted conflict where any field other than modality is explicit on both sides with different normalized values becomes `INDETERMINATE` (reason: scope). Free-text scopes can't be checked for overlap deterministically, so the check abstains rather than calling the pair compatible. *This is my reading of design §5.1 "downgrades to `RELATED_COMPATIBLE` or `INDETERMINATE`"; say if you want `RELATED_COMPATIBLE` instead.*
+- **C classification downgrade (FR-11).** A predicted conflict where any field other than modality is explicit on both sides with different normalized values becomes `INDETERMINATE` (reason: scope). Free-text scopes can't be checked for overlap deterministically, so the check abstains rather than calling the pair compatible (design §5.1 allows either target; the lead chose `INDETERMINATE`, 2026-12-08).
 - **Variant A** uses no model: sentence segmentation, a fixed boilerplate pattern list, sentences of fewer than 5 tokens dropped, kind from the cue lexicon, then embeddings.
 
 ## Selection rules (FR-13)
@@ -161,15 +161,20 @@ No AWS resources are created or changed by this plan's code.
 - **Bedrock Converse API** is Bedrock's common request format for chat models: one call shape for every model, with token counts in each response. **On-demand inference** means paying per token with no charge while idle. Nothing to provision or turn off.
 - **Read-only calls used:** `ListFoundationModels` and the model availability check, through boto3 with the `AWS_PROFILE` profile (`silab`, us-east-1). New dependency: `boto3`.
 - **Needs your approval in the session:** enabling access to any model (FR-6), the smoke test, and every run's `--budget-usd`.
-- **Cost (assumption until the price file exists):**
+- **Spending ceiling (the lead, 2026-12-08): $30 for all of step 5**, measured Bedrock cost, including the smoke test and the pilot check. Every run still prints its estimate first and needs its own `--budget-usd` approved in the session.
+- **Allocation by phase** (process, not output: moving money between phases needs only the lead's approval of the new allocation):
 
-  | Phase | Rough tokens | Cost |
-  |---|---|---|
-  | R1, one E1 pass per model | about 0.2 M input and 0.15 M output per model (reasoning included) | |
-  | One full B + C pass | about 4 M input and 0.5 M output, most of it Q's pairwise calls (about 1,800 pairs at M = 10) | |
-  | Whole of step 5 | | about $10 to $100 at the spec's assumed prices |
+  | Phase | Allocation | Rough tokens (assumption until the price file exists) |
+  |---|---:|---|
+  | 2. Smoke test | $1 | a few calls |
+  | 4. R1, one E1 pass per model (3 models) | $5 | about 0.2 M input, 0.15 M output per model, reasoning included |
+  | 4. E1 revisions (R2) | $4 | about 0.2 M input, 0.15 M output per revision |
+  | 5. W, Q, P1/P2 v1 and revisions; R6, R7 | $14 | a Q pass on gold occurrences is about 1,800 calls at M = 10, about 3 M input; P1 and P2 are about 430 calls each |
+  | 6. Pilot check | $2 | E1, Q and P2 on 23 short comments |
+  | Reserve (retries, re-estimates) | $4 | |
 
-  `run estimate` replaces these figures with measured ones before each run. **Proposed overall ceiling for step 5: $150.** I would stop and ask before going past it.
+- **When money runs out (rule, fixed now):** if a run's estimate is above what is left of its phase's allocation, that run is not made. For a prompt revision, iteration stops and the incumbent stays, recorded as "budget-limited" in `selections.json`. Claude Code doesn't shrink a run's inputs (fewer comments, fewer pairs) to fit, because that would change what the rules compare. If R1 itself doesn't fit, Claude Code stops and asks: dropping a candidate is a process change for the lead.
+- **Likely pressure point:** Q's pairwise calls. If the measured price makes a Q pass too expensive for its allocation, the R2 budget for Q falls to fewer revisions under the rule above, and W gets the same number, so the MP-05 comparison stays fair.
 
 ## Security and privacy
 - **Dev guard (FR-3, AM-06):** every model command checks every comment against `split1` and refuses holdout comments, reusing `annotate.tasks.refusals`. The guard has no override flag.
@@ -230,7 +235,9 @@ The Bedrock adapter gets a unit test against a stubbed boto3 client (botocore St
 - **Price drift.** The price file records the date checked; the cost line in the gate report uses the price on the run date.
 
 ## Decisions for the lead
-1. **Margins and thresholds in R0 to R7** as written (3 or 5 points; ≥ 30 units from ≥ 10 comments, at most 50% from one comment; defaults τ_eq 0.85, τ_r 0.70, M 10, K 20).
-2. **Classification downgrade target:** `INDETERMINATE` for differing explicit free-text scopes (as planned), or `RELATED_COMPATIBLE`.
-3. **Overall step 5 ceiling of $150**, with per-run budgets approved in the session as usual.
-4. **Embedding dependencies as an optional `embed` extra**, kept out of CI.
+Decided by the lead, 2026-12-08:
+
+1. **Margins and thresholds in R0 to R7:** accepted as written.
+2. **Classification downgrade target:** `INDETERMINATE`.
+3. **Step 5 spending ceiling: $30**, with an estimate before every run and per-run budgets approved in the session (allocation above). The lead also asked for a **maximum cost for product viability** as an additional metric. It isn't defined anywhere yet (the design reports cost per 1,000 comments but sets no limit), so it is recorded as register entry AM-12 (Open). It is outside this spec.
+4. **Embedding dependencies as an optional `embed` extra**, kept out of CI: agreed.
