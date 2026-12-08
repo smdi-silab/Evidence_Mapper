@@ -3,18 +3,18 @@
     "claude-opus.pass1": {
       "annotator": "claude-opus",
       "counts": {
-        "claims": 397,
-        "evidence_links": 182,
-        "occurrences": 495,
-        "premise_links": 11,
+        "claims": 289,
+        "evidence_links": 102,
+        "occurrences": 387,
+        "premise_links": 8,
         "recommendations": 98,
         "tasks": 30
       },
-      "export_sha256": "5ab375b6ea712af4c4e2f4081d7bc9eeafcf4348b98fea54b14d5325a8f92e3c",
+      "export_sha256": "b17cf9fb505d185a0095dfdbfc4c2d469392943fe1248373f4fce6e49c447139",
       "files": {
-        "claude-opus.pass1.evidence_links.jsonl": "1583f46a9ce7120a71b4ea11567cfe7127f8f8b60e90248cb3b3aeeebef7d7aa",
-        "claude-opus.pass1.occurrences.jsonl": "224c2c4f206a5ef5b15c69202c8ed829180a61a82646c6e61df1b046c0c280dc",
-        "claude-opus.pass1.premise_links.jsonl": "a7331c928c0dc74d79d9219a4bd12c5e68c116c7844048beb8ec8a4e49b1d265"
+        "claude-opus.pass1.evidence_links.jsonl": "c618a2e0f8675c875d9dc7046413f18253d62a3263091fdf7f2eaba94284abed",
+        "claude-opus.pass1.occurrences.jsonl": "201201d99d190ef0fc175930e2497d8187b7cab0eddeb23e1ca85ca1c356ede1",
+        "claude-opus.pass1.premise_links.jsonl": "11a3c504aeaa1b873f2a67061459233c8598e24f9447140afc14fd949b345e7e"
       },
       "pass_no": 1,
       "timing": [
@@ -263,17 +263,17 @@
     "claude-sonnet.pass1": {
       "annotator": "claude-sonnet",
       "counts": {
-        "claims": 237,
-        "evidence_links": 76,
-        "occurrences": 329,
+        "claims": 217,
+        "evidence_links": 65,
+        "occurrences": 307,
         "premise_links": 8,
-        "recommendations": 92,
+        "recommendations": 90,
         "tasks": 30
       },
-      "export_sha256": "00a594f0c951a4eeedfcea18e84c7aa8373053128ebf134dbf6ff22ae9a7155e",
+      "export_sha256": "e0dc8b55f8686740af845075ae7121945a125c4bd9c5b8a56894d83a4e820cf2",
       "files": {
-        "claude-sonnet.pass1.evidence_links.jsonl": "e597effaa30f008ab903e3884edcc0608f59d94c72e8c5ec61c4f67fa0d50831",
-        "claude-sonnet.pass1.occurrences.jsonl": "71ec1d796bc23e27557fb47524c1cd0b4f79b66befcaf8b55186a8d8d7e1dd2a",
+        "claude-sonnet.pass1.evidence_links.jsonl": "dfbff7b6d9938a1557f2dcea09f1b1dec37c5f26b1e19a973accde76271d01e3",
+        "claude-sonnet.pass1.occurrences.jsonl": "c2f736e43e0f94d979863ded5379e1398f2e55f5782da95277a4b411eb86b421",
         "claude-sonnet.pass1.premise_links.jsonl": "fa40dee6c0ae9a56df43da916e270cc43fe2c8b6e83469c75383ce49c31827e9"
       },
       "pass_no": 1,
