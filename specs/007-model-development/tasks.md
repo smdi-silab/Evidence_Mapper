@@ -1,7 +1,7 @@
 # Tasks 007: Model shortlist and choice, prompts, thresholds and K on dev
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** Not started (plan approved 2026-12-08)
+- **Status:** In progress (plan approved 2026-12-08)
 
 Work top to bottom, one task at a time. Check off each task when its code and tests are done.
 Each task names the requirements (FR) or acceptance criteria (AC) it covers.
@@ -11,7 +11,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 ## Tasks
 
 ### Phase 1: foundations (offline)
-- [ ] **T1:** `models/client.py` (interface, `CallRecord`, validation and bounded retry), `models/fake.py`; settings `AWS_REGION` and `EVIDENCE_MAPPER_HF_CACHE` in `config.py` and `.env.example` (covers FR-1, FR-2 retry, AC-2)
+- [x] **T1:** `models/client.py` (interface, `CallRecord`, validation and bounded retry), `models/fake.py`; settings `AWS_REGION` and `EVIDENCE_MAPPER_HF_CACHE` in `config.py` and `.env.example` (covers FR-1, FR-2 retry, AC-2)
 - [ ] **T2:** `models/bedrock.py` Converse adapter (temperature, max tokens, reasoning effort, seed recorded as unsupported; final message content only), tested with botocore's Stubber; add `boto3` (covers FR-1)
 - [ ] **T3:** Output schemas (`E1Output`, `EquivalenceJudgment`, `WholeListGroups`, `PairLabelOutput`) reusing `annotate/models.py` enums; JSON Schema export to `pipeline/schemas/`; deterministic occurrence IDs (covers FR-2, ADR 0009)
 - [ ] **T4:** `runs/guard.py` dev-only guard on sets and comment IDs (covers FR-3, AC-1)
@@ -25,7 +25,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 
 ### Phase 2: shortlist and access
 - [ ] **T12:** `models list` and `models access-check` (read-only); committed shortlist and price files, prices checked against AWS's Bedrock pricing page with the date (covers FR-6)
-- [ ] **T13 [approval]:** the lead approves the shortlist file (including the Qwen3 policy question)
+- [x] **T13 [approval]:** the lead approves the shortlist file. **Approved in advance, 2026-12-08:** gpt-oss-20b, Qwen3 32B (kept; origin question settled) and gpt-oss-120b. If T12's checks change a candidate (not offered on demand, license or weights differ), it comes back to the lead
 - [ ] **T14 [approval]:** enable access for any candidate that needs it, only if the check says so
 - [ ] **T15 [approval] [budget]:** `models smoke` on one dev comment per candidate; set max output tokens per stage from the measured lengths (covers FR-1, R8)
 
