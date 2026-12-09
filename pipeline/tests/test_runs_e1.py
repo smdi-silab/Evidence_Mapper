@@ -206,3 +206,26 @@ def test_t20_infrastructure_error_voids_the_run(e1_env: tuple[AnnEnv, FakeAdapte
     assert "INCOMPLETE" in (m.notes or "")
     report = json.loads((run_work_dir(env.data_dir, run_id) / "report.json").read_text())
     assert "selection" not in report["scores"]
+
+
+def test_t21_r2_options_are_named_by_prompt(
+    e1_env: tuple[AnnEnv, FakeAdapter], tmp_path: Path
+) -> None:
+    env, _ = e1_env
+    shutil.copy(prompts_mod.PROMPTS_DIR / "e1" / "v1.md", prompts_mod.PROMPTS_DIR / "e1" / "v2.md")
+    runs = []
+    for prompt, phase in (("e1@v1", "r1"), ("e1@v2", "r1")):
+        result = runner.invoke(
+            app,
+            [
+                "run", "e1", env.split_id, "--set", "t", "--model", GPT, "--prompt", prompt,
+                "--phase", phase, "--budget-usd", "1",
+            ],
+        )  # fmt: skip
+        assert result.exit_code == 0, result.output
+        runs += _run_ids(result.output)
+    sel = runner.invoke(
+        app, ["run", "select", "R2", "--subject", "e1", "--run", runs[0], "--run", runs[1]]
+    )
+    assert sel.exit_code == 0, sel.output
+    assert "choice e1@v" in sel.output

@@ -286,9 +286,11 @@ def _report_options(data_dir: Path, run_id: str, rule: str) -> list[select_mod.O
             raise select_mod.SelectionError(f"{path} doesn't match its hash in run {run_id}")
         for raw in json.loads(text).get("scores", {}).get("selection", {}).get(rule, []):
             option = select_mod.OptionScores.model_validate(raw)
-            out.append(
-                option if option.run_ids else option.model_copy(update={"run_ids": [run_id]})
-            )
+            update: dict[str, object] = {} if option.run_ids else {"run_ids": [run_id]}
+            if rule == "R2" and manifest.prompts:
+                # R2 compares prompt versions: name each option by its run's prompt.
+                update["name"] = manifest.prompts[0].id
+            out.append(option.model_copy(update=update) if update else option)
     return out
 
 
