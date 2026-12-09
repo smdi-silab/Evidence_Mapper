@@ -323,3 +323,135 @@ def smoke_command(
             f"run={result.run_id}"
         )
     typer.echo(f"measured total: ${cost_mod.usd(total)} of ${budget_usd} approved")
+
+
+@models_app.command("smoke-stages")
+def smoke_stages_command(
+    ctx: typer.Context,
+    split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
+    budget_usd: Annotated[
+        Decimal | None,
+        typer.Option("--budget-usd", help="Approved budget for all the calls (no default)."),
+    ] = None,
+    estimate_only: Annotated[
+        bool, typer.Option("--estimate-only", help="Print the estimate; call nothing.")
+    ] = False,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+) -> None:
+    """W, Q, P1 and P2 v1 smoke calls, one per stage per model (T16), then their R8a caps.
+
+    Inputs by the fixed rule in `runs.stage_smoke`. Runs the dev guard, the design check and
+    the budget gate (phase smoke) first, and calls nothing if any fails. Prints validity,
+    tokens and cost only; output goes to data/work/. Caps go to output-limits.v1.json.
+    """
+    import json as json_mod
+
+    from evidence_mapper.annotate.inputs import AnnotateError, load_issue_list, rubric_info
+    from evidence_mapper.annotate.inputs import set_id as make_set_id
+    from evidence_mapper.evaluation.challenge import ChallengeError, load_challenge
+    from evidence_mapper.models import cost as cost_mod
+    from evidence_mapper.models.limits import LIMITS_FILE, LimitsError, load_limits
+    from evidence_mapper.models.prompts import PromptError, load_prompt
+    from evidence_mapper.runs import stage_smoke as ss
+    from evidence_mapper.runs.cli import REFUSED, gate_budget
+    from evidence_mapper.runs.design import DesignRefusal, check_design
+    from evidence_mapper.runs.dev_items import load_dev_gold
+    from evidence_mapper.runs.guard import check_dev_only
+    from evidence_mapper.split.lookup import SplitIndex
+    from evidence_mapper.split.manifest import split_path
+    from evidence_mapper.split.text import SplitInputError, load_freeze, splits_dir
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    runs = runs_manifest_dir(data_dir)
+    try:
+        index = SplitIndex.load(split_path(splits_dir(data_dir), split_id))
+        freeze = load_freeze(data_dir, index.manifest.freeze_id)
+        selection = check_dev_only(data_dir, index, freeze.freeze_id, set_names=[set_name])
+        gold = load_dev_gold(data_dir, freeze, index, make_set_id(freeze.freeze_id, set_name))
+        challenge = load_challenge(data_dir, freeze, index, [set_name])
+    except (AnnotateError, ChallengeError) as err:
+        raise _fail(err, REFUSED) from None
+    except SplitInputError as err:
+        raise _fail(err) from None
+    try:
+        design = check_design()
+    except DesignRefusal as err:
+        raise _fail(err, REFUSED) from None
+    try:
+        shortlist = load_shortlist(runs / SHORTLIST_FILE)
+        prices = load_prices(runs / shortlist.price_file)
+        limits = load_limits(runs / LIMITS_FILE)
+        prompts = {s: load_prompt(f"{s}@v1") for s in ss.STAGES}
+        issues = load_issue_list(data_dir / "manifests" / "issues" / "issues.v1.json")
+        rubric = rubric_info()
+    except (ShortlistError, PriceError, LimitsError, PromptError, AnnotateError) as err:
+        raise _fail(err) from None
+    done = [s for s in ss.STAGES if s in limits.stages]
+    if done:
+        raise _fail(f"Caps already set for {', '.join(done)} (R8: fixed once set)", REFUSED)
+    by_id = {c.model_id: c for c in shortlist.candidates}
+    model_limits = {m: by_id[m].max_output_tokens for m in shortlist.model_ids}
+    inputs = ss.pick_inputs(gold, challenge)
+    for stage, inp in inputs.items():
+        typer.echo(
+            f"{stage}: {prompts[stage].prompt_id} ({prompts[stage].sha256[:12]}) "
+            f"{inp.chars} chars, {len(inp.blocks)} blocks; rule: {inp.rule}"
+        )
+    est = cost_mod.estimate(ss.plan(model_limits, prompts, inputs), prices, ss.assumptions())
+    typer.echo(cost_mod.format_estimate(est))
+    if estimate_only:
+        return
+    try:
+        gate_budget(data_dir, est, ss.PHASE, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {ss.PHASE})")
+    assert budget_usd is not None
+
+    adapter = _adapter(settings)
+    per_call = {(line.model_id, line.stage): line.cost_usd for line in est.lines}
+    total = Decimal(0)
+    results: dict[str, list[ss.StageSmokeResult]] = {s: [] for s in ss.STAGES}
+    for model_id in shortlist.model_ids:
+        for stage in ss.STAGES:
+            r = ss.run_one(
+                data_dir=data_dir,
+                adapter=adapter,
+                adapter_name=adapter.name,
+                model_id=model_id,
+                max_tokens=model_limits[model_id],
+                prompt=prompts[stage],
+                inp=inputs[stage],
+                freeze=freeze,
+                index=index,
+                selection=selection,
+                rubric=rubric,
+                issues=issues,
+                challenge=challenge,
+                design=design,
+                prices=prices,
+                budget_usd=budget_usd,
+                estimated_usd=per_call.get((model_id, stage), Decimal(0)),
+            )
+            results[stage].append(r)
+            total += r.measured_usd
+            rec = r.record
+            typer.echo(
+                f"{stage:<3} {model_id:<26} valid={rec.schema_valid} attempts={rec.attempts} "
+                f"error={rec.error or '-'} in={rec.input_tokens} out={rec.output_tokens} "
+                f"largest_attempt={r.largest_attempt} cost=${r.measured_usd} run={r.run_id}"
+            )
+    typer.echo(f"measured total: ${cost_mod.usd(total)} of ${budget_usd} approved")
+
+    stages = dict(limits.stages)
+    for stage in ss.STAGES:
+        stages[stage] = ss.stage_limits(limits, stage, inputs[stage], results[stage])
+        typer.echo(f"{stage} caps (R8a): {stages[stage].caps}")
+    updated = limits.model_copy(update={"stages": stages})
+    updated.check()
+    path = runs / LIMITS_FILE
+    path.write_text(
+        json_mod.dumps(updated.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8"
+    )
+    typer.echo(f"wrote {path}")
