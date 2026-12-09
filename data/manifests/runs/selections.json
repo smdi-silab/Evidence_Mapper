@@ -492,5 +492,51 @@
     "rule": "R2",
     "selection_id": "sel-010-r2",
     "subject": "w"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 23,
+        "enough": true,
+        "max_share": 0.4038,
+        "n": 52,
+        "reason": null,
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 17,
+        "enough": true,
+        "max_share": 0.2632,
+        "n": 38,
+        "reason": null,
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "q@v2",
+    "notes": [
+      "R0 margins"
+    ],
+    "options": [
+      {
+        "name": "q@v2",
+        "run_ids": [
+          "run-20261209T231359Z-canon-qwen3-32b-v1-0-q-v2"
+        ]
+      },
+      {
+        "name": "q@v3",
+        "run_ids": [
+          "run-20261209T233227Z-canon-qwen3-32b-v1-0-q-v3"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T23:46:05.617296+00:00",
+    "report_sha256": "4a3033f383fc473208580fa9c4ae651b0f9a82c96e25d7e09cce4e5f3f2078fa",
+    "rule": "R2",
+    "selection_id": "sel-011-r2",
+    "subject": "q"
   }
 ]
