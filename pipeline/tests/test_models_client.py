@@ -163,7 +163,7 @@ def test_attempt_notes_hold_shape_and_error_paths_not_text() -> None:
     notes = result.attempt_notes
     assert [n.attempt for n in notes] == [1, 2, 3]
     assert notes[0].has_reasoning_tag and not notes[0].starts_with_brace
-    assert notes[0].problem == "The response was not valid JSON."
+    assert "json_invalid" in (notes[0].problem or "")
     assert notes[1].starts_with_brace and "label: missing" in (notes[1].problem or "")
     assert notes[2].problem is None
     assert all(secret not in n.model_dump_json() for n in notes)
