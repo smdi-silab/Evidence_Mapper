@@ -66,6 +66,22 @@ def _shortlist_ids(settings: Settings) -> list[str]:
         return []
 
 
+@models_app.command("embed-download")
+def embed_download_command(ctx: typer.Context) -> None:
+    """Fetch the pinned embedding model once (FR-10): a public Hugging Face download, no
+    comment data sent. Every run after this loads it offline. Needs the `embed` extra."""
+    from evidence_mapper.retrieval import embed as embed_mod
+
+    settings: Settings = ctx.obj
+    try:
+        path = embed_mod.download(settings.hf_cache)
+        embedder = embed_mod.BgeEmbedder(settings.hf_cache)
+    except embed_mod.EmbedError as err:
+        raise _fail(err) from None
+    info = embedder.info
+    typer.echo(f"{info.name}@{info.revision[:12]}: {info.dimensions} dimensions, at {path}")
+
+
 @models_app.command("schemas")
 def schemas_command() -> None:
     """Export the model output JSON Schemas to pipeline/schemas/ (ADR 0009)."""

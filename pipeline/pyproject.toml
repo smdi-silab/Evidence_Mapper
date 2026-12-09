@@ -13,6 +13,15 @@ dependencies = [
     "typer>=0.29.2",
 ]
 
+[project.optional-dependencies]
+# Local embeddings (spec 007 FR-10; ADR 0004): `uv sync --extra embed`. Not installed in CI.
+embed = [
+    "huggingface-hub>=0.30",
+    "scipy>=1.14",
+    "sentence-transformers>=4.1",
+    "torch>=2.7",
+]
+
 [project.scripts]
 evidence-mapper = "evidence_mapper.cli:main"
 
@@ -40,3 +49,12 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+# CPU-only torch for the `embed` extra (plan 007 Dependencies): never the CUDA build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
