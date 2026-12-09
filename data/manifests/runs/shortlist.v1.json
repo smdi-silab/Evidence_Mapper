@@ -1,0 +1,63 @@
+{
+  "version": "v1",
+  "region": "us-east-1",
+  "checked_on": "2026-12-09",
+  "price_file": "prices.v1.json",
+  "approved_by": "the lead (tasks 007 T13, approved in advance)",
+  "approved_on": "2026-12-08",
+  "candidates": [
+    {
+      "model_id": "openai.gpt-oss-20b-1:0",
+      "name": "gpt-oss-20b",
+      "provider": "OpenAI",
+      "parameters": "21B total, 3.6B active (mixture of experts)",
+      "license": "Apache-2.0",
+      "license_note": null,
+      "context_tokens": 128000,
+      "max_output_tokens": 16000,
+      "weights_published": true,
+      "weights_url": "https://huggingface.co/openai/gpt-oss-20b",
+      "sources": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-20b.html",
+        "https://huggingface.co/openai/gpt-oss-20b"
+      ]
+    },
+    {
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "name": "Qwen3 32B (dense)",
+      "provider": "Qwen (Alibaba)",
+      "parameters": "32.8B dense",
+      "license": "Apache-2.0",
+      "license_note": "Origin question (Alibaba) settled by the lead, 2026-12-08: kept.",
+      "context_tokens": 32000,
+      "max_output_tokens": 8000,
+      "weights_published": true,
+      "weights_url": "https://huggingface.co/Qwen/Qwen3-32B",
+      "sources": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-32b.html",
+        "https://huggingface.co/Qwen/Qwen3-32B"
+      ]
+    },
+    {
+      "model_id": "openai.gpt-oss-120b-1:0",
+      "name": "gpt-oss-120b",
+      "provider": "OpenAI",
+      "parameters": "117B total, 5.1B active (mixture of experts)",
+      "license": "Apache-2.0",
+      "license_note": null,
+      "context_tokens": 128000,
+      "max_output_tokens": 16000,
+      "weights_published": true,
+      "weights_url": "https://huggingface.co/openai/gpt-oss-120b",
+      "sources": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html",
+        "https://huggingface.co/openai/gpt-oss-120b"
+      ]
+    }
+  ],
+  "notes": [
+    "All three were listed by ListFoundationModels as ACTIVE, ON_DEMAND, text in and text out in us-east-1 on 2026-12-09 (models list).",
+    "Context and max output are Bedrock's model-card figures. Qwen3 32B's 32K context is its native length (131K with YaRN is not served); its 8K output limit is the lowest of the three and bounds E1 output per chunk (T15 sets max output tokens per stage).",
+    "Parameter counts are from the published model cards and are not used by any rule; sizes only need to differ (MI-01)."
+  ]
+}

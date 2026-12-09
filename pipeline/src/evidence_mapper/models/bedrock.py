@@ -135,3 +135,107 @@ class BedrockAdapter:
             output_tokens=int(usage.get("outputTokens", 0)),
             stop_reason="max_tokens" if stop in _TRUNCATED_STOPS else stop,
         )
+
+
+# Catalog and access (spec 007 FR-6). Read-only control-plane calls on the `bedrock` client:
+# ListFoundationModels, GetFoundationModel and GetFoundationModelAvailability. None of them
+# invokes a model, costs money or changes the account.
+
+# Providers whose Bedrock text models have no published weights. `models list` leaves them out
+# unless `--all` is given. Every other provider's models are only *candidates* for open
+# weights: the shortlist records the license and weight URL each model was checked against.
+CLOSED_WEIGHT_PROVIDERS: frozenset[str] = frozenset(
+    {"Amazon", "Anthropic", "AI21 Labs", "Cohere", "Writer", "TwelveLabs", "Luma AI"}
+)
+
+# What GetFoundationModelAvailability must report for a model to be invocable on demand.
+_INVOCABLE: dict[str, str] = {
+    "agreementAvailability": "AVAILABLE",
+    "authorizationStatus": "AUTHORIZED",
+    "entitlementAvailability": "AVAILABLE",
+    "regionAvailability": "AVAILABLE",
+}
+
+
+@dataclass(frozen=True)
+class CatalogModel:
+    model_id: str
+    provider: str
+    name: str
+    lifecycle: str
+    input_modalities: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class AccessStatus:
+    model_id: str
+    found: bool
+    on_demand: bool
+    fields: dict[str, str]
+
+    @property
+    def blockers(self) -> list[str]:
+        """What stops an on-demand invocation; empty when the model can be invoked."""
+        if not self.found:
+            return ["not offered in this region"]
+        out = [] if self.on_demand else ["no ON_DEMAND inference type"]
+        out += [f"{k}={v}" for k, v in self.fields.items() if v != _INVOCABLE[k]]
+        return out
+
+    @property
+    def invocable(self) -> bool:
+        return not self.blockers
+
+
+@dataclass
+class BedrockCatalog:
+    """Read-only Bedrock catalog calls through a boto3 `bedrock` (control-plane) client."""
+
+    control: Any
+
+    @classmethod
+    def from_settings(cls, aws_profile: str | None, aws_region: str) -> BedrockCatalog:
+        import boto3
+
+        session = boto3.Session(profile_name=aws_profile, region_name=aws_region)
+        return cls(control=session.client("bedrock"))
+
+    def text_models_on_demand(self) -> list[CatalogModel]:
+        response = self.control.list_foundation_models(
+            byOutputModality="TEXT", byInferenceType="ON_DEMAND"
+        )
+        models = [
+            CatalogModel(
+                model_id=m["modelId"],
+                provider=m.get("providerName", ""),
+                name=m.get("modelName", ""),
+                lifecycle=m.get("modelLifecycle", {}).get("status", ""),
+                input_modalities=tuple(m.get("inputModalities", [])),
+            )
+            for m in response.get("modelSummaries", [])
+        ]
+        return sorted((m for m in models if "TEXT" in m.input_modalities), key=lambda m: m.model_id)
+
+    def access(self, model_id: str) -> AccessStatus:
+        from botocore.exceptions import ClientError
+
+        try:
+            details = self.control.get_foundation_model(modelIdentifier=model_id)
+        except ClientError as err:
+            if err.response.get("Error", {}).get("Code") in {
+                "ResourceNotFoundException",
+                "ValidationException",
+            }:
+                return AccessStatus(model_id, found=False, on_demand=False, fields={})
+            raise
+        types = details.get("modelDetails", {}).get("inferenceTypesSupported", [])
+        availability = self.control.get_foundation_model_availability(modelId=model_id)
+        fields = {
+            "agreementAvailability": availability.get("agreementAvailability", {}).get(
+                "status", "MISSING"
+            ),
+            "authorizationStatus": availability.get("authorizationStatus", "MISSING"),
+            "entitlementAvailability": availability.get("entitlementAvailability", "MISSING"),
+            "regionAvailability": availability.get("regionAvailability", "MISSING"),
+        }
+        return AccessStatus(model_id, found=True, on_demand="ON_DEMAND" in types, fields=fields)

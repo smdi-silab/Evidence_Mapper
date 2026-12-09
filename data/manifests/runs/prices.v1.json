@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "region": "us-east-1",
+  "source_url": "https://aws.amazon.com/bedrock/pricing/",
+  "models": [
+    {
+      "model_id": "openai.gpt-oss-20b-1:0",
+      "input_usd_per_million": "0.07",
+      "output_usd_per_million": "0.30",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "input_usd_per_million": "0.15",
+      "output_usd_per_million": "0.60",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "model_id": "openai.gpt-oss-120b-1:0",
+      "input_usd_per_million": "0.15",
+      "output_usd_per_million": "0.60",
+      "checked_on": "2026-12-09"
+    }
+  ],
+  "notes": "Standard on-demand tier, US East (N. Virginia), checked 2026-12-09. The US East figures come from the AWS Price List API (service AmazonBedrock, regionCode us-east-1, usage types USE1-gpt-oss-20b-input-tokens / -output-tokens, USE1-Qwen3-32B-input-tokens / -output-tokens, USE1-gpt-oss-120b-input-tokens / -output-tokens; the bedrock-mantle usage types carry the same prices). The Bedrock pricing page lists these three models only under Asia Pacific (Sydney), at 1.03 times these figures (0.0721/0.3090, 0.1545/0.6180, 0.1545/0.6180); it has no US East row for them. Batch, flex and priority tiers are not used."
+}
