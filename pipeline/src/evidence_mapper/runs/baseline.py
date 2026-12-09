@@ -545,13 +545,14 @@ def _finish(
     notes: str,
     thresholds: dict[str, float] | None = None,
     k: int | None = None,
+    variant: str = VARIANT,
 ) -> dict[str, str]:
     git = git_info()
     manifest = RunManifest(
         run_id=run_id,
         phase=None,
         stage=stage,
-        variant=VARIANT,
+        variant=variant,
         inputs=inputs_for(
             ctx.data_dir, ctx.freeze, ctx.index, ctx.selection, ctx.rubric, ctx.issues
         ),

@@ -47,8 +47,12 @@ from evidence_mapper.split.manifest import split_path
 from evidence_mapper.split.text import Freeze, SplitInputError, load_freeze, splits_dir
 
 if TYPE_CHECKING:
-    from evidence_mapper.retrieval.embed import Embedder
+    from evidence_mapper.canonicalization.pairwise import Candidate
+    from evidence_mapper.models.prices import PriceFile
+    from evidence_mapper.models.prompts import Prompt
+    from evidence_mapper.retrieval.embed import Embedder, EmbedderInfo
     from evidence_mapper.runs.baseline import DevContext
+    from evidence_mapper.runs.canon import CanonInputs
 
 run_app = typer.Typer(
     help="Dev runs for spec 007: estimates, model runs, scoring, selection and freeze.",
@@ -108,7 +112,7 @@ def gate_budget(
 @run_app.command("estimate")
 def estimate_command(
     ctx: typer.Context,
-    stage: Annotated[str, typer.Argument(help="Stage to estimate: e1.")],
+    stage: Annotated[str, typer.Argument(help="Stage to estimate: e1, w or q.")],
     split_id: SplitArg,
     comment_ids: IdsArg = None,
     sets: SetsOption = None,
@@ -120,14 +124,21 @@ def estimate_command(
     ] = None,
     phase: PhaseOption = None,
     budget_usd: BudgetOption = None,
+    m: Annotated[
+        int | None, typer.Option("--m", help="q: candidate pairs per item (default: R6's choice).")
+    ] = None,
 ) -> None:
     """Print the FR-4 estimate for a planned run. Calls no model. With --phase and
-    --budget-usd, also says whether the run would pass the budget gate."""
+    --budget-usd, also says whether the run would pass the budget gate. w and q run on the
+    gold occurrences of one --set (default dev30); q needs the embed extra."""
     settings: Settings = ctx.obj
-    if stage != "e1":
-        raise _fail(f"No estimate for stage {stage!r} yet (e1 only)")
+    if stage not in ("e1", "w", "q"):
+        raise _fail(f"No estimate for stage {stage!r} (e1, w or q)")
     if not models:
         raise _fail("Name at least one --model")
+    if stage in ("w", "q"):
+        _estimate_canon(settings, stage, split_id, sets, models, prompt_id, m, phase, budget_usd)
+        return
     try:
         run = prepare_dev_run(settings.data_dir, split_id, sets, comment_ids)
         prompt = load_prompt(prompt_id)
@@ -516,3 +527,200 @@ def baseline_command(
     out = run_work_dir(settings.data_dir, result.run_id)
     for name, sha in result.report_hashes.items():
         typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")
+
+
+@dataclass
+class CanonPlan:
+    inp: CanonInputs
+    prompt: Prompt
+    prices: PriceFile
+    caps: dict[str, int]
+    estimate: cost_mod.Estimate
+    candidates: list[Candidate]
+    m: int | None
+    embedder: EmbedderInfo | None
+
+
+def _canon_plan(
+    settings: Settings,
+    context: DevContext,
+    stage: str,
+    models: list[str],
+    prompt_id: str,
+    m: int | None,
+) -> CanonPlan:
+    """Inputs, caps, estimate and (q) candidates at M for a W or Q run. Calls no model."""
+    from evidence_mapper.canonicalization import pairwise
+    from evidence_mapper.runs import canon as canon_mod
+
+    prompt = load_prompt(prompt_id)
+    if prompt.name != stage:
+        raise PromptError(f"{prompt_id} isn't a {stage.upper()} prompt")
+    prices = load_prices(runs_manifest_dir(settings.data_dir) / PRICE_FILE)
+    limits = load_limits(runs_manifest_dir(settings.data_dir) / LIMITS_FILE)
+    caps = {model: limits.cap(stage, model) for model in models}
+    inp = canon_mod.canon_inputs(context)
+    cands: list[Candidate] = []
+    info = None
+    if stage == "q":
+        m = m if m is not None else canon_mod.chosen_m(settings.data_dir)
+        embedder = _embedder(settings)
+        info = embedder.info
+        vectors = canon_mod.embed_items(context, inp, embedder)
+        cands = pairwise.candidates(inp.items, inp.issues, vectors, m)
+        planned = {
+            model: canon_mod.plan_q(inp, cands, prompt, model, caps[model]) for model in models
+        }
+    else:
+        planned = {model: canon_mod.plan_w(inp, prompt, model, caps[model]) for model in models}
+    est = cost_mod.estimate(planned, prices, canon_mod.assumptions(stage))
+    return CanonPlan(inp, prompt, prices, caps, est, cands, m, info)
+
+
+def _estimate_canon(
+    settings: Settings,
+    stage: str,
+    split_id: str,
+    sets: list[str] | None,
+    models: list[str],
+    prompt_id: str,
+    m: int | None,
+    phase: str | None,
+    budget_usd: Decimal | None,
+) -> None:
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs.canon import CanonRefusal
+
+    names = sets or ["dev30"]
+    if len(names) != 1:
+        raise _fail("w and q estimates take one --set")
+    try:
+        context = _baseline_context(settings.data_dir, split_id, names[0])
+        plan = _canon_plan(settings, context, stage, models, prompt_id or f"{stage}@v1", m)
+    except (AnnotateError, DesignRefusal, CanonRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, PromptError, PriceError, LimitsError, EmbedError) as err:
+        raise _fail(err) from None
+    est = plan.estimate
+    typer.echo(
+        f"gold occurrences: {len(plan.inp.items)}  prompt: {plan.prompt.prompt_id} "
+        f"({plan.prompt.sha256[:12]})  price file: {plan.prices.version} "
+        f"({plan.prices.sha256[:12]})"
+    )
+    if stage == "q":
+        vetoed = sum(1 for c in plan.candidates if c.vetoed_by)
+        typer.echo(
+            f"M: {plan.m}  candidate pairs: {len(plan.candidates)}  "
+            f"scope-vetoed (no call): {vetoed}"
+        )
+    typer.echo(cost_mod.format_estimate(est))
+    if phase is not None or budget_usd is not None:
+        try:
+            gate_budget(settings.data_dir, est, phase, budget_usd)
+        except (cost_mod.BudgetRefusal, PriceError) as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+
+
+@run_app.command("canon-r6")
+def canon_r6_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+) -> None:
+    """R6 (T23): C's candidate pairs at M in {5, 10, 20} over gold occurrences. No model
+    calls; needs the embed extra. Apply the rule with `run select R6`."""
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs import canon as canon_mod
+
+    settings: Settings = ctx.obj
+    try:
+        context = _baseline_context(settings.data_dir, split_id, set_name)
+        result = canon_mod.tune_r6(context, _embedder(settings))
+    except (AnnotateError, DesignRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, EmbedError, OSError) as err:
+        raise _fail(err) from None
+    out = run_work_dir(settings.data_dir, result.run_id)
+    for name, sha in result.report_hashes.items():
+        typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")
+
+
+@run_app.command("canon")
+def canon_command(
+    ctx: typer.Context,
+    stage: Annotated[str, typer.Argument(help="w (B, whole-list) or q (C, pairwise).")],
+    split_id: SplitArg,
+    model: Annotated[str, typer.Option("--model", help="The R1-chosen Bedrock model ID.")],
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+    prompt_id: Annotated[str, typer.Option("--prompt", help="e.g. w@v1 or q@v2.")] = "",
+    phase: Annotated[str, typer.Option("--phase", help="Budget phase.")] = "phase5",
+    budget_usd: BudgetOption = None,
+    format_only: Annotated[
+        bool, typer.Option("--format-only", help="R2: this revision changes format only.")
+    ] = False,
+) -> None:
+    """W or Q on every gold occurrence of the dev set (T23). Calls Bedrock.
+
+    Dev guard, design check, the R1 model and (q) R6's M, and the budget gate first; no call
+    if any fails. The terminal shows the run ID, calls, tokens and cost; groups and scores go
+    to data/work/."""
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs import canon as canon_mod
+    from evidence_mapper.runs import e1 as e1_mod
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    if stage not in canon_mod.STAGES:
+        raise _fail("stage must be w or q")
+    if phase != canon_mod.PHASE:
+        raise _fail(f"--phase must be {canon_mod.PHASE}")
+    try:
+        context = _baseline_context(data_dir, split_id, set_name)
+        canon_mod.check_model(data_dir, model)
+        plan = _canon_plan(settings, context, stage, [model], prompt_id or f"{stage}@v1", None)
+    except (AnnotateError, DesignRefusal, canon_mod.CanonRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, PromptError, PriceError, LimitsError, EmbedError) as err:
+        raise _fail(err) from None
+    est = plan.estimate
+    typer.echo(
+        f"gold occurrences: {len(plan.inp.items)}  prompt: {plan.prompt.prompt_id} "
+        f"({plan.prompt.sha256[:12]})  phase: {phase}"
+        + (f"  M: {plan.m}  candidate pairs: {len(plan.candidates)}" if stage == "q" else "")
+    )
+    typer.echo(cost_mod.format_estimate(est))
+    try:
+        gate_budget(data_dir, est, phase, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    assert budget_usd is not None
+    typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+    try:
+        adapter = _model_adapter(settings)
+    except CredentialsRefusal as err:
+        raise _fail(err, REFUSED) from None
+    r = canon_mod.run_stage(
+        ctx=context,
+        adapter=adapter,
+        stage=stage,
+        model_id=model,
+        cap=plan.caps[model],
+        prompt=plan.prompt,
+        prices=plan.prices,
+        spend=e1_mod.Spend(budget_usd=budget_usd, prices=plan.prices),
+        estimated_usd=est.total_usd,
+        inp=plan.inp,
+        cands=plan.candidates,
+        m=plan.m,
+        embedder=plan.embedder,
+        format_only=format_only,
+    )
+    typer.echo(
+        f"{r.model_id:<26} calls={len(r.records)} not_called={r.not_called} "
+        f"in={sum(x.input_tokens for x in r.records)} "
+        f"out={sum(x.output_tokens for x in r.records)} cost=${r.measured_usd} run={r.run_id}"
+    )
+    for line in summary_lines(data_dir, r.run_id, r.report_hashes):
+        typer.echo(line)
+    typer.echo(f"measured total: ${r.measured_usd} of ${budget_usd} approved")
