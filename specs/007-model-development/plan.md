@@ -1,7 +1,7 @@
 # Plan 007: Model shortlist and choice, prompts, thresholds and K on dev
 
 - **Spec:** [spec.md](spec.md) (open questions answered 2026-12-08)
-- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation. **Amended 2026-12-09 (lead), before any scored run:** chunking at sentence ends (Key behaviours), and two readings of R0 (margin denominator; R4 and R5 with the margin); later the same day, E1 v1 moved into T15 and rule R8a for max output tokens. See [Amendments](#amendments-2026-12-09).
+- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation. **Amended 2026-12-09 (lead), before any scored run:** chunking at sentence ends (Key behaviours), and two readings of R0 (margin denominator; R4 and R5 with the margin); later the same day, E1 v1 moved into T15 and rule R8a for max output tokens, and the dev30 pass 3 target (amendment 6). See [Amendments](#amendments-2026-12-09).
 
 ## Approach
 New code in `pipeline/`, built in six phases, with a commit after each task. Phases 1 and 3 run fully offline against fake clients. Bedrock is called only from phase 2's smoke test onward, and every call is behind a cost estimate and a `--budget-usd` that the lead approves in the session.
@@ -256,3 +256,7 @@ Approved by the lead in the session on 2026-12-09, after the T15 smoke runs and 
 
 4. **E1 v1 written in T15.** The smoke test runs E1, so E1 v1 moved from T16 into T15 and was committed before the first call. T16 keeps W, Q, P1 and P2. The smoke input stays the plan's "first chunk" (the rule picks the dev30 comment whose first chunk is longest; 1,364 characters).
 5. **R8a for max output tokens.** The rule above. Applied to E1: B = 3,597 (gpt-oss-120b's call total), x = 1,364, X = 6,000 gives about 31,600, above every limit, so each model's E1 cap is its own limit: 16,000 for gpt-oss-20b and gpt-oss-120b, 8,000 for Qwen3 32B. The lead chose per-model limits over a common 8,000: Qwen may be truncated on dense chunks where gpt-oss would finish, and R1 counts that as Qwen's failure. The E1 estimate assumption becomes the smoke mean, 2.05 output tokens per chunk character, retries included (an overestimate for long chunks).
+
+Approved by the lead in the session on 2026-12-09, before any scored run used pair labels:
+
+6. **Dev30's pass 3 target.** Pass 3 on dev30 has two Claude label sets (claude-opus, claude-sonnet) and no adjudication, and nothing named the target for R2 (P1, P2), R5 and the challenge-free pair scores. The 28 pairs where they differ (24 on the label, 4 on subtype only) are adjudicated by Claude Code under rubric v1.1 §4.2, with a reason each, as pass 1 was; agreed pairs keep their label. The adjudicated set (`annotate adjudicate3`) is the target for every pair-label rule in this plan. Caveat for the record: the adjudicator is the same model family as annotator A.

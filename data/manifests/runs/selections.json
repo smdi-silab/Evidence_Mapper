@@ -106,5 +106,81 @@
     "rule": "R4",
     "selection_id": "sel-002-r4",
     "subject": "variant A tau_eq"
+  },
+  {
+    "choice": "0.70",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 20,
+        "enough": false,
+        "max_share": 0.5556,
+        "n": 36,
+        "reason": "one comment holds 56% of the denominator",
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 20,
+        "enough": false,
+        "max_share": 0.5556,
+        "n": 36,
+        "reason": "one comment holds 56% of the denominator",
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "0.70",
+    "notes": [
+      "R4/R5 'take the best' read with R0: the best grid point (ties to the higher threshold) replaces the default only if it beats it by the margin"
+    ],
+    "options": [
+      {
+        "name": "0.50",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.55",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.60",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.65",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.70",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.75",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.80",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T18:41:16.148242+00:00",
+    "report_sha256": "7db6e31ff44c49f990d3e1fec4b30023486323df1a924dd7f07eb47c1f1d547e",
+    "rule": "R5",
+    "selection_id": "sel-003-r5",
+    "subject": "variant A tau_r"
   }
 ]
