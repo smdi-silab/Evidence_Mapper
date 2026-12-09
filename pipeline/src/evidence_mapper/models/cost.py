@@ -151,7 +151,7 @@ def spent_by_phase(runs_dir: Path) -> dict[str, Decimal]:
         data = json.loads(path.read_text(encoding="utf-8"))
         measured = (data.get("cost") or {}).get("measured_usd")
         if measured is not None:
-            spent[str(data.get("phase", "unknown"))] += Decimal(str(measured))
+            spent[str(data.get("phase") or "unknown")] += Decimal(str(measured))
     return dict(spent)
 
 
