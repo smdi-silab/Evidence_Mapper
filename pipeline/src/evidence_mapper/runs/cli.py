@@ -13,7 +13,7 @@ import json
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
@@ -43,6 +43,10 @@ from evidence_mapper.runs.manifest import load_manifest as load_run_manifest
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
 from evidence_mapper.split.text import Freeze, SplitInputError, load_freeze, splits_dir
+
+if TYPE_CHECKING:
+    from evidence_mapper.retrieval.embed import Embedder
+    from evidence_mapper.runs.baseline import DevContext
 
 run_app = typer.Typer(
     help="Dev runs for spec 007: estimates, model runs, scoring, selection and freeze.",
@@ -276,3 +280,118 @@ def freeze_command(
         f"model {config.draft.model_id.value}; {len(config.files)} files hashed; "
         f"{len(config.selections)} selections; {len(config.run_ids)} runs"
     )
+
+
+def _baseline_context(data_dir: Path, split_id: str, set_name: str) -> DevContext:
+    """Dev guard, gold targets, design check: everything a variant A run needs."""
+    from evidence_mapper.annotate.inputs import load_issue_list, rubric_info
+    from evidence_mapper.annotate.inputs import set_id as make_set_id
+    from evidence_mapper.runs.baseline import DevContext
+    from evidence_mapper.runs.dev_items import load_dev_gold
+
+    run = prepare_dev_run(data_dir, split_id, [set_name], None)
+    design = check_design()
+    return DevContext(
+        data_dir=data_dir,
+        freeze=run.freeze,
+        index=run.index,
+        selection=run.selection,
+        tasks=run.tasks,
+        gold=load_dev_gold(
+            data_dir, run.freeze, run.index, make_set_id(run.freeze.freeze_id, set_name)
+        ),
+        rubric=rubric_info(),
+        issues=load_issue_list(data_dir / "manifests" / "issues" / "issues.v1.json"),
+        design=design,
+    )
+
+
+def _embedder(settings: Settings) -> Embedder:
+    from evidence_mapper.retrieval.embed import BgeEmbedder
+
+    return BgeEmbedder(settings.hf_cache)
+
+
+@run_app.command("baseline-tune")
+def baseline_tune_command(
+    ctx: typer.Context,
+    step: Annotated[str, typer.Argument(help="r3 (lexicon), r4 (tau_eq) or r5 (tau_r).")],
+    split_id: SplitArg,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+    tau_eq: Annotated[float | None, typer.Option("--tau-eq", help="R5: the chosen tau_eq.")] = None,
+    pair_target: Annotated[
+        str | None, typer.Option("--pair-target", help="R5: the pass 3 label set to score on.")
+    ] = None,
+) -> None:
+    """Variant A tuning runs for R3, R4 and R5 (no model calls). Writes a run manifest and a
+    gitignored report holding the rule's options; apply the rule with `run select`."""
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs import baseline as base_run
+
+    settings: Settings = ctx.obj
+    step = step.lower()
+    if step not in ("r3", "r4", "r5"):
+        raise _fail(f"Unknown step {step!r}: r3, r4 or r5")
+    if step == "r5" and (tau_eq is None or pair_target is None):
+        raise _fail("R5 needs --tau-eq (from R4) and --pair-target (a pass 3 label set)")
+    try:
+        context = _baseline_context(settings.data_dir, split_id, set_name)
+        if step == "r3":
+            result = base_run.tune_r3(context)
+        elif step == "r4":
+            result = base_run.tune_r4(context, _embedder(settings))
+        else:
+            assert tau_eq is not None and pair_target is not None
+            result = base_run.tune_r5(
+                context,
+                _embedder(settings),
+                tau_eq,
+                pair_target,
+            )
+    except AnnotateError as err:
+        raise _fail(err, REFUSED) from None
+    except DesignRefusal as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, EmbedError, OSError) as err:
+        raise _fail(err) from None
+    for note in result.notes:
+        typer.echo(note)
+    out = run_work_dir(settings.data_dir, result.run_id)
+    for name, sha in result.report_hashes.items():
+        typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")
+
+
+@run_app.command("baseline")
+def baseline_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set.")] = "dev30",
+    lexicon: Annotated[str, typer.Option("--lexicon", help="Cue lexicon version.")] = "v1",
+    tau_eq: Annotated[float, typer.Option("--tau-eq")] = 0.85,
+    tau_r: Annotated[float, typer.Option("--tau-r")] = 0.70,
+    k: Annotated[int, typer.Option("--k", help="Retrieval K.")] = 20,
+) -> None:
+    """Variant A end to end on dev comments (FR-7). No model calls. Outputs and the
+    extraction report go to data/work/; the terminal shows the run ID and paths only."""
+    from evidence_mapper.extraction.baseline import load_lexicon
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs import baseline as base_run
+
+    settings: Settings = ctx.obj
+    try:
+        context = _baseline_context(settings.data_dir, split_id, set_name)
+        result = base_run.run_end_to_end(
+            context,
+            _embedder(settings),
+            load_lexicon(lexicon),
+            tau_eq,
+            tau_r,
+            k,
+        )
+    except (AnnotateError, DesignRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, EmbedError, OSError) as err:
+        raise _fail(err) from None
+    out = run_work_dir(settings.data_dir, result.run_id)
+    for name, sha in result.report_hashes.items():
+        typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")

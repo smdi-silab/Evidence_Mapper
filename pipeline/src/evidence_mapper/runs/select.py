@@ -399,11 +399,20 @@ def _best_then_challenge(
     """Best deciding value (ties to the higher threshold), then R0 against the default."""
     incumbent = next(o for o in options if o.name == default)
     scored = [o for o in options if o.deciding.value is not None]
-    best = max(scored, key=lambda o: (o.deciding.value, values[o.name]))
     notes = [
         "R4/R5 'take the best' read with R0: the best grid point (ties to the higher "
         "threshold) replaces the default only if it beats it by the margin",
     ]
+    if not scored:
+        d = _challenge(rule, subject, options, incumbent, [], long_letter_check=False, notes=notes)
+        return d.model_copy(
+            update={
+                "outcome": "not_data_driven",
+                "data_driven": False,
+                "notes": [*notes, "no grid point has a value: the default stands"],
+            }
+        )
+    best = max(scored, key=lambda o: (o.deciding.value, values[o.name]))
     if best.name == incumbent.name:
         d = _challenge(rule, subject, options, incumbent, [], long_letter_check=False, notes=notes)
         return d.model_copy(

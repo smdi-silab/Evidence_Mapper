@@ -336,3 +336,14 @@ def test_cli_select_refuses_tampered_report(ann_env: AnnEnv) -> None:
     path.write_text(path.read_text().replace("R1", "R7"))
     result = runner.invoke(app, ["run", "select", "R1", "--run", m.run_id])
     assert result.exit_code == 1 and "doesn't match its hash" in result.output
+
+
+def test_r4_no_values_keeps_default_not_data_driven() -> None:
+    from evidence_mapper.runs.select import R4_GRID, Metric, OptionScores, r4_tau_eq
+
+    options = [
+        OptionScores(name=f"{t:.2f}", deciding=Metric(value=None, n=0, unit_kind="group"))
+        for t in R4_GRID
+    ]
+    d = r4_tau_eq(options)
+    assert d.choice == "0.85" and d.outcome == "not_data_driven" and not d.data_driven
