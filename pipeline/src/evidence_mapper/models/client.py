@@ -195,7 +195,14 @@ class ModelClient:
         self._counter += 1
         return f"{request.prompt_id}:{self._counter:06d}"
 
-    def call[T: BaseModel](self, request: ModelRequest, schema: type[T]) -> CallResult[T]:
+    def call[T: BaseModel](
+        self,
+        request: ModelRequest,
+        schema: type[T],
+        context: dict[str, object] | None = None,
+    ) -> CallResult[T]:
+        """One logical call. `context` is passed to the schema's validators (for example the
+        issue list's IDs, or the input item IDs a grouping must cover)."""
         seed = request.seed if self.adapter.supports_seed(request.model_id) else None
         record = CallRecord(
             call_id=self._next_call_id(request),
@@ -231,7 +238,7 @@ class ModelClient:
                 record.error = "truncated"
             else:
                 try:
-                    output = schema.model_validate_json(strip_fences(raw.text))
+                    output = schema.model_validate_json(strip_fences(raw.text), context=context)
                 except (ValidationError, json.JSONDecodeError) as err:
                     problem = describe_errors(err)
                     record.error = "schema_invalid"

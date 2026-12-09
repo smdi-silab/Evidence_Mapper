@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "ScopeField": {
+      "enum": [
+        "population",
+        "timeframe",
+        "geography",
+        "measurement_basis",
+        "condition",
+        "modality"
+      ],
+      "title": "ScopeField",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "differing_scope_field": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScopeField"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The scope field that differs, if that is why they differ"
+    },
+    "judgment": {
+      "enum": [
+        "equivalent",
+        "not_equivalent"
+      ],
+      "title": "Judgment",
+      "type": "string"
+    }
+  },
+  "required": [
+    "judgment"
+  ],
+  "title": "EquivalenceJudgment",
+  "type": "object"
+}

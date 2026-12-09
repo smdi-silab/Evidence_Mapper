@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "description": "Groups of input item IDs. A singleton is a group of one.",
+  "properties": {
+    "groups": {
+      "description": "Each inner list is one group of item IDs",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "groups"
+  ],
+  "title": "WholeListGroups",
+  "type": "object"
+}

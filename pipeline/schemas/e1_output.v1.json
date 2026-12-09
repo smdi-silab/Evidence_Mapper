@@ -1,0 +1,328 @@
+{
+  "$defs": {
+    "E1EvidenceLink": {
+      "additionalProperties": false,
+      "description": "Evidence the commenter supplied (rubric \u00a72.10): a quote from the comment, or the text\nof an external citation.",
+      "properties": {
+        "citation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Citation"
+        },
+        "included": {
+          "title": "Included",
+          "type": "boolean"
+        },
+        "link_basis": {
+          "$ref": "#/$defs/LinkBasis"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "source_type": {
+          "$ref": "#/$defs/SourceType"
+        }
+      },
+      "required": [
+        "source_type",
+        "included",
+        "link_basis"
+      ],
+      "title": "E1EvidenceLink",
+      "type": "object"
+    },
+    "E1Occurrence": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/E1RecValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/E1RecValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/E1EvidenceLink"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_status": {
+          "$ref": "#/$defs/EvidenceStatus"
+        },
+        "issue_primary": {
+          "minLength": 1,
+          "title": "Issue Primary",
+          "type": "string"
+        },
+        "issue_secondary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue Secondary"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "normalized_statement": {
+          "minLength": 1,
+          "title": "Normalized Statement",
+          "type": "string"
+        },
+        "quote": {
+          "description": "The occurrence's text, copied exactly",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/E1Scope",
+          "default": {
+            "condition": {
+              "status": "unknown",
+              "value": null
+            },
+            "geography": {
+              "status": "unknown",
+              "value": null
+            },
+            "measurement_basis": {
+              "status": "unknown",
+              "value": null
+            },
+            "modality": {
+              "status": "unknown",
+              "value": null
+            },
+            "population": {
+              "status": "unknown",
+              "value": null
+            },
+            "timeframe": {
+              "status": "unknown",
+              "value": null
+            }
+          }
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/E1RecValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "quote",
+        "kind",
+        "normalized_statement",
+        "issue_primary",
+        "evidence_status"
+      ],
+      "title": "E1Occurrence",
+      "type": "object"
+    },
+    "E1RecValue": {
+      "additionalProperties": false,
+      "description": "Action, target or actor of a recommendation (rubric \u00a72.7).",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ScopeStatus",
+          "default": "unknown"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "E1RecValue",
+      "type": "object"
+    },
+    "E1Scope": {
+      "additionalProperties": false,
+      "description": "The six scope fields (TX-04). A field left out is `unknown`.",
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        },
+        "geography": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        },
+        "measurement_basis": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        },
+        "modality": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        },
+        "population": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        },
+        "timeframe": {
+          "$ref": "#/$defs/E1ScopeValue",
+          "default": {
+            "status": "unknown",
+            "value": null
+          }
+        }
+      },
+      "title": "E1Scope",
+      "type": "object"
+    },
+    "E1ScopeValue": {
+      "additionalProperties": false,
+      "description": "One scope field (rubric \u00a72.6). `unknown` has no value: never guess.",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ScopeStatus",
+          "default": "unknown"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "E1ScopeValue",
+      "type": "object"
+    },
+    "EvidenceStatus": {
+      "enum": [
+        "EVIDENCE_INCLUDED",
+        "EXTERNAL_EVIDENCE_CITED",
+        "EVIDENCE_UNCLEAR",
+        "NO_EVIDENCE_IDENTIFIED"
+      ],
+      "title": "EvidenceStatus",
+      "type": "string"
+    },
+    "Kind": {
+      "enum": [
+        "claim",
+        "recommendation"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "LinkBasis": {
+      "enum": [
+        "explicit",
+        "inferred"
+      ],
+      "title": "LinkBasis",
+      "type": "string"
+    },
+    "ScopeStatus": {
+      "enum": [
+        "explicit",
+        "inferred",
+        "unknown"
+      ],
+      "title": "ScopeStatus",
+      "type": "string"
+    },
+    "SourceType": {
+      "enum": [
+        "attachment_content",
+        "in_text_data",
+        "firsthand_account",
+        "external_citation"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Every occurrence in one chunk, in text order. An empty list is a valid answer.",
+  "properties": {
+    "occurrences": {
+      "items": {
+        "$ref": "#/$defs/E1Occurrence"
+      },
+      "title": "Occurrences",
+      "type": "array"
+    }
+  },
+  "required": [
+    "occurrences"
+  ],
+  "title": "E1Output",
+  "type": "object"
+}
