@@ -24,9 +24,11 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 - [x] **T11:** Privacy test: sentinel in fake comment text and fake model output, absent from committed outputs and logs (covers AC-6, SP-01)
 
 ### Phase 2: shortlist and access
-- [ ] **T12:** `models list` and `models access-check` (read-only); committed shortlist and price files, prices checked against AWS's Bedrock pricing page with the date (covers FR-6)
+- [x] **T12:** `models list` and `models access-check` (read-only); committed shortlist and price files, prices checked against AWS's Bedrock pricing page with the date (covers FR-6)
+  - Done 2026-12-09. All three candidates are offered on demand in us-east-1 (Apache 2.0, weights published), so nothing comes back to the lead under T13. **Price source, for the lead to note:** the Bedrock pricing page lists these three models only under Asia Pacific (Sydney), with no US East row. `prices.v1.json` takes the US East standard prices from the AWS Price List API, which match the page's Sydney figures ÷ 1.03. Both sources are recorded in the file's notes. Qwen3 32B is served with a 32K context and an 8K output limit (gpt-oss: 128K and 16K). T15 has to set E1's max output tokens within 8K.
 - [x] **T13 [approval]:** the lead approves the shortlist file. **Approved in advance, 2026-12-08:** gpt-oss-20b, Qwen3 32B (kept; origin question settled) and gpt-oss-120b. If T12's checks change a candidate (not offered on demand, license or weights differ), it comes back to the lead
-- [ ] **T14 [approval]:** enable access for any candidate that needs it, only if the check says so
+- [x] **T14 [approval]:** enable access for any candidate that needs it, only if the check says so
+  - Done 2026-12-09: no enabling needed. `models access-check --write` reports all three as authorized and available (`data/manifests/runs/access-check.2026-12-09.json`). This user can't check IAM permission to invoke (`iam:SimulatePrincipalPolicy` is denied), so the T15 smoke test will be the first to show it.
 - [ ] **T15 [approval] [budget]:** `models smoke` on one dev comment per candidate; set max output tokens per stage from the measured lengths (covers FR-1, R8)
 
 ### Phase 3: prompts v1 and variant A

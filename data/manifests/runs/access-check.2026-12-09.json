@@ -1,0 +1,52 @@
+{
+  "checked_on": "2026-12-09",
+  "region": "us-east-1",
+  "calls": [
+    "bedrock:GetFoundationModel",
+    "bedrock:GetFoundationModelAvailability"
+  ],
+  "not_checked": [
+    "IAM permission for bedrock:InvokeModel / bedrock:Converse: no read-only check is available to this user; the first approved smoke test (T15) shows it"
+  ],
+  "results": [
+    {
+      "model_id": "openai.gpt-oss-20b-1:0",
+      "found": true,
+      "on_demand": true,
+      "fields": {
+        "agreementAvailability": "AVAILABLE",
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "invocable": true,
+      "blockers": []
+    },
+    {
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "found": true,
+      "on_demand": true,
+      "fields": {
+        "agreementAvailability": "AVAILABLE",
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "invocable": true,
+      "blockers": []
+    },
+    {
+      "model_id": "openai.gpt-oss-120b-1:0",
+      "found": true,
+      "on_demand": true,
+      "fields": {
+        "agreementAvailability": "AVAILABLE",
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "invocable": true,
+      "blockers": []
+    }
+  ]
+}
