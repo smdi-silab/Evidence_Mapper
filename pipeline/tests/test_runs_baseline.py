@@ -170,3 +170,39 @@ def test_pass3_adjudication_refuses_holdout(a_env: AnnEnv, tmp_path: Path) -> No
         ["annotate", "adjudicate3", sid, "--a", "x", "--b", "y", "--decisions", str(tmp_path)],
     )
     assert result.exit_code == 1
+
+
+def test_t24_retrieve_run_then_select_r7(a_env: AnnEnv) -> None:
+    run_id = _ok(
+        runner.invoke(
+            app, ["run", "retrieve", a_env.split_id, "--set", "t", "--pair-target", "ann-a"]
+        )
+    )
+    m = load_manifest(a_env.data_dir, run_id)
+    assert (m.stage, m.variant, m.calls.calls) == ("retrieve-r7", "C", 0)
+    assert m.versions["pass3_target"] == "ann-a"
+    assert m.versions["deciding_mode"] == "issue_filtered"
+    assert {f"candidates_embeddings_k{k}" for k in (5, 10, 20, 50)} <= set(m.counts)
+    assert ANN_SENTINEL not in (runs_manifest_dir(a_env.data_dir) / f"{run_id}.json").read_text()
+    report = json.loads((run_work_dir(a_env.data_dir, run_id) / "report.json").read_text())
+    assert [o["name"] for o in report["scores"]["selection"]["R7"]] == ["5", "10", "20", "50"]
+    assert set(report["scores"]["r7"]) == {"issue_filtered", "embeddings"}
+    sel = runner.invoke(app, ["run", "select", "R7", "--run", run_id])
+    assert sel.exit_code == 0, sel.output
+    assert "R7 retrieval K: choice 20 (not_data_driven" in sel.output  # tiny fixture: default
+
+
+def test_t24_group_pair_found_by_any_member_pair_and_no_clusters() -> None:
+    from evidence_mapper.evaluation.recall_k import RelevantPair, recall_at_k
+    from evidence_mapper.runs.retrieve import lifted
+
+    groups = {"o1": "g1", "o2": "g1", "o3": "g2", "o4": "g3"}
+    relevant = [
+        RelevantPair(a="g1", b="g2", stratum="recommendation", weight=10.0),
+        RelevantPair(a="g1", b="g3", stratum="recommendation", weight=10.0),
+        RelevantPair(a="o1", b="o2", stratum="within_group", weight=1.0),
+    ]
+    # o2-o3 links g1 and g2; o1-o2 (same group) isn't a candidate, so it isn't found.
+    res = recall_at_k(5, relevant, lifted({("o2", "o3")}, groups))
+    assert (res.weighted.weighted_x, res.weighted.weighted_n) == (10.0, 21.0)
+    assert (res.weighted.raw.x, res.weighted.raw.n) == (1, 3)

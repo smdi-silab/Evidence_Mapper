@@ -646,6 +646,34 @@ def canon_r6_command(
         typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")
 
 
+@run_app.command("retrieve")
+def retrieve_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+    pair_target: Annotated[
+        str, typer.Option("--pair-target", help="The pass 3 label set to score on.")
+    ] = "adjudicated",
+) -> None:
+    """R7 (T24): C's issue-filtered retrieval at K in {5, 10, 20, 50} over gold occurrences,
+    embeddings alone for the record. No model calls; needs the embed extra. Apply the rule
+    with `run select R7`."""
+    from evidence_mapper.retrieval.embed import EmbedError
+    from evidence_mapper.runs import retrieve as retrieve_mod
+
+    settings: Settings = ctx.obj
+    try:
+        context = _baseline_context(settings.data_dir, split_id, set_name)
+        result = retrieve_mod.tune_r7(context, _embedder(settings), pair_target)
+    except (AnnotateError, DesignRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, EmbedError, OSError) as err:
+        raise _fail(err) from None
+    out = run_work_dir(settings.data_dir, result.run_id)
+    for name, sha in result.report_hashes.items():
+        typer.echo(f"run {result.run_id}: report {out / name} sha256 {sha[:12]}")
+
+
 @run_app.command("canon")
 def canon_command(
     ctx: typer.Context,
