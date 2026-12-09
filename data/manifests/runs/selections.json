@@ -554,5 +554,55 @@
     "rule": "R2",
     "selection_id": "sel-012-r2",
     "subject": "q"
+  },
+  {
+    "choice": "20",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 22,
+        "enough": false,
+        "max_share": 0.5263,
+        "n": 38,
+        "reason": "one comment holds 53% of the denominator",
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "20",
+    "notes": [
+      "smallest setting whose value is within 0.05 of the largest; default 20 if not data-driven"
+    ],
+    "options": [
+      {
+        "name": "5",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "10",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "20",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "50",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T23:54:16.872255+00:00",
+    "report_sha256": "17872cdddffe59b7a6fc9640aaf814de1f89733aaf4da0daed71f5a8ee4aacca",
+    "rule": "R7",
+    "selection_id": "sel-013-r7",
+    "subject": "retrieval K"
   }
 ]
