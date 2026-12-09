@@ -20,6 +20,7 @@ import typer
 from evidence_mapper.annotate.inputs import AnnotateError
 from evidence_mapper.annotate.tasks import BuiltTask
 from evidence_mapper.config import Settings
+from evidence_mapper.evaluation import challenge as challenge_mod
 from evidence_mapper.models import cost as cost_mod
 from evidence_mapper.models.limits import LIMITS_FILE, LimitsError, load_limits
 from evidence_mapper.models.prices import (
@@ -220,6 +221,37 @@ def select_command(
         f"{'data-driven' if sel.data_driven else 'not data-driven'})"
     )
     typer.echo(f"report {report} sha256 {(sel.report_sha256 or '')[:12]}")
+
+
+@run_app.command("challenge")
+def challenge_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    sets: SetsOption = None,
+    version: Annotated[int, typer.Option("--version", min=1, help="Challenge set version.")] = 1,
+) -> None:
+    """Check the challenge set (FR-14) and write its summary: hash and counts, no text.
+    Dev sides must be occurrences of the named dev sets (default dev30)."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        index = SplitIndex.load(split_path(splits_dir(data_dir), split_id))
+        freeze = load_freeze(data_dir, index.manifest.freeze_id)
+        cs = challenge_mod.load_challenge(data_dir, freeze, index, sets or ["dev30"], version)
+    except challenge_mod.ChallengeError as err:
+        raise _fail(err) from None
+    except AnnotateError as err:  # the guard's refusals
+        raise _fail(err, REFUSED) from None
+    except SplitInputError as err:
+        raise _fail(err) from None
+    summary = cs.summary()
+    path = runs_manifest_dir(data_dir) / f"{cs.challenge_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    typer.echo(
+        f"{cs.challenge_id}: {summary['cases']} cases, sha256 {cs.sha256[:16]}; "
+        f"summary written to {path}"
+    )
 
 
 @run_app.command("freeze")

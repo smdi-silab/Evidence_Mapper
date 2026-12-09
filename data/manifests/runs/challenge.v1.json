@@ -1,0 +1,24 @@
+{
+  "by_category": {
+    "direct_conflict": 5,
+    "equivalent": 4,
+    "indeterminate": 3,
+    "injection": 4,
+    "partial_conflict": 2,
+    "related_compatible": 4,
+    "scope_differs": 4,
+    "unrelated": 3
+  },
+  "by_kind": {
+    "claim": 14,
+    "recommendation": 15
+  },
+  "cases": 29,
+  "challenge_id": "challenge.v1",
+  "dev_comments": 16,
+  "sha256": "6b9c60cc046db91a94342e267ca4d71f813fe04feec4073a83e0c5365e528611",
+  "sides_by_source": {
+    "dev": 42,
+    "written": 16
+  }
+}
