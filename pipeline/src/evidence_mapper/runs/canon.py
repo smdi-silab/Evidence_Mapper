@@ -385,7 +385,14 @@ def run_stage(
             "singleton_buckets": w.singleton_buckets,
             "failed_calls": w.failed,
         }
-        work_out = {"groups": groups, "bucket_groups": w.bucket_groups}
+        work_out = {
+            "groups": groups,
+            "bucket_groups": w.bucket_groups,
+            "attempts": {
+                k: [n.model_dump(mode="json") for n in v]
+                for k, v in sorted(w.attempt_notes.items())
+            },
+        }
     else:
         q = pairwise.judge_and_merge(
             client,
@@ -415,6 +422,10 @@ def run_stage(
                 for (a, b), j in sorted(q.judgments.items())
             },
             "vetoed": {f"{c.a}|{c.b}": list(c.vetoed_by) for c in cands if c.vetoed_by},
+            "attempts": {
+                f"{a}|{b}": [n.model_dump(mode="json") for n in v]
+                for (a, b), v in sorted(q.attempt_notes.items())
+            },
         }
     finished = now()
     label = f"{model_id.split('.', 1)[-1]}-{prompt.name}-v{prompt.version}"

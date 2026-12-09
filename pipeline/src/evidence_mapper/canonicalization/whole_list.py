@@ -17,10 +17,16 @@ Groups are returned sorted, each with sorted members, singletons included (TX-06
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from evidence_mapper.canonicalization.schemas import WholeListGroups
-from evidence_mapper.models.client import CallRecord, DataBlock, ModelClient, ModelRequest
+from evidence_mapper.models.client import (
+    AttemptNote,
+    CallRecord,
+    DataBlock,
+    ModelClient,
+    ModelRequest,
+)
 from evidence_mapper.models.items import StatementItem, render_item
 from evidence_mapper.models.prompts import Prompt
 
@@ -81,6 +87,8 @@ class WholeListResult:
     failed: int
     not_called: int
     bucket_groups: dict[str, list[list[str]] | None]  # bucket key -> groups; None: no answer
+    # bucket key -> each attempt's note (no text), for every call made
+    attempt_notes: dict[str, list[AttemptNote]] = field(default_factory=dict)
 
 
 def cluster(
@@ -97,6 +105,7 @@ def cluster(
     groups: list[list[str]] = []
     records: list[CallRecord] = []
     per_bucket: dict[str, list[list[str]] | None] = {}
+    notes: dict[str, list[AttemptNote]] = {}
     bs = buckets(items, primary_issue)
     singles = failed = not_called = 0
     for b in bs:
@@ -114,6 +123,7 @@ def cluster(
             continue
         result = client.call(request, WholeListGroups, context={"item_ids": list(local.values())})
         records.append(result.record)
+        notes[b.key] = list(result.attempt_notes)
         after_call(result.record)
         if result.output is None:
             failed += 1
@@ -132,4 +142,5 @@ def cluster(
         failed=failed,
         not_called=not_called,
         bucket_groups=per_bucket,
+        attempt_notes=notes,
     )

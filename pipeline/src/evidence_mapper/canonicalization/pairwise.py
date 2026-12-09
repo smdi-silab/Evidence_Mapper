@@ -20,7 +20,13 @@ from dataclasses import dataclass, field
 
 from evidence_mapper.canonicalization.merge import Judged, MergeResult, merge, scope_veto
 from evidence_mapper.canonicalization.schemas import EquivalenceJudgment
-from evidence_mapper.models.client import CallRecord, DataBlock, ModelClient, ModelRequest
+from evidence_mapper.models.client import (
+    AttemptNote,
+    CallRecord,
+    DataBlock,
+    ModelClient,
+    ModelRequest,
+)
 from evidence_mapper.models.items import StatementItem, render_item
 from evidence_mapper.models.prompts import Prompt
 from evidence_mapper.retrieval.embed import Vector, cosine
@@ -90,6 +96,8 @@ class PairwiseResult:
     failed: int
     not_called: int  # stopped by `may_call` (budget or an earlier infrastructure error)
     candidates: list[Candidate] = field(default_factory=list)
+    # (a, b) -> each attempt's note (no text), for every call made
+    attempt_notes: dict[tuple[str, str], list[AttemptNote]] = field(default_factory=dict)
 
 
 def judge_and_merge(
@@ -108,6 +116,7 @@ def judge_and_merge(
     judgments: dict[tuple[str, str], EquivalenceJudgment | None] = {}
     records: list[CallRecord] = []
     judged: list[Judged] = []
+    notes: dict[tuple[str, str], list[AttemptNote]] = {}
     vetoed = failed = not_called = 0
     for c in cands:
         if c.vetoed_by:
@@ -119,6 +128,7 @@ def judge_and_merge(
             continue
         result = client.call(request, EquivalenceJudgment)
         records.append(result.record)
+        notes[(c.a, c.b)] = list(result.attempt_notes)
         after_call(result.record)
         judgments[(c.a, c.b)] = result.output
         if result.output is None:
@@ -126,4 +136,6 @@ def judge_and_merge(
             continue
         judged.append(Judged(a=c.a, b=c.b, cosine=c.cosine, equivalent=result.output.equivalent))
     merged = merge([it.item_id for it in items], judged, {i: it.scope for i, it in by_id.items()})
-    return PairwiseResult(merged, judgments, records, vetoed, failed, not_called, list(cands))
+    return PairwiseResult(
+        merged, judgments, records, vetoed, failed, not_called, list(cands), notes
+    )

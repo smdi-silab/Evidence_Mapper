@@ -221,3 +221,25 @@ def test_t23_infrastructure_error_voids_the_run(canon_env: tuple[AnnEnv, FakeAda
         assert m.counts["not_called"] > 0
     assert "INCOMPLETE" in (m.notes or "")
     assert "selection" not in _report(env, run_id)
+
+
+def test_t23_attempt_notes_are_kept_without_text(canon_env: tuple[AnnEnv, FakeAdapter]) -> None:
+    """Each call's attempt notes (problem paths, shape flags, no text) go to the work dir, so
+    a revision can be written from the failures."""
+    env, adapter = canon_env
+    adapter.responses = lambda request, turns: json.dumps(
+        {"judgment": "maybe", "note": ANN_SENTINEL}
+    )
+    _record(env, "R6", "10")
+    run_id = _run_id(_ok(_canon(env, "q", "--model", QWEN, "--budget-usd", "1")))
+    out = (run_work_dir(env.data_dir, run_id) / "canon-outputs.json").read_text()
+    assert ANN_SENTINEL not in out
+    attempts = json.loads(out)["attempts"]
+    m = load_manifest(env.data_dir, run_id)
+    assert len(attempts) == m.calls.calls == m.counts["failed_calls"]
+    for notes in attempts.values():
+        assert len(notes) == 3 and all(n["problem"] for n in notes)
+    adapter.responses = _answer
+    w_id = _run_id(_ok(_canon(env, "w", "--model", QWEN, "--budget-usd", "1")))
+    w_out = json.loads((run_work_dir(env.data_dir, w_id) / "canon-outputs.json").read_text())
+    assert len(w_out["attempts"]) == load_manifest(env.data_dir, w_id).calls.calls
