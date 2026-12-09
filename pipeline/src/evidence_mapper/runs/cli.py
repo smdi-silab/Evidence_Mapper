@@ -22,6 +22,7 @@ from evidence_mapper.annotate.tasks import BuiltTask
 from evidence_mapper.config import Settings
 from evidence_mapper.evaluation import challenge as challenge_mod
 from evidence_mapper.models import cost as cost_mod
+from evidence_mapper.models.client import ModelAdapter
 from evidence_mapper.models.limits import LIMITS_FILE, LimitsError, load_limits
 from evidence_mapper.models.prices import (
     BUDGET_FILE,
@@ -40,6 +41,7 @@ from evidence_mapper.runs.guard import DevSelection, check_dev_only
 from evidence_mapper.runs.inputs import dev_tasks
 from evidence_mapper.runs.manifest import RunManifestError, run_work_dir
 from evidence_mapper.runs.manifest import load_manifest as load_run_manifest
+from evidence_mapper.runs.report import summary_lines
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
 from evidence_mapper.split.text import Freeze, SplitInputError, load_freeze, splits_dir
@@ -152,6 +154,103 @@ def estimate_command(
         except (cost_mod.BudgetRefusal, PriceError) as err:
             raise _fail(err, REFUSED) from None
         typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+
+
+def _model_adapter(settings: Settings) -> ModelAdapter:
+    from evidence_mapper.models.bedrock import BedrockAdapter
+
+    return BedrockAdapter.from_settings(settings.aws_profile, settings.aws_region)
+
+
+@run_app.command("e1")
+def e1_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    models: ModelsOption,
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+    prompt_id: Annotated[str, typer.Option("--prompt", help="Prompt ID, e.g. e1@v1.")] = "e1@v1",
+    phase: Annotated[str, typer.Option("--phase", help="r1 or e1-revisions.")] = "r1",
+    budget_usd: BudgetOption = None,
+    format_only: Annotated[
+        bool, typer.Option("--format-only", help="R2: this revision changes format only.")
+    ] = False,
+) -> None:
+    """E1 on every chunk of the dev set, once per model (T20, T21). Calls Bedrock.
+
+    Dev guard, design check and budget gate first; no call if any fails. Models run in
+    parallel and share the approved budget. The terminal shows run IDs, calls, tokens and
+    cost; output and scores go to data/work/."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from evidence_mapper.runs import e1 as e1_mod
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    if not models:
+        raise _fail("Name at least one --model")
+    if phase not in e1_mod.PHASES:
+        raise _fail(f"--phase must be one of {', '.join(e1_mod.PHASES)}")
+    try:
+        context = _baseline_context(data_dir, split_id, set_name)
+    except (AnnotateError, DesignRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except SplitInputError as err:
+        raise _fail(err) from None
+    try:
+        prompt = load_prompt(prompt_id)
+        if prompt.name != "e1":
+            raise PromptError(f"{prompt_id} isn't an E1 prompt")
+        prices = load_prices(runs_manifest_dir(data_dir) / PRICE_FILE)
+        limits = load_limits(runs_manifest_dir(data_dir) / LIMITS_FILE)
+        caps = {m: limits.cap("e1", m) for m in models}
+        planned = {m: plan_mod.plan_e1(context.tasks, prompt, caps[m]) for m in models}
+        est = cost_mod.estimate(planned, prices, plan_mod.e1_assumptions())
+    except (PromptError, PriceError, LimitsError) as err:
+        raise _fail(err) from None
+    typer.echo(
+        f"comments: {len(context.selection.comment_ids)}  prompt: {prompt.prompt_id} "
+        f"({prompt.sha256[:12]})  phase: {phase}"
+    )
+    typer.echo(cost_mod.format_estimate(est))
+    try:
+        gate_budget(data_dir, est, phase, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    assert budget_usd is not None
+    typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+
+    adapter = _model_adapter(settings)
+    spend = e1_mod.Spend(budget_usd=budget_usd, prices=prices)
+    by_line = {line.model_id: line.cost_usd for line in est.lines}
+
+    def one(model_id: str) -> e1_mod.E1RunResult:
+        return e1_mod.run_model(
+            ctx=context,
+            adapter=adapter,
+            model_id=model_id,
+            cap=caps[model_id],
+            prompt=prompt,
+            prices=prices,
+            spend=spend,
+            phase=phase,
+            estimated_usd=by_line[model_id],
+            format_only=format_only,
+        )
+
+    with ThreadPoolExecutor(max_workers=len(models)) as pool:
+        results = list(pool.map(one, models))
+    total = Decimal(0)
+    for r in results:
+        total += r.measured_usd
+        stats = r.records
+        typer.echo(
+            f"{r.model_id:<26} calls={len(stats)} not_called={r.not_called} "
+            f"in={sum(x.input_tokens for x in stats)} out={sum(x.output_tokens for x in stats)} "
+            f"cost=${r.measured_usd} run={r.run_id}"
+        )
+        for line in summary_lines(data_dir, r.run_id, r.report_hashes):
+            typer.echo(line)
+    typer.echo(f"measured total: ${cost_mod.usd(total)} of ${budget_usd} approved")
 
 
 def _report_options(data_dir: Path, run_id: str, rule: str) -> list[select_mod.OptionScores]:
