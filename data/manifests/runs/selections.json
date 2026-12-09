@@ -263,5 +263,51 @@
     "rule": "R2",
     "selection_id": "sel-005-r2",
     "subject": "e1"
+  },
+  {
+    "choice": "e1@v1",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "e1@v1",
+    "notes": [
+      "R0 margins; long-letter check"
+    ],
+    "options": [
+      {
+        "name": "e1@v1",
+        "run_ids": [
+          "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "e1@v3",
+        "run_ids": [
+          "run-20261209T211216Z-e1-qwen3-32b-v1-0-e1-v3"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T21:40:49.729242+00:00",
+    "report_sha256": "99eaf296c1d9a047d3ba41d05ee866dc526519682b719e50c5b0d32953608516",
+    "rule": "R2",
+    "selection_id": "sel-006-r2",
+    "subject": "e1"
   }
 ]
