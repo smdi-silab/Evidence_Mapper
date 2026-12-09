@@ -36,6 +36,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 - [ ] **T16:** E1, W, Q, P1 and P2 v1 under `pipeline/prompts/`, committed before any scored run (covers FR-8, FR-9, FR-11, R2)
   - E1 v1 was written and committed in T15 (plan amendment 4). Still to do: W, Q, P1 and P2 v1, then **[approval] [budget]** one smoke call per stage per model and their R8a caps, before their first scored run.
 - [ ] **T17:** Load the challenge set (gitignored, hashed) (covers FR-14). Waits on Claude (chat) and the lead, finished before the lead's first holdout read
+  - 2026-12-09: the challenge set v1 from Claude (chat) arrived and is at `data/annotations/dev/challenge/challenge.v1.jsonl` (gitignored; SHA-256 starts 6b9c60cc046db91a). Not yet read or loaded.
 - [ ] **T18:** `retrieval/embed.py` (bge-small-en-v1.5, pinned revision, `embed` extra with the CPU torch index) and `retrieval/topk.py` (covers FR-10)
 - [ ] **T19:** Variant A (`extraction/baseline.py`, `canonicalization/embed_cluster.py`, `classification/rules.py`), `run baseline`; apply R3, R4, R5 (covers FR-7)
 
