@@ -309,5 +309,49 @@
     "rule": "R2",
     "selection_id": "sel-006-r2",
     "subject": "e1"
+  },
+  {
+    "choice": "10",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 6,
+        "enough": false,
+        "max_share": 0.878,
+        "n": 41,
+        "reason": "one group holds 88% of the denominator",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "10",
+    "notes": [
+      "smallest setting whose value is within 0.05 of the largest; default 10 if not data-driven"
+    ],
+    "options": [
+      {
+        "name": "5",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      },
+      {
+        "name": "10",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      },
+      {
+        "name": "20",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T22:04:21.986649+00:00",
+    "report_sha256": "98783a6f0391a7051d1e070a82538e387f39a0c2369aecb01c658377605ad1c3",
+    "rule": "R6",
+    "selection_id": "sel-007-r6",
+    "subject": "C candidate pairs M"
   }
 ]
