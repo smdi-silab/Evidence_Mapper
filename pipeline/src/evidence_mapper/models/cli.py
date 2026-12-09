@@ -8,13 +8,15 @@ model, cost nothing and change nothing in the account.
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 import typer
 
 from evidence_mapper.config import Settings
 from evidence_mapper.models import output_schemas
-from evidence_mapper.models.bedrock import CLOSED_WEIGHT_PROVIDERS, BedrockCatalog
+from evidence_mapper.models.bedrock import CLOSED_WEIGHT_PROVIDERS, BedrockAdapter, BedrockCatalog
+from evidence_mapper.models.client import ModelAdapter
 from evidence_mapper.models.prices import PriceError, load_prices, runs_manifest_dir
 from evidence_mapper.models.shortlist import (
     SHORTLIST_FILE,
@@ -192,3 +194,116 @@ def shortlist_command(ctx: typer.Context) -> None:
             f"${p.input_usd_per_million}/${p.output_usd_per_million} per M "
             f"weights {'yes' if c.weights_published else 'no'}"
         )
+
+
+def _adapter(settings: Settings) -> ModelAdapter:
+    return BedrockAdapter.from_settings(settings.aws_profile, settings.aws_region)
+
+
+@models_app.command("smoke")
+def smoke_command(
+    ctx: typer.Context,
+    split_id: Annotated[str, typer.Argument(help="Split ID, e.g. EPA-HQ-OW-2023-0222.v1.split1.")],
+    budget_usd: Annotated[
+        Decimal, typer.Option("--budget-usd", help="Approved budget for the whole smoke test.")
+    ],
+    models: Annotated[
+        list[str] | None,
+        typer.Option("--model", help="Shortlisted model ID (repeatable; default: all)."),
+    ] = None,
+    sets: Annotated[
+        list[str] | None, typer.Option("--set", help="Dev set to pick the comment from.")
+    ] = None,
+    comment_id: Annotated[
+        str | None,
+        typer.Option("--comment", help="Dev comment ID (default: by rule from the set)."),
+    ] = None,
+    prompt_id: Annotated[str, typer.Option("--prompt", help="E1 prompt ID.")] = "e1@v1",
+) -> None:
+    """E1 on one dev comment's first chunk, once per model (T15). Calls Bedrock.
+
+    Runs the dev guard, the design check and the budget gate (phase smoke) first, and calls
+    nothing if any fails. Prints validity, tokens and cost only; output goes to data/work/.
+    """
+    from evidence_mapper.annotate.inputs import AnnotateError, load_issue_list, rubric_info
+    from evidence_mapper.models import cost as cost_mod
+    from evidence_mapper.models.prompts import PromptError, load_prompt
+    from evidence_mapper.runs import smoke
+    from evidence_mapper.runs.cli import REFUSED, gate_budget, prepare_dev_run
+    from evidence_mapper.runs.design import DesignRefusal, check_design
+    from evidence_mapper.split.text import SplitInputError
+
+    settings: Settings = ctx.obj
+    runs = runs_manifest_dir(settings.data_dir)
+    try:
+        if sets or comment_id is None:
+            run = prepare_dev_run(settings.data_dir, split_id, sets or ["dev30"], None)
+        else:
+            run = prepare_dev_run(settings.data_dir, split_id, None, [comment_id])
+    except AnnotateError as err:  # the guard's refusals
+        raise _fail(err, REFUSED) from None
+    except SplitInputError as err:
+        raise _fail(err) from None
+    try:
+        design = check_design()
+    except DesignRefusal as err:
+        raise _fail(err, REFUSED) from None
+    try:
+        shortlist = load_shortlist(runs / SHORTLIST_FILE)
+        prices = load_prices(runs / shortlist.price_file)
+        prompt = load_prompt(prompt_id)
+        issues = load_issue_list(settings.data_dir / "manifests" / "issues" / "issues.v1.json")
+        rubric = rubric_info()
+        item = smoke.pick_input(run.tasks, comment_id)
+    except (ShortlistError, PriceError, PromptError, AnnotateError, ValueError) as err:
+        raise _fail(err) from None
+    by_id = {c.model_id: c for c in shortlist.candidates}
+    chosen = models or shortlist.model_ids
+    unknown = [m for m in chosen if m not in by_id]
+    if unknown:
+        raise _fail(f"Not on the shortlist: {', '.join(unknown)}", REFUSED)
+    limits = {m: by_id[m].max_output_tokens for m in chosen}
+
+    est = cost_mod.estimate(smoke.plan(limits, prompt, item), prices, smoke.assumptions())
+    typer.echo(
+        f"input: {item.chunk.chunk_id} ({item.chunk.length} chars; rule: {item.rule})  "
+        f"prompt: {prompt.prompt_id} ({prompt.sha256[:12]})"
+    )
+    typer.echo(cost_mod.format_estimate(est))
+    try:
+        gate_budget(settings.data_dir, est, smoke.PHASE, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {smoke.PHASE})")
+
+    adapter = _adapter(settings)
+    by_line = {line.model_id: line.cost_usd for line in est.lines}
+    total = Decimal(0)
+    for model_id in chosen:
+        result = smoke.run_one(
+            data_dir=settings.data_dir,
+            adapter=adapter,
+            adapter_name=adapter.name,
+            model_id=model_id,
+            max_tokens=limits[model_id],
+            prompt=prompt,
+            item=item,
+            freeze=run.freeze,
+            index=run.index,
+            selection=run.selection,
+            rubric=rubric,
+            issues=issues,
+            design=design,
+            prices=prices,
+            budget_usd=budget_usd,
+            estimated_usd=by_line[model_id],
+        )
+        r = result.record
+        total += result.measured_usd
+        typer.echo(
+            f"{model_id:<26} valid={r.schema_valid} attempts={r.attempts} "
+            f"error={r.error or '-'} in={r.input_tokens} out={r.output_tokens} "
+            f"max_out={limits[model_id]} ms={r.latency_ms} cost=${result.measured_usd} "
+            f"run={result.run_id}"
+        )
+    typer.echo(f"measured total: ${cost_mod.usd(total)} of ${budget_usd} approved")
