@@ -181,3 +181,26 @@ def test_t20_refuses_holdout(e1_env: tuple[AnnEnv, FakeAdapter]) -> None:
     )
     assert result.exit_code == 2
     assert adapter.call_count == 0
+
+
+def test_t20_infrastructure_error_voids_the_run(e1_env: tuple[AnnEnv, FakeAdapter]) -> None:
+    """A transport error (e.g. no credentials) stops the model's calls and gives no options."""
+    from evidence_mapper.models.client import ModelCallError
+
+    env, adapter = e1_env
+    adapter.responses = lambda request, turns: ModelCallError("transport", "NoCredentialsError")
+    result = runner.invoke(
+        app,
+        [
+            "run", "e1", env.split_id, "--set", "t", "--model", GPT,
+            "--phase", "r1", "--budget-usd", "1",
+        ],
+    )  # fmt: skip
+    assert result.exit_code == 0, result.output
+    assert adapter.call_count == 1  # aborted after the first infrastructure error
+    (run_id,) = _run_ids(result.output)
+    m = load_manifest(env.data_dir, run_id)
+    assert m.counts["infrastructure_errors"] == 1 and m.counts["chunks_not_called"] > 0
+    assert "INCOMPLETE" in (m.notes or "")
+    report = json.loads((run_work_dir(env.data_dir, run_id) / "report.json").read_text())
+    assert "selection" not in report["scores"]

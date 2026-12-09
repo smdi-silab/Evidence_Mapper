@@ -156,9 +156,22 @@ def estimate_command(
         typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
 
 
+class CredentialsRefusal(Exception):
+    pass
+
+
 def _model_adapter(settings: Settings) -> ModelAdapter:
+    """The Bedrock adapter, refused before any call when no AWS credentials resolve."""
+    import boto3
+
     from evidence_mapper.models.bedrock import BedrockAdapter
 
+    session = boto3.Session(profile_name=settings.aws_profile, region_name=settings.aws_region)
+    if session.get_credentials() is None:
+        raise CredentialsRefusal(
+            "No AWS credentials resolve (is AWS_PROFILE set? run with `uv run --env-file "
+            ".env`); no call was made"
+        )
     return BedrockAdapter.from_settings(settings.aws_profile, settings.aws_region)
 
 
@@ -219,7 +232,10 @@ def e1_command(
     assert budget_usd is not None
     typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
 
-    adapter = _model_adapter(settings)
+    try:
+        adapter = _model_adapter(settings)
+    except CredentialsRefusal as err:
+        raise _fail(err, REFUSED) from None
     spend = e1_mod.Spend(budget_usd=budget_usd, prices=prices)
     by_line = {line.model_id: line.cost_usd for line in est.lines}
 

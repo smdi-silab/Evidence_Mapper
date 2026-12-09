@@ -20,6 +20,10 @@ run's predictions and are scored against the set's adjudicated occurrences with 
 - Budget stop: all models of one invocation share the approved budget. A call is not made
   when measured spend so far plus one attempt at the full output cap would pass it. A run
   that skipped any chunk is incomplete: it is recorded, but its report holds no rule options.
+- Infrastructure errors (amended 2026-12-09, before any scored run): a call that ends with
+  `transport` or `throttled` got no answer from the model, so it says nothing about the
+  model. The model's remaining chunks are not called, and the run is incomplete as above.
+  `refused` (a content filter) is the model's own failure and counts against validity.
 
 Model output (quotes, statements) goes only to the gitignored work dir; the terminal and the
 committed manifest hold IDs, counts, tokens and cost (FR-12; SP-01).
@@ -89,6 +93,7 @@ PHASES = ("r1", "e1-revisions")
 LONG_LETTERS = ("EPA-HQ-OW-2023-0222-0313", "EPA-HQ-OW-2023-0222-0338")
 SCHEMA_VALIDITY_MIN = 0.99
 EXACT_SPANS_MIN = 0.95
+INFRA_ERRORS = frozenset({"transport", "throttled"})
 
 
 class E1Prediction(BaseModel):
@@ -157,17 +162,20 @@ def call_chunks(
     spend: Spend,
 ) -> list[ChunkResult]:
     out: list[ChunkResult] = []
+    aborted = False
     for task in tasks:
         for chunk in chunk_task(task):
             text = task.text[chunk.task_start : chunk.task_end]
             request = request_for(model_id, prompt, text, chunk, cap)
             user = render_user_message(prompt.instructions, request.data_blocks)
             tin = cost_mod.tokens_for(len(prompt.system) + len(user))
-            if not spend.may_call(model_id, tin, cap):
+            if aborted or not spend.may_call(model_id, tin, cap):
                 out.append(ChunkResult(chunk, None, None, []))
                 continue
             result = client.call(request, E1Output, context={"issue_ids": issue_ids})
             spend.add(result.record)
+            if result.record.error in INFRA_ERRORS:
+                aborted = True
             out.append(
                 ChunkResult(
                     chunk,
@@ -349,7 +357,8 @@ def run_model(
     validity = _rate(sum(1 for r in records if r.schema_valid), len(results))
     exact_rate = _rate(exact, quotes)
     measured = cost_mod.measured_cost(records, prices)
-    complete = not_called == 0
+    infra = sum(1 for r in records if r.error in INFRA_ERRORS)
+    complete = not_called == 0 and infra == 0
 
     git = git_info()
     manifest = RunManifest(
@@ -380,6 +389,7 @@ def run_model(
         counts={
             "chunks": len(results),
             "chunks_not_called": not_called,
+            "infrastructure_errors": infra,
             "predictions": len(located.predictions),
             "gold_occurrences": len(gold),
             **{f"spans_{k}": v for k, v in sorted(located.statuses.items())},
@@ -399,7 +409,12 @@ def run_model(
         notes=(
             f"E1 on dev ({phase}); max output tokens {cap} (R8a); budget_usd is the "
             "invocation's, shared by its models"
-            + ("" if complete else f"; INCOMPLETE: {not_called} chunks not called (budget stop)")
+            + (
+                ""
+                if complete
+                else f"; INCOMPLETE: {infra} infrastructure errors, {not_called} chunks not "
+                "called (budget stop or infrastructure error)"
+            )
         ),
     )
     write_manifest(ctx.data_dir, manifest)
