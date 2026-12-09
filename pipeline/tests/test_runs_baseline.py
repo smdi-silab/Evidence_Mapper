@@ -103,3 +103,70 @@ def test_t19_r5_needs_a_named_pair_target(a_env: AnnEnv) -> None:
 def test_t19_refuses_holdout(a_env: AnnEnv) -> None:
     result = runner.invoke(app, ["run", "baseline-tune", "r3", a_env.split_id, "--set", "holdout"])
     assert result.exit_code == 2
+
+
+def _decisions(env: AnnEnv, tmp: Path, drop: int = 0) -> Path:
+    from evidence_mapper.annotate.pass3_adjudicate import disagreements
+    from evidence_mapper.runs.baseline import load_pass3
+
+    sid = f"{env.freeze_id}.t"
+    todo = disagreements(
+        load_pass3(env.data_dir, sid, "ann-a"), load_pass3(env.data_dir, sid, "ann-b")
+    )
+    body = {
+        "decided_by": "claude-code",
+        "decided_on": "2099-01-01",
+        "rubric": "v1.1",
+        "decisions": [
+            {
+                "pair_id": p,
+                "label": "RELATED_COMPATIBLE",
+                "subtype": "refines",
+                "reason": f"{ANN_SENTINEL} reason",
+            }
+            for p in todo[drop:]
+        ],
+    }
+    path = tmp / "decisions.json"
+    path.write_text(json.dumps(body))
+    return path
+
+
+def test_pass3_adjudication_then_r5_on_it(a_env: AnnEnv, tmp_path: Path) -> None:
+    sid = f"{a_env.freeze_id}.t"
+    args = ["annotate", "adjudicate3", sid, "--a", "ann-a", "--b", "ann-b", "--decisions"]
+    bad = runner.invoke(app, [*args, str(_decisions(a_env, tmp_path, drop=1))])
+    assert bad.exit_code == 1 and "missing" in bad.output
+    ok = runner.invoke(app, [*args, str(_decisions(a_env, tmp_path))])
+    assert ok.exit_code == 0, ok.output
+    summary_path = a_env.data_dir / "manifests" / "annotation" / sid / "pass3-adjudication.json"
+    summary = json.loads(summary_path.read_text())
+    assert summary["pairs"] == 6 and summary["disagreements"] == 5
+    assert summary["final_labels"] == {"RELATED_COMPATIBLE": 5, "UNRELATED": 1}
+    assert ANN_SENTINEL not in summary_path.read_text() + ok.output
+    r5 = runner.invoke(
+        app,
+        [
+            "run",
+            "baseline-tune",
+            "r5",
+            a_env.split_id,
+            "--set",
+            "t",
+            "--tau-eq",
+            "0.85",
+            "--pair-target",
+            "adjudicated",
+        ],
+    )
+    run_id = _ok(r5)
+    assert load_manifest(a_env.data_dir, run_id).versions["pass3_target"] == "adjudicated"
+
+
+def test_pass3_adjudication_refuses_holdout(a_env: AnnEnv, tmp_path: Path) -> None:
+    sid = f"{a_env.freeze_id}.holdout"
+    result = runner.invoke(
+        app,
+        ["annotate", "adjudicate3", sid, "--a", "x", "--b", "y", "--decisions", str(tmp_path)],
+    )
+    assert result.exit_code == 1

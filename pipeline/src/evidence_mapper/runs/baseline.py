@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from evidence_mapper import __version__
-from evidence_mapper.annotate import ls_import
+from evidence_mapper.annotate import ls_import, pass3_adjudicate
 from evidence_mapper.annotate.inputs import AnnotateError, IssueList, RubricInfo
 from evidence_mapper.annotate.models import Kind, PairLabel, PairLabelRecord
 from evidence_mapper.annotate.tasks import BuiltTask, page_texts
@@ -378,7 +378,12 @@ def tune_r5(
 ) -> TuneResult:
     now = now or (lambda: datetime.now(UTC))
     started, t0 = now(), time.monotonic()
-    target = {r.pair_id: r.label for r in load_pass3(ctx.data_dir, ctx.gold.set_id, pair_target)}
+    records = (
+        pass3_adjudicate.load_target(ctx.data_dir, ctx.gold.set_id)
+        if pair_target == pass3_adjudicate.ANNOTATOR
+        else load_pass3(ctx.data_dir, ctx.gold.set_id, pair_target)
+    )
+    target = {r.pair_id: r.label for r in records}
     pairs = {p.pair_id: p for p in ctx.gold.pairs.pairs}
     if set(target) != set(pairs):
         raise AnnotateError(f"{pair_target}'s labels don't cover exactly the set's pairs")
