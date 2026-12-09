@@ -353,5 +353,51 @@
     "rule": "R6",
     "selection_id": "sel-007-r6",
     "subject": "C candidate pairs M"
+  },
+  {
+    "choice": "w@v1",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 19,
+        "enough": false,
+        "max_share": 0.5806,
+        "n": 62,
+        "reason": "one group holds 58% of the denominator",
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 13,
+        "enough": false,
+        "max_share": 0.7627,
+        "n": 59,
+        "reason": "one group holds 76% of the denominator",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "w@v1",
+    "notes": [
+      "R0 margins"
+    ],
+    "options": [
+      {
+        "name": "w@v1",
+        "run_ids": [
+          "run-20261209T220427Z-canon-qwen3-32b-v1-0-w-v1"
+        ]
+      },
+      {
+        "name": "w@v2",
+        "run_ids": [
+          "run-20261209T231315Z-canon-qwen3-32b-v1-0-w-v2"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T23:13:44.633493+00:00",
+    "report_sha256": "b155f80f9a2660cfafbe2c09fe39e4442f321ff7c7dba4c93dd14e8a720de3e4",
+    "rule": "R2",
+    "selection_id": "sel-008-r2",
+    "subject": "w"
   }
 ]
