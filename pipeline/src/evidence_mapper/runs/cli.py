@@ -30,8 +30,10 @@ from evidence_mapper.models.prices import (
     runs_manifest_dir,
 )
 from evidence_mapper.models.prompts import PromptError, load_prompt
+from evidence_mapper.runs import freeze as freeze_mod
 from evidence_mapper.runs import plan as plan_mod
 from evidence_mapper.runs import select as select_mod
+from evidence_mapper.runs.design import DesignRefusal, check_design
 from evidence_mapper.runs.guard import DevSelection, check_dev_only
 from evidence_mapper.runs.inputs import dev_tasks
 from evidence_mapper.runs.manifest import RunManifestError, run_work_dir
@@ -209,3 +211,27 @@ def select_command(
         f"{'data-driven' if sel.data_driven else 'not data-driven'})"
     )
     typer.echo(f"report {report} sha256 {(sel.report_sha256 or '')[:12]}")
+
+
+@run_app.command("freeze")
+def freeze_command(
+    ctx: typer.Context,
+    name: Annotated[str, typer.Argument(help="Freeze name, e.g. step5.")],
+    draft_path: Annotated[Path, typer.Option("--draft", help="Freeze draft JSON (FR-15).")],
+) -> None:
+    """Write data/manifests/runs/frozen-<name>.json (FR-15). Committing it is the freeze."""
+    settings: Settings = ctx.obj
+    try:
+        design = check_design()
+        draft = freeze_mod.FreezeDraft.model_validate_json(draft_path.read_text(encoding="utf-8"))
+        path, config = freeze_mod.make_freeze(settings.data_dir, name, draft, design)
+    except DesignRefusal as err:
+        raise _fail(err, REFUSED) from None
+    except (freeze_mod.FreezeError, OSError, ValueError) as err:
+        raise _fail(err) from None
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    typer.echo(f"wrote {path} sha256 {sha[:12]}")
+    typer.echo(
+        f"model {config.draft.model_id.value}; {len(config.files)} files hashed; "
+        f"{len(config.selections)} selections; {len(config.run_ids)} runs"
+    )

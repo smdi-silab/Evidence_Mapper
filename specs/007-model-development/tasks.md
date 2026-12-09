@@ -20,7 +20,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 - [x] **T7:** `runs/design.py` and `runs/manifest.py` (design version, commit, SHA-256, dirty refusal; every FR-5 field; report hashes) (covers FR-5, AC-5, AC-6 fields)
 - [x] **T8:** `evaluation/` dev scoring (AM-02 via `annotate.match`, canonical pairwise, weighted Recall@K, conditional pair scores, Wilson) and `runs/report.py` (gitignored report, hash in manifest, no scores on stdout) (covers FR-12, AC-7, AC-10)
 - [x] **T9:** `runs/select.py` rules R0 to R7 and the budget-limited rule; `selections.json` and the gitignored selection report; `run select` (covers FR-13)
-- [ ] **T10:** `runs/freeze.py`, `run freeze`, frozen-config loading that names a changed file (covers FR-15, AC-8, AC-11 groundwork)
+- [x] **T10:** `runs/freeze.py`, `run freeze`, frozen-config loading that names a changed file (covers FR-15, AC-8, AC-11 groundwork)
 - [ ] **T11:** Privacy test: sentinel in fake comment text and fake model output, absent from committed outputs and logs (covers AC-6, SP-01)
 
 ### Phase 2: shortlist and access
