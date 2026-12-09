@@ -167,7 +167,15 @@ def run_one(
     work.mkdir(parents=True, exist_ok=True)
     output = result.output.model_dump(mode="json") if result.output is not None else None
     (work / "e1-output.json").write_text(
-        json.dumps({"chunk_id": item.chunk.chunk_id, "output": output}, indent=2) + "\n",
+        json.dumps(
+            {
+                "chunk_id": item.chunk.chunk_id,
+                "output": output,
+                "attempts": [n.model_dump(mode="json") for n in result.attempt_notes],
+            },
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
     write_call_records(data_dir, run_id, [record])

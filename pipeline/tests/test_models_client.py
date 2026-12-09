@@ -144,3 +144,26 @@ def test_prompt_hash_ignores_data_but_tracks_template() -> None:
     c = request(instructions="Label it differently.")
     assert a.prompt_sha256 == b.prompt_sha256
     assert a.prompt_sha256 != c.prompt_sha256
+
+
+def test_attempt_notes_hold_shape_and_error_paths_not_text() -> None:
+    """Failed attempts are diagnosable without keeping the model's text (SP-01)."""
+    from evidence_mapper.models.client import ModelClient, RawResponse
+    from evidence_mapper.models.fake import FakeAdapter
+
+    secret = "SECRET-OUTPUT-TEXT"
+    adapter = FakeAdapter(
+        [
+            RawResponse(f"<reasoning>{secret}</reasoning> not json", 10, 5),
+            RawResponse(f'{{"wrong": "{secret}"}}', 10, 5),
+            RawResponse(VALID, 10, 5),
+        ]
+    )
+    result = ModelClient(adapter).call(request(), Answer)
+    notes = result.attempt_notes
+    assert [n.attempt for n in notes] == [1, 2, 3]
+    assert notes[0].has_reasoning_tag and not notes[0].starts_with_brace
+    assert notes[0].problem == "The response was not valid JSON."
+    assert notes[1].starts_with_brace and "label: missing" in (notes[1].problem or "")
+    assert notes[2].problem is None
+    assert all(secret not in n.model_dump_json() for n in notes)

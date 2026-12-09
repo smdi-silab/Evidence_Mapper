@@ -148,10 +148,39 @@ class CallRecord(BaseModel):
     error: ErrorClass | None = None
 
 
+class AttemptNote(BaseModel):
+    """What went wrong in one attempt, without text: shape flags, and schema errors as field
+    paths and error types only (`describe_errors`). For the gitignored work dir, not logs."""
+
+    attempt: int
+    stop_reason: str
+    output_tokens: int
+    chars: int
+    starts_with_brace: bool
+    has_code_fence: bool
+    has_reasoning_tag: bool
+    problem: str | None = None
+
+    @classmethod
+    def of(cls, attempt: int, raw: RawResponse, problem: str | None) -> AttemptNote:
+        text = raw.text.strip()
+        return cls(
+            attempt=attempt,
+            stop_reason=raw.stop_reason,
+            output_tokens=raw.output_tokens,
+            chars=len(raw.text),
+            starts_with_brace=text.startswith("{"),
+            has_code_fence="```" in text,
+            has_reasoning_tag="<reasoning" in text.lower(),
+            problem=problem,
+        )
+
+
 @dataclass
 class CallResult[T: BaseModel]:
     record: CallRecord
     output: T | None = None
+    attempt_notes: list[AttemptNote] = field(default_factory=list)
 
 
 def strip_fences(text: str) -> str:
@@ -223,6 +252,7 @@ class ModelClient:
         )
         turns = [Turn("user", render_user_message(request.instructions, request.data_blocks))]
         output: T | None = None
+        notes: list[AttemptNote] = []
         start = self.clock()
         for attempt in range(self.max_retries + 1):
             record.attempts = attempt + 1
@@ -245,7 +275,9 @@ class ModelClient:
                 else:
                     record.error = None
                     record.schema_valid = True
+                    notes.append(AttemptNote.of(attempt + 1, raw, None))
                     break
+            notes.append(AttemptNote.of(attempt + 1, raw, problem))
             if attempt < self.max_retries:
                 turns = [*turns, Turn("assistant", raw.text), Turn("user", retry_message(problem))]
         record.retries = record.attempts - 1
@@ -262,4 +294,4 @@ class ModelClient:
             record.latency_ms,
             record.error,
         )
-        return CallResult(record=record, output=output)
+        return CallResult(record=record, output=output, attempt_notes=notes)
