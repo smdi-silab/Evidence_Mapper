@@ -5,6 +5,7 @@ description = "Regulatory Evidence Mapper feasibility-spike pipeline"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "boto3>=1.44.21",
     "httpx>=0.28.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
