@@ -19,6 +19,7 @@ from evidence_mapper.annotate.cli import annotate_app
 from evidence_mapper.config import REQUIRED_FIELDS, MissingSettingError, Settings
 from evidence_mapper.log import configure_logging
 from evidence_mapper.models.cli import models_app
+from evidence_mapper.runs.cli import run_app
 from evidence_mapper.split import headings as split_headings
 from evidence_mapper.split import manifest as split_manifest
 from evidence_mapper.split import review as split_review
@@ -51,6 +52,7 @@ split_app = typer.Typer(
 app.add_typer(split_app, name="split")
 app.add_typer(annotate_app, name="annotate")
 app.add_typer(models_app, name="models")
+app.add_typer(run_app, name="run")
 
 
 def _print_version(value: bool) -> None:
