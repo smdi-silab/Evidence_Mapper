@@ -8,6 +8,8 @@ output holds run IDs, costs, call counts, hashes and paths, never scores or mode
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -29,8 +31,11 @@ from evidence_mapper.models.prices import (
 )
 from evidence_mapper.models.prompts import PromptError, load_prompt
 from evidence_mapper.runs import plan as plan_mod
+from evidence_mapper.runs import select as select_mod
 from evidence_mapper.runs.guard import DevSelection, check_dev_only
 from evidence_mapper.runs.inputs import dev_tasks
+from evidence_mapper.runs.manifest import RunManifestError, run_work_dir
+from evidence_mapper.runs.manifest import load_manifest as load_run_manifest
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
 from evidence_mapper.split.text import Freeze, SplitInputError, load_freeze, splits_dir
@@ -131,3 +136,76 @@ def estimate_command(
         except (cost_mod.BudgetRefusal, PriceError) as err:
             raise _fail(err, REFUSED) from None
         typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+
+
+def _report_options(data_dir: Path, run_id: str, rule: str) -> list[select_mod.OptionScores]:
+    """Options for a rule from a run's recorded score reports (`scores.selection.<rule>`)."""
+    manifest = load_run_manifest(data_dir, run_id)
+    out: list[select_mod.OptionScores] = []
+    for name, sha in sorted(manifest.reports.items()):
+        if not name.endswith(".json"):
+            continue
+        path = run_work_dir(data_dir, run_id) / name
+        text = path.read_text(encoding="utf-8")
+        if hashlib.sha256(text.encode("utf-8")).hexdigest() != sha:
+            raise select_mod.SelectionError(f"{path} doesn't match its hash in run {run_id}")
+        for raw in json.loads(text).get("scores", {}).get("selection", {}).get(rule, []):
+            option = select_mod.OptionScores.model_validate(raw)
+            out.append(
+                option if option.run_ids else option.model_copy(update={"run_ids": [run_id]})
+            )
+    return out
+
+
+@run_app.command("select")
+def select_command(
+    ctx: typer.Context,
+    rule: Annotated[str, typer.Argument(help="R1 to R7.")],
+    run_ids: Annotated[
+        list[str], typer.Option("--run", help="Run ID (repeatable; R2, R3: incumbent first).")
+    ],
+    subject: Annotated[str, typer.Option("--subject", help="R2: the prompt name, e.g. e1.")] = "",
+    tau_eq: Annotated[float | None, typer.Option("--tau-eq", help="R5: the chosen tau_eq.")] = None,
+) -> None:
+    """Apply one FR-13 rule to recorded runs and append the choice to selections.json.
+    Prints the choice and outcome, never the scores behind them."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    rule = rule.upper()
+    try:
+        options = [o for rid in run_ids for o in _report_options(data_dir, rid, rule)]
+        if not options:
+            raise select_mod.SelectionError(f"The runs' reports hold no options for {rule}")
+        if rule == "R1":
+            decision = select_mod.r1_model(options)
+        elif rule == "R2":
+            if len(options) != 2 or not subject:
+                raise select_mod.SelectionError("R2 needs --subject and two options")
+            decision = select_mod.r2_keep(
+                subject, options[0], options[1], extraction=subject == "e1"
+            )
+        elif rule == "R3":
+            if len(options) != 2:
+                raise select_mod.SelectionError("R3 needs two options (v1, v2)")
+            decision = select_mod.r3_keep(options[0], options[1])
+        elif rule == "R4":
+            decision = select_mod.r4_tau_eq(options)
+        elif rule == "R5":
+            if tau_eq is None:
+                raise select_mod.SelectionError("R5 needs --tau-eq")
+            decision = select_mod.r5_tau_r(options, tau_eq)
+        elif rule == "R6":
+            decision = select_mod.r6_m(options)
+        elif rule == "R7":
+            decision = select_mod.r7_k(options)
+        else:
+            raise select_mod.SelectionError(f"Unknown rule {rule}")
+        sel = select_mod.record(data_dir, decision)
+    except (select_mod.SelectionError, RunManifestError, OSError, ValueError) as err:
+        raise _fail(err) from None
+    report = select_mod.selection_report_path(data_dir, sel.selection_id)
+    typer.echo(
+        f"{sel.selection_id} {sel.rule} {sel.subject}: choice {sel.choice} ({sel.outcome}; "
+        f"{'data-driven' if sel.data_driven else 'not data-driven'})"
+    )
+    typer.echo(f"report {report} sha256 {(sel.report_sha256 or '')[:12]}")
