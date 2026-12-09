@@ -87,3 +87,39 @@ def render_item(item: StatementItem, view: View) -> str:
     if rec and item.kind == Kind.recommendation:
         lines += [f"{name}: {_field(item.rec.get(name))}" for name in REC_ORDER]
     return "\n".join(lines)
+
+
+# Scope comparison (plan 007 "C canonicalization" scope veto; "C classification downgrade")
+
+_EDGE_PUNCT = " \t.,;:!?\"'()[]{}“”‘’"
+
+
+def normalize_value(value: str) -> str:
+    """How two explicit scope values are compared: case-folded, whitespace collapsed, and
+    punctuation trimmed from both ends. Nothing else (no synonyms, no units): free-text scopes
+    can't be compared for meaning deterministically."""
+    return " ".join(value.casefold().split()).strip(_EDGE_PUNCT)
+
+
+def explicit_differences(
+    a: dict[str, FieldValue], b: dict[str, FieldValue], fields: tuple[str, ...]
+) -> list[str]:
+    """The fields, in `fields` order, that are explicit on both sides with different
+    normalized values."""
+    out = []
+    for name in fields:
+        fa, fb = a.get(name), b.get(name)
+        if (
+            fa is not None
+            and fb is not None
+            and fa.status == "explicit"
+            and fb.status == "explicit"
+            and fa.value
+            and fb.value
+            and normalize_value(fa.value) != normalize_value(fb.value)
+        ):
+            out.append(name)
+    return out
+
+
+SCOPE_FIELDS: tuple[str, ...] = tuple(f.value for f in SCOPE_ORDER)
