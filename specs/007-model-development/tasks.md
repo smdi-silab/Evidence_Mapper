@@ -14,7 +14,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 - [x] **T1:** `models/client.py` (interface, `CallRecord`, validation and bounded retry), `models/fake.py`; settings `AWS_REGION` and `EVIDENCE_MAPPER_HF_CACHE` in `config.py` and `.env.example` (covers FR-1, FR-2 retry, AC-2)
 - [x] **T2:** `models/bedrock.py` Converse adapter (temperature, max tokens, reasoning effort, seed recorded as unsupported; final message content only), tested with botocore's Stubber; add `boto3` (covers FR-1)
 - [x] **T3:** Output schemas (`E1Output`, `EquivalenceJudgment`, `WholeListGroups`, `PairLabelOutput`) reusing `annotate/models.py` enums; JSON Schema export to `pipeline/schemas/`; deterministic occurrence IDs (covers FR-2, ADR 0009)
-- [ ] **T4:** `runs/guard.py` dev-only guard on sets and comment IDs (covers FR-3, AC-1)
+- [x] **T4:** `runs/guard.py` dev-only guard on sets and comment IDs (covers FR-3, AC-1)
 - [ ] **T5:** `extraction/chunk.py` and `extraction/spans.py` (exact, ambiguous, fuzzy, rejected; page locators) (covers FR-2, FR-8, AC-3)
 - [ ] **T6:** `models/prices.py`, `models/cost.py`, `run estimate`; budget stop before any call; phase allocation ledger from committed run manifests (covers FR-4, AC-4)
 - [ ] **T7:** `runs/design.py` and `runs/manifest.py` (design version, commit, SHA-256, dirty refusal; every FR-5 field; report hashes) (covers FR-5, AC-5, AC-6 fields)
