@@ -1,7 +1,7 @@
 # Plan 007: Model shortlist and choice, prompts, thresholds and K on dev
 
 - **Spec:** [spec.md](spec.md) (open questions answered 2026-12-08)
-- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation. **Amended 2026-12-09 (lead), before any scored run:** chunking at sentence ends (Key behaviours), and two readings of R0 (margin denominator; R4 and R5 with the margin). See [Amendments](#amendments-2026-12-09).
+- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation. **Amended 2026-12-09 (lead), before any scored run:** chunking at sentence ends (Key behaviours), and two readings of R0 (margin denominator; R4 and R5 with the margin); later the same day, E1 v1 moved into T15 and rule R8a for max output tokens. See [Amendments](#amendments-2026-12-09).
 
 ## Approach
 New code in `pipeline/`, built in six phases, with a commit after each task. Phases 1 and 3 run fully offline against fake clients. Bedrock is called only from phase 2's smoke test onward, and every call is behind a cost estimate and a `--budget-usd` that the lead approves in the session.
@@ -150,7 +150,10 @@ These rules are written down before any scored run and approved with this plan. 
 - **A uses the same K.** Step 7 runs all four Ks anyway (§5.2 item 2), and the pool uses K = 50.
 
 ### R8. Fixed, not tuned
-The merge rule, cannot-link, the scope veto, the classification downgrade, temperature 0, reasoning effort `low`, the max output tokens per stage (set from the smoke test's measured lengths, before any scored run), the chunker, and the embedding model.
+The merge rule, cannot-link, the scope veto, the classification downgrade, temperature 0, reasoning effort `low`, the max output tokens per stage (set by R8a from smoke-test measurements, before any scored run), the chunker, and the embedding model.
+
+### R8a. Max output tokens (amendment 4)
+For stage *s* and model *m*: cap(s, m) = min(L_m, roundup to a multiple of 1,024 of 2 × B_s × X_s ⁄ x_s). L_m is the model's Bedrock output limit (shortlist); B_s the largest output measured in the stage's smoke run (per attempt where recorded, else the call's total, an upper bound); x_s the smoke input's size; X_s the stage's largest input (E1: a 6,000-character chunk); 2 is headroom. Each model keeps its own cap; a cap is fixed once set and is the same in every run the rules compare. A truncated answer is retried; if still truncated it is a failed call under R1's eligibility, never a reason to raise the cap. Caps live in `data/manifests/runs/output-limits.v1.json`, which the freeze hashes. W, Q, P1 and P2 get theirs from one smoke call per stage per model once their v1 prompts exist (T16), under an approved budget, before their first scored run.
 
 ### R9. After the freeze
 The pilot check (FR-16) is reported and never changes anything. A configuration change after it is a deviation, logged.
@@ -248,3 +251,8 @@ Approved by the lead on 2026-12-09, after phase 1 and before any scored run, so 
 1. **Chunking.** Normalization v1 leaves no paragraph breaks, so "split at paragraph breaks" couldn't be applied. Chunker v1 splits at sentence ends, then spaces, then the limit (Key behaviours). It stays a fixed setting (R8).
 2. **Margin denominator (R0).** When a challenger and the incumbent have different raw denominators, the smaller sets δ.
 3. **R4 and R5 with R0.** "Take the best F1" is read with R0: the best grid point (ties to the higher τ) replaces the default only if it beats the default by δ. Each selection record states this reading.
+
+Approved by the lead in the session on 2026-12-09, after the T15 smoke runs and before any scored run:
+
+4. **E1 v1 written in T15.** The smoke test runs E1, so E1 v1 moved from T16 into T15 and was committed before the first call. T16 keeps W, Q, P1 and P2. The smoke input stays the plan's "first chunk" (the rule picks the dev30 comment whose first chunk is longest; 1,364 characters).
+5. **R8a for max output tokens.** The rule above. Applied to E1: B = 3,597 (gpt-oss-120b's call total), x = 1,364, X = 6,000 gives about 31,600, above every limit, so each model's E1 cap is its own limit: 16,000 for gpt-oss-20b and gpt-oss-120b, 8,000 for Qwen3 32B. The lead chose per-model limits over a common 8,000: Qwen may be truncated on dense chunks where gpt-oss would finish, and R1 counts that as Qwen's failure. The E1 estimate assumption becomes the smoke mean, 2.05 output tokens per chunk character, retries included (an overestimate for long chunks).

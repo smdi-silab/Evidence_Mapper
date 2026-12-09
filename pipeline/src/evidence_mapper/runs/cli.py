@@ -21,6 +21,7 @@ from evidence_mapper.annotate.inputs import AnnotateError
 from evidence_mapper.annotate.tasks import BuiltTask
 from evidence_mapper.config import Settings
 from evidence_mapper.models import cost as cost_mod
+from evidence_mapper.models.limits import LIMITS_FILE, LimitsError, load_limits
 from evidence_mapper.models.prices import (
     BUDGET_FILE,
     PRICE_FILE,
@@ -106,7 +107,10 @@ def estimate_command(
     sets: SetsOption = None,
     models: ModelsOption = [],  # noqa: B006 - Typer reads the default
     prompt_id: Annotated[str, typer.Option("--prompt", help="Prompt ID, e.g. e1@v1.")] = "",
-    max_output_tokens: Annotated[int, typer.Option("--max-output-tokens", min=1)] = 8192,
+    max_output_tokens: Annotated[
+        int | None,
+        typer.Option("--max-output-tokens", min=1, help="Override the R8a caps (what-if only)."),
+    ] = None,
     phase: PhaseOption = None,
     budget_usd: BudgetOption = None,
 ) -> None:
@@ -121,11 +125,16 @@ def estimate_command(
         run = prepare_dev_run(settings.data_dir, split_id, sets, comment_ids)
         prompt = load_prompt(prompt_id)
         prices = load_prices(runs_manifest_dir(settings.data_dir) / PRICE_FILE)
-        calls = plan_mod.plan_e1(run.tasks, prompt, max_output_tokens)
-        est = cost_mod.estimate({m: calls for m in models}, prices, plan_mod.e1_assumptions())
+        if max_output_tokens is None:
+            limits = load_limits(runs_manifest_dir(settings.data_dir) / LIMITS_FILE)
+            caps = {m: limits.cap("e1", m) for m in models}
+        else:
+            caps = dict.fromkeys(models, max_output_tokens)
+        planned = {m: plan_mod.plan_e1(run.tasks, prompt, caps[m]) for m in models}
+        est = cost_mod.estimate(planned, prices, plan_mod.e1_assumptions())
     except AnnotateError as err:  # the guard's refusals are AnnotateErrors
         raise _fail(err, REFUSED) from None
-    except (SplitInputError, PromptError, PriceError) as err:
+    except (SplitInputError, PromptError, PriceError, LimitsError) as err:
         raise _fail(err) from None
     typer.echo(
         f"comments: {len(run.selection.comment_ids)}  prompt: {prompt.prompt_id} "

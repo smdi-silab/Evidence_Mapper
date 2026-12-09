@@ -1,0 +1,30 @@
+{
+  "version": "v1",
+  "rule": "R8a: cap(s, m) = min(L_m, roundup_1024(2 * B_s * X_s / x_s)); fixed once set (R8). Plan 007 amendment 4.",
+  "approved_by": "the lead (in session; each model's own limit as its E1 cap)",
+  "approved_on": "2026-12-09",
+  "model_limits": {
+    "openai.gpt-oss-20b-1:0": 16000,
+    "qwen.qwen3-32b-v1:0": 8000,
+    "openai.gpt-oss-120b-1:0": 16000
+  },
+  "stages": {
+    "e1": {
+      "measured_output_tokens": 3597,
+      "measured_basis": "gpt-oss-120b smoke call total over 2 attempts (per-attempt counts not recorded in that run): an upper bound on one attempt",
+      "smoke_input_chars": 1364,
+      "max_input_chars": 6000,
+      "smoke_run_ids": [
+        "run-20261209T165619Z-smoke-gpt-oss-20b-1-0",
+        "run-20261209T165629Z-smoke-qwen3-32b-v1-0",
+        "run-20261209T165633Z-smoke-gpt-oss-120b-1-0",
+        "run-20261209T165939Z-smoke-gpt-oss-20b-1-0"
+      ],
+      "caps": {
+        "openai.gpt-oss-20b-1:0": 16000,
+        "qwen.qwen3-32b-v1:0": 8000,
+        "openai.gpt-oss-120b-1:0": 16000
+      }
+    }
+  }
+}

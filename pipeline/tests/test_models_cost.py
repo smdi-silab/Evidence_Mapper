@@ -15,6 +15,7 @@ from evidence_mapper.models import cost as cost_mod
 from evidence_mapper.models import prompts as prompts_mod
 from evidence_mapper.models.client import CallRecord
 from evidence_mapper.models.cost import BudgetRefusal, PlannedCall
+from evidence_mapper.models.limits import LIMITS_FILE
 from evidence_mapper.models.prices import (
     BUDGET_FILE,
     PRICE_FILE,
@@ -54,6 +55,23 @@ BUDGET = {
     "approved_on": "2099-01-01",
     "phases": {"smoke": "1", "r1": "5", "phase5": "20", "reserve": "4"},
 }
+LIMITS = {
+    "version": "v1",
+    "rule": "R8a",
+    "approved_by": "test",
+    "approved_on": "2099-01-01",
+    "model_limits": {"openai.gpt-oss-20b-1:0": 16000, "qwen.qwen3-32b-v1:0": 8000},
+    "stages": {
+        "e1": {
+            "measured_output_tokens": 3597,
+            "measured_basis": "test",
+            "smoke_input_chars": 1364,
+            "max_input_chars": 6000,
+            "smoke_run_ids": [],
+            "caps": {"openai.gpt-oss-20b-1:0": 16000, "qwen.qwen3-32b-v1:0": 8000},
+        }
+    },
+}
 PROMPT = "# System\nYou extract claims.\n# Instructions\nExtract every claim and recommendation.\n"
 
 
@@ -62,6 +80,7 @@ def write_files(data_dir: Path, budget: dict | None = None) -> Path:
     runs.mkdir(parents=True, exist_ok=True)
     (runs / PRICE_FILE).write_text(json.dumps(PRICES))
     (runs / BUDGET_FILE).write_text(json.dumps(budget or BUDGET))
+    (runs / LIMITS_FILE).write_text(json.dumps(LIMITS))
     return runs
 
 
