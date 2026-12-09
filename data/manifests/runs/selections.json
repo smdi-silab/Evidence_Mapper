@@ -399,5 +399,52 @@
     "rule": "R2",
     "selection_id": "sel-008-r2",
     "subject": "w"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 24,
+        "enough": false,
+        "max_share": 0.618,
+        "n": 89,
+        "reason": "one group holds 62% of the denominator",
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 23,
+        "enough": true,
+        "max_share": 0.4038,
+        "n": 52,
+        "reason": null,
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "q@v1",
+    "notes": [
+      "R0 margins",
+      "thin evidence: format-only revision kept on schema validity"
+    ],
+    "options": [
+      {
+        "name": "q@v1",
+        "run_ids": [
+          "run-20261209T224220Z-canon-qwen3-32b-v1-0-q-v1"
+        ]
+      },
+      {
+        "name": "q@v2",
+        "run_ids": [
+          "run-20261209T231359Z-canon-qwen3-32b-v1-0-q-v2"
+        ]
+      }
+    ],
+    "outcome": "challenger_won",
+    "recorded_at": "2026-12-09T23:25:26.480955+00:00",
+    "report_sha256": "82ec96920b05ce36c1fcef370d492aa2c558da558b9e6c1098fafc994f41c2fa",
+    "rule": "R2",
+    "selection_id": "sel-009-r2",
+    "subject": "q"
   }
 ]
