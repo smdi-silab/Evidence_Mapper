@@ -115,6 +115,8 @@ def test_t20_runs_every_chunk_per_model_and_records_r1_options(
             # The invented quote is rejected and counts against exact spans.
             assert m.counts["spans_rejected"] == m.counts["chunks"]
             assert r1["floors"]["exact_spans"][0] < 0.95
+    # One git reading per invocation: a model's manifest doesn't see another's as dirt.
+    assert len({load_manifest(env.data_dir, r).code.model_dump_json() for r in runs}) == 1
     assert spent_by_phase(runs_manifest_dir(env.data_dir))["r1"] > 0
     sel = runner.invoke(app, ["run", "select", "R1", *[x for r in runs for x in ("--run", r)]])
     assert sel.exit_code == 0, sel.output

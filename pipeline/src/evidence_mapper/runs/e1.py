@@ -84,7 +84,7 @@ from evidence_mapper.runs.manifest import (
 )
 from evidence_mapper.runs.report import attach_reports, write_report
 from evidence_mapper.runs.select import Guard, Metric, OptionScores
-from evidence_mapper.split.manifest import git_info
+from evidence_mapper.split.manifest import GitInfo, git_info
 
 STAGE = "e1"
 VARIANT = "BC"  # E1 is shared by variants B and C
@@ -302,8 +302,11 @@ def run_model(
     phase: str,
     estimated_usd: Decimal,
     format_only: bool = False,
+    git: GitInfo | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> E1RunResult:
+    """`git` is taken once per invocation, before any call: models run in parallel, and a
+    manifest another model has already written would otherwise read as a dirty tree."""
     if phase not in PHASES:
         raise ValueError(f"E1 runs are in phase {' or '.join(PHASES)}, not {phase!r}")
     started, t0 = now(), time.monotonic()
@@ -360,7 +363,7 @@ def run_model(
     infra = sum(1 for r in records if r.error in INFRA_ERRORS)
     complete = not_called == 0 and infra == 0
 
-    git = git_info()
+    git = git or git_info()
     manifest = RunManifest(
         run_id=run_id,
         phase=phase,

@@ -182,5 +182,40 @@
     "rule": "R5",
     "selection_id": "sel-003-r5",
     "subject": "variant A tau_r"
+  },
+  {
+    "choice": "qwen.qwen3-32b-v1:0",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "qwen.qwen3-32b-v1:0",
+    "notes": [
+      "no model met eligibility: highest schema validity chosen"
+    ],
+    "options": [
+      {
+        "name": "openai.gpt-oss-20b-1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-gpt-oss-20b-1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "qwen.qwen3-32b-v1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "openai.gpt-oss-120b-1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-gpt-oss-120b-1-0-e1-v1"
+        ]
+      }
+    ],
+    "outcome": "eligibility_not_met",
+    "recorded_at": "2026-12-09T20:48:31.107541+00:00",
+    "report_sha256": "0094da2ca317606b7c26bea3a59ebc6335deb879a1f3ec0ddce1e272c90b7c7a",
+    "rule": "R1",
+    "selection_id": "sel-004-r1",
+    "subject": "model"
   }
 ]

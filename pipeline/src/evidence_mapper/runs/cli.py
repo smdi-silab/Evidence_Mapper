@@ -236,6 +236,9 @@ def e1_command(
         adapter = _model_adapter(settings)
     except CredentialsRefusal as err:
         raise _fail(err, REFUSED) from None
+    from evidence_mapper.split.manifest import git_info
+
+    git = git_info()  # once, before any manifest of this invocation is written
     spend = e1_mod.Spend(budget_usd=budget_usd, prices=prices)
     by_line = {line.model_id: line.cost_usd for line in est.lines}
 
@@ -251,6 +254,7 @@ def e1_command(
             phase=phase,
             estimated_usd=by_line[model_id],
             format_only=format_only,
+            git=git,
         )
 
     with ThreadPoolExecutor(max_workers=len(models)) as pool:
