@@ -1,7 +1,7 @@
 # Plan 007: Model shortlist and choice, prompts, thresholds and K on dev
 
 - **Spec:** [spec.md](spec.md) (open questions answered 2026-12-08)
-- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation.
+- **Status:** Approved by the lead, 2026-12-08, before the lead's first holdout read, with decisions 1 to 4 (see [Decisions for the lead](#decisions-for-the-lead)). This approval also fixes the selection rules in [Selection rules (FR-13)](#selection-rules-fr-13); changing them after scored runs exist is a protocol deviation. **Amended 2026-12-09 (lead), before any scored run:** chunking at sentence ends (Key behaviours), and two readings of R0 (margin denominator; R4 and R5 with the margin). See [Amendments](#amendments-2026-12-09).
 
 ## Approach
 New code in `pipeline/`, built in six phases, with a commit after each task. Phases 1 and 3 run fully offline against fake clients. Bedrock is called only from phase 2's smoke test onward, and every call is behind a cost estimate and a `--budget-usd` that the lead approves in the session.
@@ -76,7 +76,7 @@ Commands (Typer sub-apps `models` and `run`):
 Every model command first runs the dev guard (FR-3), the design check (FR-5) and the cost estimate (FR-4), in that order, and makes no call if any fails.
 
 ### Key behaviours
-- **Chunking (FR-8).** E1 runs per chunk: each task segment (spec 006 offsets), split at paragraph breaks into chunks of at most 6,000 characters, no overlap. Long letters would otherwise exceed output limits (dev30's -0338 alone has 138 gold occurrences). The chunker is versioned and its version recorded.
+- **Chunking (FR-8).** E1 runs per chunk: each task segment (spec 006 offsets), split into chunks of at most 6,000 characters, no overlap. Normalization v1 turns every line break into a space, so the frozen text has no paragraph breaks; chunker v1 splits at the last sentence end (`.`, `!` or `?`, with any closing quote or bracket, then a space) within the limit, else at the last space, else at the limit (amended 2026-12-09). Long letters would otherwise exceed output limits (dev30's -0338 alone has 138 gold occurrences). The chunker is versioned and its version recorded.
 - **Span location (FR-2, AM-09).** E1 returns quoted text, not offsets. The verifier finds it exactly in the chunk's normalized text; if it appears more than once, it takes the first match at or after the previous occurrence's start and records `ambiguous`. No exact match: a fuzzy fallback (token Jaccard ≥ 0.9 on a sliding window) is tried and the span is marked `fuzzy`; otherwise the occurrence is rejected and counted.
 - **Prompts (SP-02).** Comment text goes in a delimited block (`<comment_data id=...> ... </comment_data>`, with any such tag inside the text escaped), after an instruction that the block is data. No tools. Every output is validated; up to 2 retries with the validation error (not the output) named in the retry message.
 - **C canonicalization.** Candidate pairs: same kind, sharing a primary or secondary issue, each occurrence's top-M neighbours by cosine (M from rule R6). Merge: union-find over `equivalent` judgments, applied in descending cosine order; a union is skipped if it would join two occurrences that have a `not_equivalent` judgment or a scope veto (cannot-link). **Scope veto:** a scope field explicit on both sides with different normalized values, modality included.
@@ -88,7 +88,7 @@ These rules are written down before any scored run and approved with this plan. 
 
 ### R0. Definitions that apply to every rule
 - **Incumbent.** The option that stands unless beaten. It is the stated default, the earlier prompt version, the smaller K or M, or the cheaper model.
-- **Margin δ.** A challenger beats the incumbent only if its deciding metric is higher by at least **3 percentage points** when the metric's raw denominator is ≥ 200, or **5 points** when it is 30 to 199. It must also not be worse by more than δ on any guard metric, and it must keep eligibility.
+- **Margin δ.** A challenger beats the incumbent only if its deciding metric is higher by at least **3 percentage points** when the metric's raw denominator is ≥ 200, or **5 points** when it is 30 to 199. It must also not be worse by more than δ on any guard metric, and it must keep eligibility. When the two options' denominators differ, the smaller one sets δ; each guard's δ comes from its own denominator (amended 2026-12-09).
 - **Enough evidence.** A comparison is data-driven only if the deciding metric's raw denominator is ≥ 30, its units come from ≥ 10 distinct comments (for group-based metrics, ≥ 5 distinct gold groups), and no single comment or group holds more than 50% of the denominator. Otherwise the incumbent stays, and the record says "not data-driven" with the counts. *Example:* dev30's 41 gold equivalent pairs fail this test, because 36 come from one group.
 - **Long-letter check.** For extraction rules, a challenger's gain must also be ≥ 0 points on dev30 without -0338 and -0313, so a gain can't come only from the two long letters.
 - **Ties** go to the incumbent.
@@ -130,12 +130,12 @@ These rules are written down before any scored run and approved with this plan. 
 
 ### R4. Variant A τ_eq (clustering, and `EQUIVALENT` in rules)
 - **Grid:** cosine 0.70, 0.75, 0.80, 0.85, 0.90, 0.95. **Default (incumbent): 0.85** (an assumption, set before any run).
-- **Deciding metric:** canonical pairwise F1 on gold dev30 occurrences. If data-driven, take the best F1; ties go to the higher τ (fewer merges, which protects precision, the gate metric).
+- **Deciding metric:** canonical pairwise F1 on gold dev30 occurrences. If data-driven, take the best F1; ties go to the higher τ (fewer merges, which protects precision, the gate metric). With R0 applied, the best grid point replaces the default only if it beats the default by δ (amended 2026-12-09).
 - **Likely outcome:** not data-driven (see R0's example), so 0.85 stands.
 
 ### R5. Variant A τ_r (`RELATED_COMPATIBLE`) and the conflict rule
 - **Grid:** 0.50 to τ_eq − 0.05 in steps of 0.05. **Default: 0.70** (assumption).
-- **Deciding metric:** `RELATED_COMPATIBLE` F1 on the 400 labeled pairs (dev30 has 30 to 31 such pairs, so "enough evidence" may or may not hold). Ties go to the higher τ.
+- **Deciding metric:** `RELATED_COMPATIBLE` F1 on the 400 labeled pairs (dev30 has 30 to 31 such pairs, so "enough evidence" may or may not hold). Take the best F1; ties go to the higher τ. As in R4, the best grid point replaces the default only if it beats it by δ (amended 2026-12-09).
 - **Conflict rule, fixed:** cosine ≥ τ_r, plus a negation mismatch (fixed negator list) or a number mismatch → `DIRECT_CONFLICT`.
 
 ### R6. C candidate pairs per occurrence (M)
@@ -241,3 +241,10 @@ Decided by the lead, 2026-12-08:
 2. **Classification downgrade target:** `INDETERMINATE`.
 3. **Step 5 spending ceiling: $30**, with an estimate before every run and per-run budgets approved in the session (allocation above). The lead also asked for a **maximum cost for product viability** as an additional metric. It isn't defined anywhere yet (the design reports cost per 1,000 comments but sets no limit), so it is recorded as register entry AM-12 (Open). It is outside this spec.
 4. **Embedding dependencies as an optional `embed` extra**, kept out of CI: agreed.
+
+## Amendments 2026-12-09
+Approved by the lead on 2026-12-09, after phase 1 and before any scored run, so none is a protocol deviation. None changes what is measured or how options are compared.
+
+1. **Chunking.** Normalization v1 leaves no paragraph breaks, so "split at paragraph breaks" couldn't be applied. Chunker v1 splits at sentence ends, then spaces, then the limit (Key behaviours). It stays a fixed setting (R8).
+2. **Margin denominator (R0).** When a challenger and the incumbent have different raw denominators, the smaller sets δ.
+3. **R4 and R5 with R0.** "Take the best F1" is read with R0: the best grid point (ties to the higher τ) replaces the default only if it beats the default by δ. Each selection record states this reading.
