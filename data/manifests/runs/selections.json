@@ -538,5 +538,21 @@
     "rule": "R2",
     "selection_id": "sel-011-r2",
     "subject": "q"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "q@v2",
+    "notes": [
+      "budget-limited: the lead approved no budget for Q v4 and stopped T23 with W v1 and Q v2 final (2026-12-09); R2 would have allowed v4"
+    ],
+    "options": [],
+    "outcome": "budget_limited",
+    "recorded_at": "2026-12-09T23:47:36.112030+00:00",
+    "report_sha256": "f8fc06fe8a0cc21de99e0561d8b42a77400d30efa7163bf466767ca1ab60dfec",
+    "rule": "R2",
+    "selection_id": "sel-012-r2",
+    "subject": "q"
   }
 ]
