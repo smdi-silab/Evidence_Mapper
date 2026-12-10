@@ -42,7 +42,7 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)
 - [x] Spec Status set to Implemented (after T1b and the real pilot inputs exist)
 
-### Reviewed-draft holdout amendment (FR-19 to FR-25; plan awaiting approval)
+### Reviewed-draft holdout amendment (FR-19 to FR-25; plan approved 2026-12-10)
 - [ ] **T25:** `review.py` labels file and `build_draft`; `annotate draft` (covers FR-19, AC-23 quote checks)
 - [ ] **T26:** `retire_import` and `annotate retire-import`; draft import as `claude-draft` (covers FR-19, AC-23)
 - [ ] **T27:** Item content hash, review file model, `apply_review`, redraft and handled files; `annotate review-apply` (covers FR-21, AC-25, AC-26)

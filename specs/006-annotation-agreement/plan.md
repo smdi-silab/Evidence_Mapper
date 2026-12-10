@@ -425,7 +425,7 @@ The fixture `tests/fake_annotation.py` gains a holdout of 25 tiny made-up cluste
 ## Reviewed-draft holdout amendment (FR-19 to FR-25)
 
 - **Spec:** FR-19 to FR-25 and AC-23 to AC-30, approved 2026-12-10 (ADR 0024), with open questions 11 to 13 answered as recommended.
-- **Status:** Draft, awaiting the lead's approval.
+- **Status:** Approved by the lead, 2026-12-10.
 
 ### Approach
 Claude Code drafts, the existing import checks the drafts, and the lead reviews them on a local page. The new code goes in one new module, `review.py`. The existing holdout commands gain options rather than being replaced. Dev sets and the dev commands don't change.
