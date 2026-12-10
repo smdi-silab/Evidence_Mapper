@@ -1,6 +1,6 @@
 # ADR 0024: Claude Code drafts holdout passes 1 and 2; the lead reviews every item
 
-- **Status:** Proposed
+- **Status:** Accepted (lead, 2026-12-10)
 - **Date:** 2026-12-10
 - **Register:** AM-03, AM-06, A-05; spec 006 FR-14 to FR-18; changes ADR 0019 (single human annotator) and ADR 0022 items 9 to 11; revisits ADR 0019's "Claude as a second holdout reader" alternative; related to ADRs 0012, 0018, 0020, MI-04, D-04
 
