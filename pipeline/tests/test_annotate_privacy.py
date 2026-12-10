@@ -125,7 +125,15 @@ def test_ac22_holdout_commands_no_sentinel(
         data_dir,
         groups_mod.FlagsFile(
             set_id=env.set_id,
-            pairs=[groups_mod.FlagPair(a=own, b=other, note=STATEMENT_SENTINEL)],
+            pairs=[
+                groups_mod.FlagPair(
+                    a=own,
+                    b=other,
+                    note=STATEMENT_SENTINEL,
+                    decision="kept",
+                    reason=STATEMENT_SENTINEL,
+                )
+            ],
         ),
     )
     assert hf.cli("groups", env.set_id).exit_code == 0
@@ -174,5 +182,76 @@ def test_ac22_holdout_commands_no_sentinel(
     for p in with_text:
         assert p.parts[0] in ("work", "annotations", "raw", "extracted", "sources"), p
         assert "dev" not in p.parts, p
+    for name, before in frozen.items():
+        assert _tree_hashes(data_dir / name) == before, name
+
+
+def test_ac30_review_commands_no_sentinel(
+    holdout_env: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-30: the reviewed-draft flow (draft, import as claude-draft, review page, the lead's
+    answers and notes, review-apply, batch-log, adopt --reviewed) at DEBUG. No sentinel in
+    any output or committed file; the text exists only under data/work/ and data/annotations/."""
+    import holdout_flow as hf
+    import test_annotate_review as tr
+    from fake_annotation import HoldoutEnv
+
+    from evidence_mapper.annotate import review as rv
+
+    assert isinstance(holdout_env, HoldoutEnv)
+    env = holdout_env
+    monkeypatch.setenv("EVIDENCE_MAPPER_LOG_LEVEL", "DEBUG")
+    data_dir = env.data_dir
+    frozen = {n: _tree_hashes(data_dir / n) for n in ("raw", "extracted", "manifests/freezes")}
+    hf.OUTPUTS.clear()
+
+    assert hf.batch(env, 2).exit_code == 0
+    tr.draft_and_import(env, sentinel=STATEMENT_SENTINEL, evidence=True)
+
+    def stop_at_once(self: object, *args: object, **kwargs: object) -> None:
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as m:  # the command's server stops at once; ours runs below
+        m.setattr("http.server.HTTPServer.serve_forever", stop_at_once)
+        r = hf.cli("review", env.set_id, "--batch", "1", "--no-browser")
+    assert r.exit_code == 0, r.output
+
+    server = rv.batch_server(data_dir, env.set_id, 1)
+    items = rv.draft_items(data_dir, env.set_id)
+    with tr.running(server):
+        for n, oid in enumerate(sorted(items)):
+            ans = ("agree", "not_sure", "disagree")[n % 3]
+            body = {"id": oid, "answer": ans, "note": f"{STATEMENT_SENTINEL} why"}
+            assert tr.http(server, "/answer", body)[0] == 200
+        cid = env.reps[0]
+        body = {"comment_id": cid, "missed": f"{STATEMENT_SENTINEL} missed", "done": True}
+        assert tr.http(server, "/comment", body)[0] == 200
+
+    for args in (
+        ("review-apply", env.set_id),
+        ("batch-log", env.set_id, "--batch", "1", "--hours", "0.5", "--note", "Review time."),
+        ("adopt", env.set_id, "--reviewed"),
+    ):
+        r = hf.cli(*args)
+        assert r.exit_code == 0, r.output
+
+    commands = {c for c, _ in hf.OUTPUTS}
+    assert {"draft", "import", "review", "review-apply", "batch-log", "adopt"} <= commands
+    for command, out in hf.OUTPUTS:
+        for s in SENTINELS:
+            assert s not in out, f"{s!r} in the output of {command}"
+    committed = [p for p in (data_dir / "manifests").rglob("*") if p.is_file()]
+    assert {"annotations.json", "adoption.json", "holdout-log.json"} <= {p.name for p in committed}
+    for p in committed:
+        for s in SENTINELS:
+            assert s.encode() not in p.read_bytes(), f"{s!r} in {p.relative_to(data_dir)}"
+    with_text = [
+        p.relative_to(data_dir)
+        for p in data_dir.rglob("*")
+        if p.is_file() and STATEMENT_SENTINEL.encode() in p.read_bytes()
+    ]
+    assert any(p.parts[:3] == ("annotations", "holdout", env.set_id) for p in with_text)
+    for p in with_text:
+        assert p.parts[0] in ("work", "annotations"), p
     for name, before in frozen.items():
         assert _tree_hashes(data_dir / name) == before, name

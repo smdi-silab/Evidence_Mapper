@@ -4,17 +4,76 @@
       "batch": 1,
       "claims": 42,
       "first_order": 1,
-      "history": [],
-      "hours": 2.0,
+      "history": [
+        {
+          "hours": 2.0,
+          "logged_at": "2026-12-10T18:58:52+00:00"
+        }
+      ],
+      "hours": 0.025,
       "last_order": 10,
-      "lead_time_seconds": 4439.988,
-      "lead_time_tasks": 10,
-      "logged_at": "2026-12-10T18:58:52+00:00",
+      "lead_time_seconds": 0.0,
+      "lead_time_tasks": 0,
+      "logged_at": "2026-12-10T23:22:09+00:00",
+      "note": "Lead's review time, about 90 seconds; lead describes it as a quick pass, not a close read",
       "page_equivalents": 12.583,
-      "recommendations": 22
+      "recommendations": 23,
+      "review": {
+        "agree": 65,
+        "disagree": 0,
+        "drafted": 65,
+        "missed_notes": 0,
+        "not_sure": 0,
+        "redrafted": 0,
+        "review_sha256": "3ef13cb5292fa9dec7a95e0d6eb1d9b4eda65281569de712c798338b34f0a271",
+        "unreviewed": 0
+      }
+    },
+    {
+      "batch": 2,
+      "claims": 211,
+      "first_order": 11,
+      "history": [],
+      "hours": 0.025,
+      "last_order": 20,
+      "lead_time_seconds": 0.0,
+      "lead_time_tasks": 0,
+      "logged_at": "2026-12-10T23:12:01+00:00",
+      "note": "Lead's review time, about 90 seconds; lead describes it as a quick pass, not a close read",
+      "page_equivalents": 34.865,
+      "recommendations": 72,
+      "review": {
+        "agree": 283,
+        "disagree": 0,
+        "drafted": 283,
+        "missed_notes": 0,
+        "not_sure": 0,
+        "redrafted": 0,
+        "review_sha256": "6e8fbcc9c69e83f1786a6bf47ece7d6ede30804dfef803324a8a52513311af02",
+        "unreviewed": 0
+      }
     }
   ],
-  "files": {},
+  "files": {
+    "flags.json": "d5b78ae40e61da51c7b9771f483521fde6d7cfbcad5896be8b95146bd9533c41",
+    "groups-review.json": "2c9ae904535cab4d8180d60c3f160bdb9c07514fe5d5f806c736b708393caa4a",
+    "groups.json": "7a40de0985b1442a6a2a33288ee7a46417fb38e2aa7873406b1f998c28bf3b6f"
+  },
   "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
-  "stops": []
+  "stops": [
+    {
+      "at": "ceiling",
+      "clusters": 100,
+      "recorded_at": "2026-12-10T23:26:11+00:00"
+    },
+    {
+      "adr": "0025",
+      "at": "adopted",
+      "clusters": 20,
+      "recorded_at": "2026-12-10T23:42:53+00:00",
+      "withdrawn_batches": [
+        3
+      ]
+    }
+  ]
 }

@@ -3,6 +3,7 @@
 Output to the terminal and to logs holds IDs, counts and paths only (SP-01).
 """
 
+import json
 import logging
 import re
 from pathlib import Path
@@ -18,6 +19,7 @@ from evidence_mapper.annotate import holdout as holdout_mod
 from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import pairs as pairs_mod
 from evidence_mapper.annotate import report as report_mod
+from evidence_mapper.annotate import review as review_mod
 from evidence_mapper.annotate import tasks as tasks_mod
 from evidence_mapper.annotate import timing as timing_mod
 from evidence_mapper.annotate.inputs import (
@@ -392,9 +394,15 @@ def adjudicate_command(ctx: typer.Context, set_id: SetArg) -> None:
 def adopt_command(
     ctx: typer.Context,
     set_id: SetArg,
-    annotator: Annotated[str, typer.Option(callback=_annotator, help="The annotator.")],
+    annotator: Annotated[
+        str | None, typer.Option(help="The annotator (not with --reviewed).")
+    ] = None,
+    reviewed: Annotated[
+        bool, typer.Option(help="Adopt the lead-reviewed drafts (FR-22; ADR 0024).")
+    ] = False,
 ) -> None:
-    """Holdout: make the one annotator's pass 1 labels the reference set (FR-14).
+    """Holdout: make the one annotator's pass 1 labels the reference set (FR-14), or, with
+    --reviewed, the drafts as the lead reviewed them (FR-22).
 
     No adjudication between people (design v1 §4 step 6). Rerun after each batch's import.
     Writes data/annotations/holdout/<set-id>/adjudicated/ (local) and
@@ -405,7 +413,16 @@ def adopt_command(
     try:
         require_holdout(set_id, "adopt")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
-        paths = adj_mod.adopt(data_dir, set_id, annotator, [t.comment_id for t in manifest.tasks])
+        task_ids = [t.comment_id for t in manifest.tasks]
+        if reviewed == (annotator is not None):
+            raise AnnotateError("Give --annotator NAME, or --reviewed, not both")
+        if reviewed:
+            annotator = "the reviewed drafts"
+            paths = review_mod.adopt_reviewed(data_dir, set_id, task_ids)
+        else:
+            assert annotator is not None
+            _annotator(annotator)
+            paths = adj_mod.adopt(data_dir, set_id, annotator, task_ids)
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
     logger.info("annotate adopt: set %s, %d tasks", set_id, len(manifest.tasks))
@@ -421,8 +438,15 @@ def batch_log_command(
     set_id: SetArg,
     batch: Annotated[int, typer.Option("--batch", min=1, help="Batch number.")],
     hours: Annotated[float, typer.Option("--hours", help="Hours spent on its pass 1.")],
+    note: Annotated[
+        str | None,
+        typer.Option(help="Short note on what the hours cover (committed: no comment text)."),
+    ] = None,
 ) -> None:
     """Holdout: record the hours a batch's pass 1 took (FR-15; design v1 §4).
+
+    For reviewed drafts (FR-23) the hours are the lead's review time, and the log also holds
+    the batch's review counts and the review file's hash.
 
     Hours are as the annotator reports them; Label Studio's time-open total is logged beside
     them as a secondary figure. Re-logging a batch keeps the earlier value in its history.
@@ -445,9 +469,30 @@ def batch_log_command(
         for o in adj_mod.load_raw(data_dir, set_id, names[0]).occurrences:
             c_, r_ = kinds.get(o.comment_id, (0, 0))
             kinds[o.comment_id] = (c_ + (o.kind == "claim"), r_ + (o.kind == "recommendation"))
+        review_counts = None
+        if names[0] == review_mod.DRAFT_ANNOTATOR:
+            outcome = review_mod.apply_review(data_dir, set_id)
+            bc = next(b for b in outcome.batches if b.batch == batch)
+            review_counts = holdout_mod.ReviewCounts(
+                drafted=bc.drafted,
+                agree=bc.agree,
+                disagree=bc.disagree,
+                not_sure=bc.not_sure,
+                unreviewed=bc.unreviewed,
+                missed_notes=bc.missed_notes,
+                redrafted=bc.superseded,
+                review_sha256=review_mod.review_sha256(data_dir, set_id, batch),
+            )
         log = holdout_mod.load_log(data_dir, set_id)
         logged = holdout_mod.log_batch(
-            log, manifest, batch, hours, kinds=kinds, lead_times=lead_times
+            log,
+            manifest,
+            batch,
+            hours,
+            kinds=kinds,
+            lead_times=lead_times,
+            review=review_counts,
+            note=note,
         )
         path = holdout_mod.write_log(data_dir, log)
     except (AnnotateError, SplitInputError) as err:
@@ -470,26 +515,70 @@ def batch_log_command(
 def stop_command(
     ctx: typer.Context,
     set_id: SetArg,
-    at: Annotated[str, typer.Option("--at", help="floor (30), target (75) or ceiling (100).")],
+    at: Annotated[
+        str,
+        typer.Option(
+            "--at", help="floor (30), target (75), ceiling (100), or adopted (with --adr)."
+        ),
+    ],
+    adr: Annotated[
+        str | None,
+        typer.Option("--adr", help="With --at adopted: the ADR that allows the early stop."),
+    ] = None,
 ) -> None:
     """Holdout: record the stopping point (FR-15; design v1 §4).
 
     Only after the batch that reaches order 20 is logged; it can be lowered later, never
     raised, and never set below the clusters already built. Pick it from time alone: no model
     output or score.
+
+    `--at adopted --adr NNNN` (FR-26) stops at the end of the adopted reference set, below the
+    floor if need be. Batches built past it are marked withdrawn in the task manifest; the
+    next import leaves them out, and pass 2 waits until the adoption matches the records.
     """
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
+    withdrawn: list[int] = []
     try:
         require_holdout(set_id, "stop")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         log = holdout_mod.load_log(data_dir, set_id)
-        record = holdout_mod.record_stop(log, manifest, at)
+        adopted_order = None
+        if at == "adopted":
+            adopted_order = _adopted_order(data_dir, set_id)
+        record = holdout_mod.record_stop(log, manifest, at, adr=adr, adopted_order=adopted_order)
+        if at == "adopted":
+            withdrawn = tasks_mod.withdraw_batches_after(
+                data_dir, set_id, record.clusters, record.recorded_at
+            )
+            record.withdrawn_batches = withdrawn
         path = holdout_mod.write_log(data_dir, log)
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
-    logger.info("annotate stop: set %s, %s", set_id, at)
-    typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters). Wrote {path}")
+    logger.info("annotate stop: set %s, %s, withdrawn %s", set_id, at, withdrawn)
+    adr_note = f", ADR {record.adr}" if record.adr else ""
+    typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters{adr_note}). Wrote {path}")
+    if withdrawn:
+        typer.echo(
+            f"Withdrawn batches: {', '.join(map(str, withdrawn))}. Wrote "
+            f"{tasks_mod.manifest_path(data_dir, set_id)} (committed). Re-import pass 1 without "
+            "them and adopt again before pass 2."
+        )
+
+
+def _adopted_order(data_dir: Path, set_id: str) -> int:
+    """FR-26: the last split order the adopted reference set covers. The adoption must exist,
+    its review files must be as adopted, and it must end on a batch boundary."""
+    sp = adj_mod.adoption_path(data_dir, set_id)
+    if not sp.is_file():
+        raise AnnotateError("No adopted reference set: run `annotate adopt` first")
+    summary = json.loads(sp.read_text(encoding="utf-8"))
+    if summary.get("source") == "reviewed" and not review_mod.reviews_current(
+        data_dir, set_id, summary
+    ):
+        raise AnnotateError("The review files changed since adoption: adopt again first")
+    full = tasks_mod.load_task_manifest(data_dir, set_id, include_withdrawn=True)
+    return holdout_mod.adopted_prefix(full, int(summary["tasks"]))
 
 
 @annotate_app.command("timing")
@@ -645,7 +734,11 @@ def groups_review_command(
         rf = groups_mod.load_review(data_dir, set_id)
         if ff is None or rf is None:
             raise AnnotateError("No flags or review file: run `annotate groups` first")
-        found = groups_mod.flags_problems(ff, gf, occurrences) + groups_mod.review_problems(rf, gf)
+        found = (
+            groups_mod.flags_problems(ff, gf, occurrences)
+            + groups_mod.flag_decision_problems(ff)
+            + groups_mod.review_problems(rf, gf)
+        )
         if found:
             raise AnnotateError("Review refused:\n  " + "\n  ".join(found))
         gf = gf.model_copy(
@@ -877,3 +970,132 @@ def adjudicate3_command(
         f"Adjudicated pass 3: {summary['pairs']} pairs, {summary['disagreements']} decided "
         f"({summary['label_disagreements']} on the label). Summary: {summary['manifest_path']}"
     )
+
+
+# Reviewed-draft holdout (FR-19 to FR-24; ADR 0024)
+
+
+@annotate_app.command("draft")
+def draft_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    labels: Annotated[
+        Path | None, typer.Option(help="Labels file (default: the set's drafts/labels.json).")
+    ] = None,
+) -> None:
+    """Holdout: turn Claude Code's labels file into a Label Studio-format draft (FR-19).
+
+    Each span is located by its exact quote (or given offsets); a quote that isn't found, or
+    repeats without `nth`, is refused. Every built task must be in the labels file. Then run
+    `annotate import <draft> --set <set-id> --pass 1 --annotator claude-draft --replace`.
+    """
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "draft")
+        lf = review_mod.load_labels(labels or review_mod.labels_path(data_dir, set_id))
+        if lf.set_id != set_id:
+            raise AnnotateError(f"The labels file is for {lf.set_id}, not {set_id}")
+        tasks = review_mod.build_draft(data_dir, lf)
+        path = review_mod.write_draft(data_dir, set_id, tasks)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    regions = sum(len(t["annotations"][0]["result"]) for t in tasks)
+    logger.info("annotate draft: set %s, %d tasks", set_id, len(tasks))
+    typer.echo(f"Draft: {len(tasks)} tasks, {regions} results")
+    typer.echo(f"Wrote {path} (local only)")
+
+
+@annotate_app.command("retire-import")
+def retire_import_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    annotator: Annotated[str, typer.Option(callback=_annotator, help="Whose import.")],
+    reason: Annotated[str, typer.Option(help="Why (committed: no comment text).")],
+) -> None:
+    """Holdout: take an annotator's pass 1 import out of use (FR-19). Its raw records are
+    removed; its hashes and counts stay in the committed annotations.json under `retired`."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "retire-import")
+        path = ls_import.retire_import(
+            data_dir,
+            set_id,
+            annotator,
+            reason,
+            locked=groups_mod.groups_path(data_dir, set_id).exists(),
+            now=review_mod._now(),
+        )
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate retire-import: set %s, %s", set_id, annotator)
+    typer.echo(f"Retired the pass 1 import from {annotator}")
+    typer.echo(f"Wrote {path} (committed: hashes and counts)")
+
+
+@annotate_app.command("review")
+def review_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    batch: Annotated[int | None, typer.Option(min=1, help="Review this batch's pass 1.")] = None,
+    groups: Annotated[bool, typer.Option(help="Review the pass 2 groups.")] = False,
+    port: Annotated[int, typer.Option(help="Local port (0: any free port).")] = 0,
+    browser: Annotated[bool, typer.Option(help="Open the page in a browser.")] = True,
+) -> None:
+    """Holdout: the lead's review page (FR-20, FR-24). Runs on this machine only; every click
+    is saved. Stop it with Ctrl+C, and restart it after a redraft."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "review")
+        if (batch is None) == (not groups):
+            raise AnnotateError("Give --batch N, or --groups")
+        server = (
+            review_mod.groups_server(data_dir, set_id, port)
+            if groups
+            else review_mod.batch_server(data_dir, set_id, int(batch or 0), port)
+        )
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate review: set %s, %s", set_id, "groups" if groups else f"batch {batch}")
+    typer.echo("Review page (this machine only). Open this link if no browser opens:")
+    typer.echo(server.url)
+    typer.echo("Every click is saved. Press Ctrl+C here when you're done.")
+    if browser:
+        import webbrowser
+
+        webbrowser.open(server.url)
+    try:
+        server.httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.httpd.server_close()
+    typer.echo("Review page stopped.")
+
+
+@annotate_app.command("review-apply")
+def review_apply_command(ctx: typer.Context, set_id: SetArg) -> None:
+    """Holdout: build the reviewed set and the redraft list from the lead's answers (FR-21).
+
+    Agree: kept. Not sure: kept, marked uncertain, with the note. Disagree: dropped (with a
+    note, listed for redrafting). Missed notes and pass 2 changes are listed too. Draft
+    records are never changed."""
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    try:
+        require_holdout(set_id, "review-apply")
+        outcome = review_mod.apply_review(data_dir, set_id)
+        paths = review_mod.write_reviewed(data_dir, set_id, outcome)
+    except (AnnotateError, SplitInputError) as err:
+        raise _fail(err) from None
+    logger.info("annotate review-apply: set %s", set_id)
+    for b in outcome.batches:
+        typer.echo(
+            f"Batch {b.batch}: {b.drafted} drafted, {b.agree} agree, {b.disagree} disagree, "
+            f"{b.not_sure} not sure, {b.unreviewed} unreviewed; {b.missed_notes} missed notes"
+        )
+    typer.echo(f"Redraft list: {len(outcome.redraft)} entries")
+    for p in paths:
+        typer.echo(f"Wrote {p} (local only)")

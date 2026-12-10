@@ -17,6 +17,43 @@
       "created_at": "2026-12-10T16:48:09+00:00",
       "first_order": 1,
       "last_order": 10
+    },
+    {
+      "batch": 2,
+      "comment_ids": [
+        "EPA-HQ-OW-2023-0222-0587",
+        "EPA-HQ-OW-2023-0222-0446",
+        "EPA-HQ-OW-2023-0222-0401",
+        "EPA-HQ-OW-2023-0222-0444",
+        "EPA-HQ-OW-2023-0222-0523",
+        "EPA-HQ-OW-2023-0222-0334",
+        "EPA-HQ-OW-2023-0222-0407",
+        "EPA-HQ-OW-2023-0222-0356",
+        "EPA-HQ-OW-2023-0222-0716",
+        "EPA-HQ-OW-2023-0222-0321"
+      ],
+      "created_at": "2026-12-10T20:27:27+00:00",
+      "first_order": 11,
+      "last_order": 20
+    },
+    {
+      "batch": 3,
+      "comment_ids": [
+        "EPA-HQ-OW-2023-0222-0528",
+        "EPA-HQ-OW-2023-0222-0320",
+        "EPA-HQ-OW-2023-0222-0515",
+        "EPA-HQ-OW-2023-0222-0354",
+        "EPA-HQ-OW-2023-0222-0657",
+        "EPA-HQ-OW-2023-0222-0542",
+        "EPA-HQ-OW-2023-0222-0717",
+        "EPA-HQ-OW-2023-0222-0411",
+        "EPA-HQ-OW-2023-0222-0383",
+        "EPA-HQ-OW-2023-0222-0626"
+      ],
+      "created_at": "2026-12-10T23:26:14+00:00",
+      "first_order": 21,
+      "last_order": 30,
+      "withdrawn_at": "2026-12-10T23:42:53+00:00"
     }
   ],
   "chars_per_page": 2900,
@@ -250,6 +287,522 @@
       ],
       "text_length": 2555,
       "text_sha256": "07df448906f4a264a4d81f9a78de57f862322aaf04af7105d5acb06488185ace"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0587",
+      "comment_id": "EPA-HQ-OW-2023-0222-0587",
+      "page_chars": 489,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0587",
+          "page": 1,
+          "task_end": 504,
+          "task_start": 15
+        }
+      ],
+      "text_length": 504,
+      "text_sha256": "bf58eb0a81f49cb130444a23820a38e02b1290867bdc21168d2e70f53d4a0b9f"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0446",
+      "comment_id": "EPA-HQ-OW-2023-0222-0446",
+      "page_chars": 48659,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446",
+          "page": 1,
+          "task_end": 103,
+          "task_start": 15
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 1,
+          "task_end": 3231,
+          "task_start": 128
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 2,
+          "task_end": 4685,
+          "task_start": 3256
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 3,
+          "task_end": 8748,
+          "task_start": 4710
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 4,
+          "task_end": 11249,
+          "task_start": 8773
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 8,
+          "task_end": 14455,
+          "task_start": 11274
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 9,
+          "task_end": 17630,
+          "task_start": 14480
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 10,
+          "task_end": 21400,
+          "task_start": 17656
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 14,
+          "task_end": 25090,
+          "task_start": 21426
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 18,
+          "task_end": 27701,
+          "task_start": 25116
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 22,
+          "task_end": 30837,
+          "task_start": 27727
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 23,
+          "task_end": 34080,
+          "task_start": 30863
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 24,
+          "task_end": 37927,
+          "task_start": 34106
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 32,
+          "task_end": 41673,
+          "task_start": 37953
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 33,
+          "task_end": 45438,
+          "task_start": 41699
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0446_attachment_1",
+          "page": 34,
+          "task_end": 49058,
+          "task_start": 45464
+        }
+      ],
+      "text_length": 49058,
+      "text_sha256": "767f88e9b483c714017872fbd0eb99b273155adb03eaf5ad8e17e88d851da217"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0401",
+      "comment_id": "EPA-HQ-OW-2023-0222-0401",
+      "page_chars": 160,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0401",
+          "page": 1,
+          "task_end": 175,
+          "task_start": 15
+        }
+      ],
+      "text_length": 175,
+      "text_sha256": "d82da00f84103616ab08caa9aa3e3d484597a9dcbf24c9f36422e7d1a121a263"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0444",
+      "comment_id": "EPA-HQ-OW-2023-0222-0444",
+      "page_chars": 317,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0444",
+          "page": 1,
+          "task_end": 332,
+          "task_start": 15
+        }
+      ],
+      "text_length": 332,
+      "text_sha256": "55319cfe0a7d223afe7298c2a84808bab99d9a93b7a0e26e5c22247ecdb34967"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0523",
+      "comment_id": "EPA-HQ-OW-2023-0222-0523",
+      "page_chars": 75,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0523",
+          "page": 1,
+          "task_end": 90,
+          "task_start": 15
+        }
+      ],
+      "text_length": 90,
+      "text_sha256": "d53be5c712ffaad9590565eecf50a9ea5b6ee064ef9befb564685afdb0fa8eaa"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0334",
+      "comment_id": "EPA-HQ-OW-2023-0222-0334",
+      "page_chars": 45528,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334",
+          "page": 1,
+          "task_end": 35,
+          "task_start": 15
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 1,
+          "task_end": 2338,
+          "task_start": 60
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 2,
+          "task_end": 5739,
+          "task_start": 2363
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 3,
+          "task_end": 9240,
+          "task_start": 5764
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 4,
+          "task_end": 12066,
+          "task_start": 9265
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 5,
+          "task_end": 15167,
+          "task_start": 12091
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 6,
+          "task_end": 18265,
+          "task_start": 15192
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 7,
+          "task_end": 22212,
+          "task_start": 18290
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 8,
+          "task_end": 24232,
+          "task_start": 22237
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 9,
+          "task_end": 27526,
+          "task_start": 24257
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 10,
+          "task_end": 30848,
+          "task_start": 27552
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 11,
+          "task_end": 33493,
+          "task_start": 30874
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 12,
+          "task_end": 36962,
+          "task_start": 33519
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 13,
+          "task_end": 40506,
+          "task_start": 36988
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 14,
+          "task_end": 43963,
+          "task_start": 40532
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0334_attachment_1",
+          "page": 15,
+          "task_end": 45924,
+          "task_start": 43989
+        }
+      ],
+      "text_length": 45924,
+      "text_sha256": "57fb32be8160ddef7c0016ed8260bf1bbc67fdf9fe53637ea68f1aaae8a6f95e"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0407",
+      "comment_id": "EPA-HQ-OW-2023-0222-0407",
+      "page_chars": 609,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0407",
+          "page": 1,
+          "task_end": 624,
+          "task_start": 15
+        }
+      ],
+      "text_length": 624,
+      "text_sha256": "b5ceb03465dd34cd02e4864fd939cbd33bf55e7272ca394b65254c0b38ff61cd"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0356",
+      "comment_id": "EPA-HQ-OW-2023-0222-0356",
+      "page_chars": 343,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0356",
+          "page": 1,
+          "task_end": 358,
+          "task_start": 15
+        }
+      ],
+      "text_length": 358,
+      "text_sha256": "a7092d5b6b9c03d91826818bca16e5afa67382f5c5e1b720593c192253144d85"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0716",
+      "comment_id": "EPA-HQ-OW-2023-0222-0716",
+      "page_chars": 705,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0716",
+          "page": 1,
+          "task_end": 720,
+          "task_start": 15
+        }
+      ],
+      "text_length": 720,
+      "text_sha256": "ed7cbc59334ddc62382c1c9278ccc9a55576a2e077ab15ceecf4785dc99eb4f6"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0321",
+      "comment_id": "EPA-HQ-OW-2023-0222-0321",
+      "page_chars": 4224,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0321",
+          "page": 1,
+          "task_end": 35,
+          "task_start": 15
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0321_attachment_1",
+          "page": 1,
+          "task_end": 2162,
+          "task_start": 60
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0321_attachment_1",
+          "page": 1,
+          "task_end": 4289,
+          "task_start": 2187
+        }
+      ],
+      "text_length": 4289,
+      "text_sha256": "f8dbf8b8aa8c40e364fe91cc4ba16bcc7e7d3b9dcf359090942cc0d2f953836d"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0528",
+      "comment_id": "EPA-HQ-OW-2023-0222-0528",
+      "page_chars": 596,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0528",
+          "page": 1,
+          "task_end": 611,
+          "task_start": 15
+        }
+      ],
+      "text_length": 611,
+      "text_sha256": "bf324f001c90d373c4400fada41cc65645249435af6592de53d3a7635383bd24"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0320",
+      "comment_id": "EPA-HQ-OW-2023-0222-0320",
+      "page_chars": 11684,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0320",
+          "page": 1,
+          "task_end": 35,
+          "task_start": 15
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0320_attachment_1",
+          "page": 1,
+          "task_end": 3480,
+          "task_start": 60
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0320_attachment_1",
+          "page": 2,
+          "task_end": 5917,
+          "task_start": 3505
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0320_attachment_1",
+          "page": 1,
+          "task_end": 9362,
+          "task_start": 5942
+        },
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0320_attachment_1",
+          "page": 2,
+          "task_end": 11799,
+          "task_start": 9387
+        }
+      ],
+      "text_length": 11799,
+      "text_sha256": "f70aa5fd830bcafb431816a4f167968f300dc4638c695015eb8d3bdc0ac9f297"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0515",
+      "comment_id": "EPA-HQ-OW-2023-0222-0515",
+      "page_chars": 23,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0515",
+          "page": 1,
+          "task_end": 38,
+          "task_start": 15
+        }
+      ],
+      "text_length": 38,
+      "text_sha256": "10da7b0d30f38c5c928d11c2ade3ccbd9e73e51bea384277c2d58ae6ec4d68dc"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0354",
+      "comment_id": "EPA-HQ-OW-2023-0222-0354",
+      "page_chars": 175,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0354",
+          "page": 1,
+          "task_end": 190,
+          "task_start": 15
+        }
+      ],
+      "text_length": 190,
+      "text_sha256": "3906eba4e35e9315fd4da3672ad6253d2438321c9ac8db58d9d76fdf93bc2ffe"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0657",
+      "comment_id": "EPA-HQ-OW-2023-0222-0657",
+      "page_chars": 637,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0657",
+          "page": 1,
+          "task_end": 652,
+          "task_start": 15
+        }
+      ],
+      "text_length": 652,
+      "text_sha256": "2f18298e9ba67c05438a06a2f69c0ba4d49002eeb92e21db758f4e7aa2f0e1b1"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0542",
+      "comment_id": "EPA-HQ-OW-2023-0222-0542",
+      "page_chars": 500,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0542",
+          "page": 1,
+          "task_end": 515,
+          "task_start": 15
+        }
+      ],
+      "text_length": 515,
+      "text_sha256": "4525e5a691e3bc0a6621d128f01ecfb7c32bf291a6d42b51ce103ba08ead2afd"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0717",
+      "comment_id": "EPA-HQ-OW-2023-0222-0717",
+      "page_chars": 880,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0717",
+          "page": 1,
+          "task_end": 895,
+          "task_start": 15
+        }
+      ],
+      "text_length": 895,
+      "text_sha256": "cd9dc6f75d9b0081b3bedb9786a5f4e4a35d06b5d9eeb64038de4f0399df0c2f"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0411",
+      "comment_id": "EPA-HQ-OW-2023-0222-0411",
+      "page_chars": 82,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0411",
+          "page": 1,
+          "task_end": 97,
+          "task_start": 15
+        }
+      ],
+      "text_length": 97,
+      "text_sha256": "133869eef0bb02d1a0ee0aeefc6150a193d5355115c27400b81683f27b1d0a1e"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0383",
+      "comment_id": "EPA-HQ-OW-2023-0222-0383",
+      "page_chars": 668,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0383",
+          "page": 1,
+          "task_end": 683,
+          "task_start": 15
+        }
+      ],
+      "text_length": 683,
+      "text_sha256": "f58f64b0beaad42056dedfdc030d99c20b71e9fbadab7e603509ab33a0947f24"
+    },
+    {
+      "cluster_id": "cl:EPA-HQ-OW-2023-0222-0626",
+      "comment_id": "EPA-HQ-OW-2023-0222-0626",
+      "page_chars": 168,
+      "segments": [
+        {
+          "doc_id": "EPA-HQ-OW-2023-0222-0626",
+          "page": 1,
+          "task_end": 183,
+          "task_start": 15
+        }
+      ],
+      "text_length": 183,
+      "text_sha256": "ad63fd9bcc167d2f5f53fcb9ba09acdd40280ba74163d8f804e142dcdafa9092"
     }
   ],
   "tool_version": "0.1.0"

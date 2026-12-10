@@ -41,3 +41,20 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] `docs/architecture.md` updated
 - [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)
 - [x] Spec Status set to Implemented (after T1b and the real pilot inputs exist)
+
+### Reviewed-draft holdout amendment (FR-19 to FR-25; plan approved 2026-12-10)
+- [x] **T25:** `review.py` labels file and `build_draft`; `annotate draft` (covers FR-19, AC-23 quote checks)
+- [x] **T26:** `retire_import` and `annotate retire-import`; draft import as `claude-draft` (covers FR-19, AC-23)
+- [x] **T27:** Item content hash, review file model, `apply_review`, redraft and handled files; `annotate review-apply` (covers FR-21, AC-25, AC-26)
+- [x] **T28:** Review server and page for pass 1; `annotate review --batch` (covers FR-20, AC-24, AC-30 escaping)
+- [x] **T29:** `adopt --reviewed` (covers FR-22, AC-27)
+- [x] **T30:** `batch-log` review counts and `--note` (covers FR-23, AC-28)
+- [x] **T31:** Pass 2 page: `annotate review --groups`, flag-pair decisions, `groups-review` check (covers FR-24, AC-29)
+- [x] **T32:** Privacy test across the new commands (covers AC-30)
+- [x] **T33:** Docs: `docs/annotation-setup.md` §7, CLAUDE.md, `docs/architecture.md`, spec status (covers FR-25)
+- [x] **T34 (operational, after T33; done 2026-12-10):** retire the `tony` import; redraft batch 1 as `claude-draft` with the lead's spans; the lead reviews batch 1; contamination log follow-up
+
+### Early stop amendment (FR-26, AC-31; ADR 0025, approved 2026-12-10)
+- [x] **T35:** Withdrawn batches in the task manifest and the active view; `adopted` stop with `--adr`; `stop` withdraws batches past it (covers FR-26, AC-31)
+- [x] **T36:** Docs: ADR 0025, register, CLAUDE.md, `docs/annotation-setup.md` §7, spec status
+- [x] **T37 (operational, done 2026-12-10):** record the early stop at 20 on the holdout (withdraws batch 3), take batch 3 out of the draft, re-import, confirm the adoption matches, and commit

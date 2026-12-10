@@ -210,6 +210,9 @@ class FlagPair(BaseModel):
     a: str
     b: str
     note: str | None = None
+    # Reviewed-draft holdout (FR-24): the lead's Keep or Change on the pair, with a reason.
+    decision: Literal["kept", "changed"] | None = None
+    reason: str | None = None
 
 
 class FlagsFile(BaseModel):
@@ -299,6 +302,15 @@ def flags_problems(ff: FlagsFile, gf: GroupsFile, occurrences: list[Occurrence])
         if of_member.get(oid) not in in_pairs:
             out.append(f"{oid} is flagged: put its group in a flag pair, or dismiss it")
     return out
+
+
+def flag_decision_problems(ff: FlagsFile) -> list[str]:
+    """Reviewed-draft holdout (FR-24): every flagged pair has the lead's decision and reason."""
+    return [
+        f"flag pair #{n}: needs a decision (kept or changed) and a reason"
+        for n, p in enumerate(ff.pairs, start=1)
+        if p.decision is None or not (p.reason or "").strip()
+    ]
 
 
 def multi_member(gf: GroupsFile) -> list[str]:

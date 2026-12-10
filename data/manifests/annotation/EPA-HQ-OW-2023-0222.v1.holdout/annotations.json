@@ -1,6 +1,188 @@
 {
   "imports": {
-    "tony.pass1": {
+    "claude-draft.pass1": {
+      "annotator": "claude-draft",
+      "counts": {
+        "claims": 253,
+        "evidence_links": 91,
+        "occurrences": 348,
+        "premise_links": 22,
+        "recommendations": 95,
+        "tasks": 20
+      },
+      "export_sha256": "1fee781a395e19e95dbf4e81a9d89eed5e31444bd4b3d1d54cc8fe7f82ba5ebe",
+      "files": {
+        "claude-draft.pass1.evidence_links.jsonl": "460d93723d6d618e6ef9fc4c9f623b62cddf9a45877f172e0e46ae49a58276b1",
+        "claude-draft.pass1.occurrences.jsonl": "40fd7d1ea500a11a418648de555d74588bfcd0cc8118decb6467b2d5e81d77e7",
+        "claude-draft.pass1.premise_links.jsonl": "21fbdae9deb87e11151a42b80d755de70964bd54411419857288f8bf69444684"
+      },
+      "pass_no": 1,
+      "timing": [
+        {
+          "annotation_id": 20,
+          "comment_id": "EPA-HQ-OW-2023-0222-0321",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 4224,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 7,
+          "comment_id": "EPA-HQ-OW-2023-0222-0332",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 32453,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 16,
+          "comment_id": "EPA-HQ-OW-2023-0222-0334",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 45528,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 6,
+          "comment_id": "EPA-HQ-OW-2023-0222-0351",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 211,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 18,
+          "comment_id": "EPA-HQ-OW-2023-0222-0356",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 343,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 13,
+          "comment_id": "EPA-HQ-OW-2023-0222-0401",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 160,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 17,
+          "comment_id": "EPA-HQ-OW-2023-0222-0407",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 609,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 2,
+          "comment_id": "EPA-HQ-OW-2023-0222-0409",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 132,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 14,
+          "comment_id": "EPA-HQ-OW-2023-0222-0444",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 317,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 12,
+          "comment_id": "EPA-HQ-OW-2023-0222-0446",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 48659,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 10,
+          "comment_id": "EPA-HQ-OW-2023-0222-0459",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 2540,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 8,
+          "comment_id": "EPA-HQ-OW-2023-0222-0516",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 242,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 15,
+          "comment_id": "EPA-HQ-OW-2023-0222-0523",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 75,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 3,
+          "comment_id": "EPA-HQ-OW-2023-0222-0583",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 21,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 11,
+          "comment_id": "EPA-HQ-OW-2023-0222-0587",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 489,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 1,
+          "comment_id": "EPA-HQ-OW-2023-0222-0660",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 429,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 4,
+          "comment_id": "EPA-HQ-OW-2023-0222-0702",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 317,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 5,
+          "comment_id": "EPA-HQ-OW-2023-0222-0707",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 42,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 9,
+          "comment_id": "EPA-HQ-OW-2023-0222-0715",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 104,
+          "updated_at": null
+        },
+        {
+          "annotation_id": 19,
+          "comment_id": "EPA-HQ-OW-2023-0222-0716",
+          "created_at": null,
+          "lead_time": null,
+          "page_chars": 705,
+          "updated_at": null
+        }
+      ]
+    }
+  },
+  "retired": [
+    {
       "annotator": "tony",
       "counts": {
         "claims": 42,
@@ -17,6 +199,8 @@
         "tony.pass1.premise_links.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "pass_no": 1,
+      "reason": "Batch 1 replaced by the reviewed draft (ADR 0024): the lead's spans, fields by Claude Code",
+      "retired_at": "2026-12-10T20:26:54+00:00",
       "timing": [
         {
           "annotation_id": 9,
@@ -100,6 +284,6 @@
         }
       ]
     }
-  },
+  ],
   "set_id": "EPA-HQ-OW-2023-0222.v1.holdout"
 }
