@@ -1,0 +1,128 @@
+{
+  "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
+  "batch": 1,
+  "pass": 1,
+  "date": "2026-12-10",
+  "what": "Spans drawn by the lead; every field and relation on them filled by Claude Code at the lead's instruction. Region kinds changed by Claude Code are listed under relabeled.",
+  "lead_export_sha256": "df847f15a0289ce6e7d371ac72b0a4469d002d061cf5ead4c583eb458055cf1d",
+  "imported_export_sha256": "6ed88901ade7c01b05e797b8f07dc255c97d90c2b566b8e19337ad827ad1377b",
+  "labels_file_sha256": "79c173b24814ed776cf8d4412a58e90ac0a7c1022f89cdbc10b9c6ace5ca8616",
+  "relabeled": {
+    "3ZX4oxOHSo": "RECOMMENDATION->CLAIM",
+    "5ncQUBRqmG": "CLAIM->RECOMMENDATION",
+    "Bs9EhPvVpn": "CLAIM->RECOMMENDATION",
+    "5VW9NUjGfo": "CLAIM->RECOMMENDATION"
+  },
+  "regions_filled_by_claude_code": {
+    "EPA-HQ-OW-2023-0222-0660": [
+      "1OYbCsseyl",
+      "4GbnP5aAxx",
+      "HL-kRyKVFy",
+      "bFDDbfee1Z",
+      "eSvxj1gsBt"
+    ],
+    "EPA-HQ-OW-2023-0222-0409": [
+      "_fVIpAVO67"
+    ],
+    "EPA-HQ-OW-2023-0222-0583": [
+      "SP0TkSJS33"
+    ],
+    "EPA-HQ-OW-2023-0222-0702": [
+      "5sc2eB8Spo",
+      "ZlaNdIRxBj",
+      "hY8TgPPC5J",
+      "uC7sSJELJH"
+    ],
+    "EPA-HQ-OW-2023-0222-0707": [
+      "1QlO0SKV7R"
+    ],
+    "EPA-HQ-OW-2023-0222-0351": [
+      "1djzTyQiKQ"
+    ],
+    "EPA-HQ-OW-2023-0222-0332": [
+      "22ju2s0Iga",
+      "25s1xUo043",
+      "2R9y_rdJS4",
+      "3ZX4oxOHSo",
+      "4_81Fs2Tbk",
+      "5VW9NUjGfo",
+      "5ncQUBRqmG",
+      "8UYuR3EdU8",
+      "96DdpKGbdt",
+      "A04gryMJYF",
+      "Bs9EhPvVpn",
+      "CDs32NDkpJ",
+      "CWg1e3Ndlv",
+      "CYIyVD3IOW",
+      "DIqRddPf-t",
+      "DmakvYC1n6",
+      "ESsWr-wDF4",
+      "Fbscko-NLN",
+      "H8_c89-KmH",
+      "H_P0LfOXVf",
+      "HckiE-hn1r",
+      "ILkBE09v_t",
+      "JHd9jCbyXc",
+      "Ko5arPrmdT",
+      "LDf0gyrm_w",
+      "RiN_NPb53e",
+      "RprTg0Jprx",
+      "StZhg0sjiL",
+      "UmCI4Qun88",
+      "VEJtwGACmv",
+      "VbkBbA4efS",
+      "Xt4uI4v_Ry",
+      "Y_YlbtwedZ",
+      "ZfmJZn-1uG",
+      "Zk__ZJzv-J",
+      "_ZsAms4QO8",
+      "apsTeSSJll",
+      "dtb0Gd65qr",
+      "dvuoIiuiVo",
+      "fQAM-zpkfm",
+      "gcM5UZ2NZL",
+      "gjgmlhvciX",
+      "grYzbKfVYk",
+      "ii6x88wJ48",
+      "kpbNOKZgY6",
+      "kuFbQmJUi9",
+      "li2UmfkP6H",
+      "ngHMdLvDxh",
+      "p1c8WyMtiK",
+      "pGUdRi-RX7",
+      "qTKqoB6Nd0",
+      "rbqnpx7Bgk",
+      "rwJiOtuIvu",
+      "wFIToF-rzu",
+      "wGgfYS1nny",
+      "wcE3WZV8wW",
+      "xhrLqX8QJj",
+      "zTzTIx23Pi",
+      "ze2SI2ZFLF"
+    ],
+    "EPA-HQ-OW-2023-0222-0715": [
+      "xYrn_x0FXL"
+    ],
+    "EPA-HQ-OW-2023-0222-0459": [
+      "AoiSELOJdd",
+      "CuKMBTBJap",
+      "DAZIDSOZgn",
+      "Fh4g4fDoMb",
+      "LeWJvBVu3G",
+      "PfcZPnCd6O",
+      "Q_cw1KwoHb",
+      "UNVk4aETTv",
+      "VRlCLZMxRR",
+      "WVu1R0DKSS",
+      "XRmaOqd4W8",
+      "XmjnJeUIex",
+      "dn0_HR09Tl",
+      "tVcB-R2ru5"
+    ]
+  },
+  "counts": {
+    "occurrences": 64,
+    "evidence_regions": 22,
+    "restatement_regions": 1
+  }
+}

@@ -6,7 +6,24 @@ The gate report includes this log in full ([experiment design](experiment-design
 
 Every time holdout text or labels touched development (prompts, thresholds, the rubric or the issue list), with the date, the person and what changed (experiment design §3.3).
 
-*None recorded.*
+### 2026-12-10: lead's first holdout read
+
+- **Who:** the lead (annotator `tony`). **Set:** `EPA-HQ-OW-2023-0222.v1.holdout`, pass 1, batch 1, about two hours.
+- **From this date,** ADR 0022 item 9 applies: the lead doesn't review dev model output or dev scores, and doesn't suggest or judge prompt or threshold changes, until holdout annotation ends.
+- **Before this date,** the step 5 configuration was already frozen (`frozen-step5.json`), so no development choice can depend on the holdout.
+
+### 2026-12-10: Claude Code ran the holdout pass 1 import for batch 1, at the lead's instruction
+
+- **Set:** `EPA-HQ-OW-2023-0222.v1.holdout`, pass 1, annotator `tony`.
+- **Rule departed from:** annotation setup §7 and AM-06 say the lead runs every holdout command and Claude Code never runs one on the real split. The lead was told this and instructed Claude Code to go ahead.
+- **What Claude Code did:** moved the lead's export file, without opening it, from `data/` into the set's gitignored `exports/` folder, then ran `annotate import ... --replace`. The import refused the file and wrote nothing.
+- **What Claude Code saw:** file names and sizes, and the importer's error list: holdout comment IDs, Label Studio region IDs, and the reasons each region failed. It saw no comment text, statements, labels or field values.
+- **Follow-up the same day:** to diagnose a missing field, Claude Code read only the project titles and labeling configurations from the lead's holdout Label Studio database (read-only), and compared the configuration with `pass1.issues-v1.xml` (it matched). It read no comment text or labels.
+- **Later the same day: Claude Code labeled batch 1, at the lead's instruction.** The lead had drawn the spans in Label Studio but filled in no fields or relations. After being told the consequence below, the lead asked Claude Code to complete them outright.
+  - Claude Code read the 10 batch 1 comments in full and wrote every field on the lead's 87 regions, following rubric v1.1: normalized statements, issues, evidence status, scope, recommendation structure, uncertainty and notes for 64 occurrences, plus the evidence fields and 23 evidence links for 22 evidence regions and one `restates` link. It changed the kind of 4 regions where the rubric is explicit. Spans were not changed.
+  - The import (annotator `tony`) and `batch-log` (2.0 hours, the lead's time drawing spans) were run by Claude Code. The region IDs, kind changes and file hashes are in `data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.holdout/claude-filled.batch-1.json`.
+  - **Consequence for the gate:** for these 10 comments the reference labels are partly model-written, so results on them measure agreement with Claude, not with a person. Under MI-04 and ADR 0012 they don't count toward the gate. Report them separately, or relabel them by hand before scoring. Batch 1's hours cover span drawing only, so they understate the time a full pass 1 takes (A-05; the re-projection after order 20 should allow for this).
+- **Effect on development:** none expected. The step 5 configuration was frozen before this (`frozen-step5.json`), and no prompt, threshold, rubric or issue-list change followed. No holdout text or labels reached any development artifact.
 
 ## Protocol deviations
 

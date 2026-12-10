@@ -1,0 +1,20 @@
+{
+  "batches": [
+    {
+      "batch": 1,
+      "claims": 42,
+      "first_order": 1,
+      "history": [],
+      "hours": 2.0,
+      "last_order": 10,
+      "lead_time_seconds": 4439.988,
+      "lead_time_tasks": 10,
+      "logged_at": "2026-12-10T18:58:52+00:00",
+      "page_equivalents": 12.583,
+      "recommendations": 22
+    }
+  ],
+  "files": {},
+  "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
+  "stops": []
+}
