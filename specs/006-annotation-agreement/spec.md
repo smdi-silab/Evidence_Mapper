@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24). **Reviewed-draft holdout amendment (FR-19 to FR-25, AC-23 to AC-30) proposed 2026-12-10 (ADR 0024), awaiting approval**
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24). **Reviewed-draft holdout amendment (FR-19 to FR-25, AC-23 to AC-30) approved by the lead 2026-12-10 (ADR 0024), with open questions 11 to 13 answered as recommended**
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement
@@ -151,7 +151,7 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - **Refused on holdout sets:** `agree1`, `adjudicate`, `groups-signoff` and `pairs` (pairs waits for the pool spec, see Non-goals).
 - **FR-18: Privacy and who runs holdout commands.** Every rule in Non-functional requirements applies. Committed holdout files hold IDs, hashes, counts, hours and dates, never text or labels beyond counts by kind. The holdout annotator runs every holdout command. Claude Code doesn't read files under `data/work/annotation/<freeze-id>.holdout/` or `data/annotations/holdout/` (AM-06, CLAUDE.md). `docs/annotation-setup.md` says so, and adds a separate Label Studio project for the holdout.
 
-### Reviewed-draft holdout amendment (proposed 2026-12-10, ADR 0024; awaiting the lead's approval)
+### Reviewed-draft holdout amendment (approved 2026-12-10, ADR 0024)
 ADR 0024 replaces the lead's own labeling with drafts by Claude Code that the lead reviews item by item. FR-19 to FR-25 add that path. FR-12, FR-13, FR-15 and FR-16 still apply. FR-14, FR-17 and FR-18 change as stated below.
 
 - **FR-19: Drafts.** Claude Code drafts each batch's pass 1 as a Label Studio-format file and imports it with the existing import (FR-3) under the annotator name `claude-draft`. One draft file holds every batch so far and is imported with `--replace`, as a whole-project export is today.
@@ -237,7 +237,7 @@ ADR 0024 replaces the lead's own labeling with drafts by Claude Code that the le
   - the agreement report.
 
 ## Open questions
-Questions 1 to 6 answered by the lead on 2026-12-03, and 7 to 10 on 2026-12-08: every recommendation accepted.
+Questions 1 to 6 answered by the lead on 2026-12-03, 7 to 10 on 2026-12-08, and 11 to 13 on 2026-12-10: every recommendation accepted.
 - [x] **1. One Label Studio per annotator, or one shared instance?** *Recommendation:* one per annotator, each on their own machine, importing the same task file, with the exports merged by annotator name. A shared instance means hosting a server, and that is out of scope.
 - [x] **2. Issue list v0 (TX-05). It's a prerequisite, and it doesn't exist yet.**
   - Pass 1 needs it for `issue_primary`, and passes 2 and 3 need it for grouping.
@@ -259,9 +259,9 @@ Questions 1 to 6 answered by the lead on 2026-12-03, and 7 to 10 on 2026-12-08: 
 - [x] **9. Flagged pairs (design v1 §5.3 item 5, stratum S1).** Pass 1 has no way to flag a pair. Label Studio relations can't cross tasks, and occurrence IDs don't exist until import. *Recommendation:* add a per-occurrence `flag` choice ("relates to another comment") to the pass 1 configuration now, before the first holdout read, as a reminder. During pass 2, the annotator turns each flag into group-ID pairs in a gitignored flags file with a committed hash, which the pool spec reads. The configuration change adds a field and changes no existing one; the dev records don't have it, which is fine because dev pairs don't use it.
 - [x] **10. Who builds the review page for pass 2?** *Recommendation:* the existing groups page (FR-6), run by the annotator. The positive review at the end of pass 3 belongs to the pool spec.
 
-- [ ] **11. A local server, or a page that downloads a file?** *Recommendation:* a small server on 127.0.0.1 that saves each click. A static page would make the lead download a file and move it into place after every session, the kind of step that went wrong in batch 1.
-- [ ] **12. What does Disagree do when the lead gives no note?** *Recommendation:* drop the item and don't redraft it. The lead rejected it, and guessing a replacement would put Claude's judgment back in.
-- [ ] **13. Partial disagreement** (the item is right but, say, its issue is wrong). *Recommendation:* answer Disagree with a note. Claude Code redrafts and the item comes back for review. There is no per-field editing on the page, to keep it simple.
+- [x] **11. A local server, or a page that downloads a file?** *Recommendation:* a small server on 127.0.0.1 that saves each click. A static page would make the lead download a file and move it into place after every session, the kind of step that went wrong in batch 1.
+- [x] **12. What does Disagree do when the lead gives no note?** *Recommendation:* drop the item and don't redraft it. The lead rejected it, and guessing a replacement would put Claude's judgment back in.
+- [x] **13. Partial disagreement** (the item is right but, say, its issue is wrong). *Recommendation:* answer Disagree with a note. Claude Code redrafts and the item comes back for review. There is no per-field editing on the page, to keep it simple.
 
 ## Related
 - Holdout amendment: experiment design v1 §3.2, §3.3, §4 (step 6, self-check, stopping points), §9; ADRs 0019, 0021, 0022; register AM-03, AM-06, A-05.
