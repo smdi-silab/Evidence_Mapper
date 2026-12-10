@@ -15,11 +15,17 @@ wrong for every gold label (never as `UNRELATED`).
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from evidence_mapper.classification import scope_check
 from evidence_mapper.classification.schemas import PairLabelOutput
-from evidence_mapper.models.client import CallRecord, DataBlock, ModelClient, ModelRequest
+from evidence_mapper.models.client import (
+    AttemptNote,
+    CallRecord,
+    DataBlock,
+    ModelClient,
+    ModelRequest,
+)
 from evidence_mapper.models.items import StatementItem, View, render_item
 from evidence_mapper.models.prompts import Prompt
 
@@ -65,6 +71,7 @@ class PairResult:
     checked: PairLabelOutput | None  # after C's scope check (same as raw when not applied)
     downgraded_by: tuple[str, ...] = ()
     called: bool = True
+    attempt_notes: list[AttemptNote] = field(default_factory=list)  # no text
 
 
 @dataclass
@@ -100,13 +107,14 @@ def classify(
         records.append(result.record)
         after_call(result.record)
         raw = result.output
+        notes = list(result.attempt_notes)
         if raw is None:
             failed += 1
-            out.append(PairResult(p.pair_id, None, None))
+            out.append(PairResult(p.pair_id, None, None, attempt_notes=notes))
             continue
         checked, fields = (
             scope_check.check(raw, p.a.scope, p.b.scope) if apply_scope_check else (raw, [])
         )
         downgraded += bool(fields)
-        out.append(PairResult(p.pair_id, raw, checked, tuple(fields)))
+        out.append(PairResult(p.pair_id, raw, checked, tuple(fields), attempt_notes=notes))
     return ClassifyResult(out, records, failed, not_called, downgraded)

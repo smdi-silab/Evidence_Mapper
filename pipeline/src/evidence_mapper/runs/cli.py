@@ -53,6 +53,7 @@ if TYPE_CHECKING:
     from evidence_mapper.retrieval.embed import Embedder, EmbedderInfo
     from evidence_mapper.runs.baseline import DevContext
     from evidence_mapper.runs.canon import CanonInputs
+    from evidence_mapper.runs.pairs import PairsInputs
 
 run_app = typer.Typer(
     help="Dev runs for spec 007: estimates, model runs, scoring, selection and freeze.",
@@ -112,7 +113,7 @@ def gate_budget(
 @run_app.command("estimate")
 def estimate_command(
     ctx: typer.Context,
-    stage: Annotated[str, typer.Argument(help="Stage to estimate: e1, w or q.")],
+    stage: Annotated[str, typer.Argument(help="Stage to estimate: e1, w, q or pairs.")],
     split_id: SplitArg,
     comment_ids: IdsArg = None,
     sets: SetsOption = None,
@@ -127,15 +128,25 @@ def estimate_command(
     m: Annotated[
         int | None, typer.Option("--m", help="q: candidate pairs per item (default: R6's choice).")
     ] = None,
+    version: Annotated[
+        int, typer.Option("--version", min=1, help="pairs: the P1 and P2 version.")
+    ] = 1,
 ) -> None:
     """Print the FR-4 estimate for a planned run. Calls no model. With --phase and
     --budget-usd, also says whether the run would pass the budget gate. w and q run on the
-    gold occurrences of one --set (default dev30); q needs the embed extra."""
+    gold occurrences of one --set (default dev30); q needs the embed extra. pairs is P1 and
+    P2 of one --version on the set's labeled group pairs and the challenge set."""
     settings: Settings = ctx.obj
-    if stage not in ("e1", "w", "q"):
-        raise _fail(f"No estimate for stage {stage!r} (e1, w or q)")
+    if stage not in ("e1", "w", "q", "pairs"):
+        raise _fail(f"No estimate for stage {stage!r} (e1, w, q or pairs)")
     if not models:
         raise _fail("Name at least one --model")
+    if stage == "pairs":
+        names = sets or ["dev30"]
+        if len(names) != 1:
+            raise _fail("a pairs estimate takes one --set")
+        _estimate_pairs(settings, split_id, names[0], models, version, phase, budget_usd)
+        return
     if stage in ("w", "q"):
         _estimate_canon(settings, stage, split_id, sets, models, prompt_id, m, phase, budget_usd)
         return
@@ -752,3 +763,163 @@ def canon_command(
     for line in summary_lines(data_dir, r.run_id, r.report_hashes):
         typer.echo(line)
     typer.echo(f"measured total: ${r.measured_usd} of ${budget_usd} approved")
+
+
+@dataclass
+class PairsPlan:
+    inp: PairsInputs
+    prompts: list[Prompt]  # P1 then P2, same version
+    prices: PriceFile
+    caps: dict[tuple[str, str], int]  # (stage, model) -> cap
+    estimate: cost_mod.Estimate
+
+
+def _pairs_plan(
+    settings: Settings,
+    context: DevContext,
+    set_name: str,
+    models: list[str],
+    version: int,
+    pair_target: str,
+) -> PairsPlan:
+    """Inputs, caps and estimate for P1 and P2 of one version. Calls no model."""
+    from evidence_mapper.runs import pairs as pairs_mod
+
+    data_dir = settings.data_dir
+    prompts = [load_prompt(f"{stage}@v{version}") for stage in pairs_mod.STAGES]
+    challenge = challenge_mod.load_challenge(data_dir, context.freeze, context.index, [set_name])
+    inp = pairs_mod.pairs_inputs(context, challenge, pair_target)
+    prices = load_prices(runs_manifest_dir(data_dir) / PRICE_FILE)
+    limits = load_limits(runs_manifest_dir(data_dir) / LIMITS_FILE)
+    caps = {(p.name, model): limits.cap(p.name, model) for p in prompts for model in models}
+    planned = {
+        model: [
+            call
+            for p in prompts
+            for call in pairs_mod.plan_prompt(inp, p, model, caps[(p.name, model)])
+        ]
+        for model in models
+    }
+    est = cost_mod.estimate(planned, prices, pairs_mod.assumptions())
+    return PairsPlan(inp, prompts, prices, caps, est)
+
+
+def _pairs_header(plan: PairsPlan) -> str:
+    return (
+        f"dev pairs: {len(plan.inp.dev)}  challenge cases: {len(plan.inp.cases)} "
+        f"({plan.inp.challenge.id} {plan.inp.challenge.sha256[:12]})  pass 3 target: "
+        f"{plan.inp.target}  prompts: "
+        + ", ".join(f"{p.prompt_id} ({p.sha256[:12]})" for p in plan.prompts)
+        + f"  price file: {plan.prices.version} ({plan.prices.sha256[:12]})"
+    )
+
+
+def _estimate_pairs(
+    settings: Settings,
+    split_id: str,
+    set_name: str,
+    models: list[str],
+    version: int,
+    phase: str | None,
+    budget_usd: Decimal | None,
+) -> None:
+    from evidence_mapper.runs.pairs import DEFAULT_TARGET
+
+    try:
+        context = _baseline_context(settings.data_dir, split_id, set_name)
+        plan = _pairs_plan(settings, context, set_name, models, version, DEFAULT_TARGET)
+    except (AnnotateError, DesignRefusal) as err:  # includes the challenge set's errors
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, PromptError, PriceError, LimitsError) as err:
+        raise _fail(err) from None
+    typer.echo(_pairs_header(plan))
+    typer.echo(cost_mod.format_estimate(plan.estimate))
+    if phase is not None or budget_usd is not None:
+        try:
+            gate_budget(settings.data_dir, plan.estimate, phase, budget_usd)
+        except (cost_mod.BudgetRefusal, PriceError) as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo(f"within budget: ${plan.estimate.total_usd} <= ${budget_usd} (phase {phase})")
+
+
+@run_app.command("pairs")
+def pairs_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    model: Annotated[str, typer.Option("--model", help="The R1-chosen Bedrock model ID.")],
+    set_name: Annotated[str, typer.Option("--set", help="Dev set with gold targets.")] = "dev30",
+    version: Annotated[int, typer.Option("--version", min=1, help="P1 and P2 version.")] = 1,
+    pair_target: Annotated[
+        str, typer.Option("--pair-target", help="The pass 3 label set to score on.")
+    ] = "adjudicated",
+    phase: Annotated[str, typer.Option("--phase", help="Budget phase.")] = "phase5",
+    budget_usd: BudgetOption = None,
+    format_only: Annotated[
+        bool, typer.Option("--format-only", help="R2: this revision changes format only.")
+    ] = False,
+) -> None:
+    """P1 and P2 of one version on the dev set's labeled group pairs and the challenge set
+    (T25). Calls Bedrock.
+
+    Dev guard, design check, the R1 model and the budget gate first; no call if any fails.
+    P1 then P2, one run each, sharing the approved budget. The terminal shows run IDs, calls,
+    tokens and cost; labels and scores go to data/work/. Apply R2 to P2's runs with
+    `run select R2 --subject p2`."""
+    from evidence_mapper.runs import canon as canon_mod
+    from evidence_mapper.runs import e1 as e1_mod
+    from evidence_mapper.runs import pairs as pairs_mod
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    if phase != pairs_mod.PHASE:
+        raise _fail(f"--phase must be {pairs_mod.PHASE}")
+    try:
+        context = _baseline_context(data_dir, split_id, set_name)
+        canon_mod.check_model(data_dir, model)
+        plan = _pairs_plan(settings, context, set_name, [model], version, pair_target)
+    except (AnnotateError, DesignRefusal, canon_mod.CanonRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, PromptError, PriceError, LimitsError) as err:
+        raise _fail(err) from None
+    est = plan.estimate
+    typer.echo(_pairs_header(plan) + f"  phase: {phase}")
+    typer.echo(cost_mod.format_estimate(est))
+    try:
+        gate_budget(data_dir, est, phase, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    assert budget_usd is not None
+    typer.echo(f"within budget: ${est.total_usd} <= ${budget_usd} (phase {phase})")
+    try:
+        adapter = _model_adapter(settings)
+    except CredentialsRefusal as err:
+        raise _fail(err, REFUSED) from None
+    from evidence_mapper.split.manifest import git_info
+
+    git = git_info()  # once, before any manifest of this invocation is written
+    spend = e1_mod.Spend(budget_usd=budget_usd, prices=plan.prices)
+    by_stage = {line.stage: line.cost_usd for line in est.lines}
+    total = Decimal(0)
+    for prompt in plan.prompts:
+        r = pairs_mod.run_prompt(
+            ctx=context,
+            adapter=adapter,
+            model_id=model,
+            cap=plan.caps[(prompt.name, model)],
+            prompt=prompt,
+            prices=plan.prices,
+            spend=spend,
+            estimated_usd=by_stage[prompt.name],
+            inp=plan.inp,
+            format_only=format_only,
+            git=git,
+        )
+        total += r.measured_usd
+        typer.echo(
+            f"{r.stage:<4} {r.model_id:<26} calls={len(r.records)} not_called={r.not_called} "
+            f"in={sum(x.input_tokens for x in r.records)} "
+            f"out={sum(x.output_tokens for x in r.records)} cost=${r.measured_usd} run={r.run_id}"
+        )
+        for line in summary_lines(data_dir, r.run_id, r.report_hashes):
+            typer.echo(line)
+    typer.echo(f"measured total: ${total} of ${budget_usd} approved")
