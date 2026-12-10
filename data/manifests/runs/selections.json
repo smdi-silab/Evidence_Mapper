@@ -604,5 +604,21 @@
     "rule": "R7",
     "selection_id": "sel-013-r7",
     "subject": "retrieval K"
+  },
+  {
+    "choice": "p2@v1",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "p2@v1",
+    "notes": [
+      "budget-limited: the lead stopped T25 with P1 v1 and P2 v1 final (2026-12-10): no revision can be kept under R2 as written. The deciding metric fails R0's evidence test on dev30 (one comment holds 69% of 398 pairs), and P2 v1's schema validity is 427/429, so a format-only revision can't raise it by 1 point; R2 would have allowed v2"
+    ],
+    "options": [],
+    "outcome": "budget_limited",
+    "recorded_at": "2026-12-10T00:20:07.287606+00:00",
+    "report_sha256": "40ef034f6a4110e45dbc1e7119f15b7b2b931e81533d0bdef02bfbc9735479a8",
+    "rule": "R2",
+    "selection_id": "sel-014-r2",
+    "subject": "p2"
   }
 ]
