@@ -1,0 +1,135 @@
+{
+  "calls": {
+    "attempts": 431,
+    "calls": 429,
+    "errors": {},
+    "input_tokens": 1470337,
+    "latency_ms_total": 249242,
+    "output_tokens": 12174,
+    "retries": 2,
+    "schema_valid": 429
+  },
+  "code": {
+    "commit": "c88027bb85e8b94b6ba873c46be498befc6b8785",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "1.20",
+    "estimated_usd": "0.2820",
+    "measured_usd": "0.2279",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "challenge_cases": 29,
+    "dev_pairs": 400,
+    "failed_calls": 0,
+    "infrastructure_errors": 0,
+    "not_called": 0,
+    "scope_downgraded": 0
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": {
+      "id": "challenge.v1",
+      "sha256": "6b9c60cc046db91a94342e267ca4d71f813fe04feec4073a83e0c5365e528611"
+    },
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0436",
+      "EPA-HQ-OW-2023-0222-0579",
+      "EPA-HQ-OW-2023-0222-0533",
+      "EPA-HQ-OW-2023-0222-0650",
+      "EPA-HQ-OW-2023-0222-0601",
+      "EPA-HQ-OW-2023-0222-0381",
+      "EPA-HQ-OW-2023-0222-0477",
+      "EPA-HQ-OW-2023-0222-0397",
+      "EPA-HQ-OW-2023-0222-0288",
+      "EPA-HQ-OW-2023-0222-0637",
+      "EPA-HQ-OW-2023-0222-0684",
+      "EPA-HQ-OW-2023-0222-0521",
+      "EPA-HQ-OW-2023-0222-0609",
+      "EPA-HQ-OW-2023-0222-0329",
+      "EPA-HQ-OW-2023-0222-0585",
+      "EPA-HQ-OW-2023-0222-0704",
+      "EPA-HQ-OW-2023-0222-0425",
+      "EPA-HQ-OW-2023-0222-0616",
+      "EPA-HQ-OW-2023-0222-0623",
+      "EPA-HQ-OW-2023-0222-0680",
+      "EPA-HQ-OW-2023-0222-0621",
+      "EPA-HQ-OW-2023-0222-0338",
+      "EPA-HQ-OW-2023-0222-0632",
+      "EPA-HQ-OW-2023-0222-0410",
+      "EPA-HQ-OW-2023-0222-0567",
+      "EPA-HQ-OW-2023-0222-0527",
+      "EPA-HQ-OW-2023-0222-0544",
+      "EPA-HQ-OW-2023-0222-0545",
+      "EPA-HQ-OW-2023-0222-0313",
+      "EPA-HQ-OW-2023-0222-0412"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.dev30",
+        "sha256": "0d8bfd72237dac871e26f3c8bcada957752f06c8160f841fdfa2cf61adc2d5c6"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "P1 on dev labeled group pairs and the challenge set (phase5); max output tokens 1024 (R8a); pass 3 target adjudicated",
+  "phase": "phase5",
+  "prompts": [
+    {
+      "id": "p1@v1",
+      "sha256": "0e6841ffc4df915b5fd2a299b82ce5810d570e3f9f91df68efe659046704f33c"
+    }
+  ],
+  "reports": {
+    "report.json": "ad6b0194119f5f858e7b0ca1b2ad098ba175da4458bfa30fce2b947cb4426bba",
+    "report.md": "753c817298f854fd28a854f06c87115af1b4be487fd68945286dea5205092429"
+  },
+  "run_id": "run-20261210T001114Z-pairs-qwen3-32b-v1-0-p1-v1",
+  "seeds": {},
+  "stage": "p1",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-10T00:15:24.329609+00:00",
+    "started_at": "2026-12-10T00:11:14.780365+00:00",
+    "wall_ms": 249599
+  },
+  "variant": "B",
+  "versions": {
+    "items_view": "p1",
+    "pairs": "pairs-v1",
+    "pass3_target": "adjudicated"
+  }
+}
