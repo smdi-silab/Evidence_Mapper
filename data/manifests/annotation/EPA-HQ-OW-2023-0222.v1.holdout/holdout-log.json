@@ -4,14 +4,30 @@
       "batch": 1,
       "claims": 42,
       "first_order": 1,
-      "history": [],
-      "hours": 2.0,
+      "history": [
+        {
+          "hours": 2.0,
+          "logged_at": "2026-12-10T18:58:52+00:00"
+        }
+      ],
+      "hours": 0.025,
       "last_order": 10,
-      "lead_time_seconds": 4439.988,
-      "lead_time_tasks": 10,
-      "logged_at": "2026-12-10T18:58:52+00:00",
+      "lead_time_seconds": 0.0,
+      "lead_time_tasks": 0,
+      "logged_at": "2026-12-10T23:22:09+00:00",
+      "note": "Lead's review time, about 90 seconds; lead describes it as a quick pass, not a close read",
       "page_equivalents": 12.583,
-      "recommendations": 22
+      "recommendations": 23,
+      "review": {
+        "agree": 65,
+        "disagree": 0,
+        "drafted": 65,
+        "missed_notes": 0,
+        "not_sure": 0,
+        "redrafted": 0,
+        "review_sha256": "3ef13cb5292fa9dec7a95e0d6eb1d9b4eda65281569de712c798338b34f0a271",
+        "unreviewed": 0
+      }
     },
     {
       "batch": 2,
