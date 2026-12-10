@@ -61,6 +61,15 @@
       "at": "ceiling",
       "clusters": 100,
       "recorded_at": "2026-12-10T23:26:11+00:00"
+    },
+    {
+      "adr": "0025",
+      "at": "adopted",
+      "clusters": 20,
+      "recorded_at": "2026-12-10T23:42:53+00:00",
+      "withdrawn_batches": [
+        3
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@ Spec 006 FR-16; experiment design v1 §4. Hours are as the annotator logged them
 - **Rubric:** v1.1, SHA-256 `252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615`
 - **Issue list:** v1, SHA-256 `1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1`
 - **Built:** 20 clusters in 2 batches
-- **Stop:** not recorded yet
+- **Stop:** adopted (20 clusters), recorded 2026-12-10T23:42:53+00:00
 
 ## Pass 1 by batch
 

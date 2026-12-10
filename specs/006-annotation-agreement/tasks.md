@@ -57,4 +57,4 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 ### Early stop amendment (FR-26, AC-31; ADR 0025, approved 2026-12-10)
 - [x] **T35:** Withdrawn batches in the task manifest and the active view; `adopted` stop with `--adr`; `stop` withdraws batches past it (covers FR-26, AC-31)
 - [x] **T36:** Docs: ADR 0025, register, CLAUDE.md, `docs/annotation-setup.md` §7, spec status
-- [ ] **T37 (operational):** record the early stop at 20 on the holdout (withdraws batch 3), take batch 3 out of the draft, re-import, confirm the adoption matches, and commit
+- [x] **T37 (operational, done 2026-12-10):** record the early stop at 20 on the holdout (withdraws batch 3), take batch 3 out of the draft, re-import, confirm the adoption matches, and commit
