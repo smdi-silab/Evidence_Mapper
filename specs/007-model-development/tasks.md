@@ -96,7 +96,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
   - **Done 2026-12-10: the lead stopped T25** with **P1 v1 and P2 v1 final**. Recorded as sel-014-r2, outcome `budget_limited`, choice p2@v1 (R2 would have allowed v2; none could be kept). T25 spent $0.4905; phase phase5 $2.6197 of $14.
 
 ### Phase 6: freeze and pilot check
-- [ ] **T26 [approval]:** `run freeze`; the lead approves and the commit is the step 5 freeze (covers FR-15)
+- [x] **T26 [approval]:** `run freeze`; the lead approves and the commit is the step 5 freeze (covers FR-15)
 - [ ] **T27 [budget]:** `run pilot-check` on the 23 task 10 comments; report without retuning (covers FR-16, AC-11)
 - [ ] **T28:** Docs: CLAUDE.md commands, `docs/architecture.md`, register MI-01 Decided with the chosen model
 
