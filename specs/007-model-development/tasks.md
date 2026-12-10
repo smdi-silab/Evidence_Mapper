@@ -97,7 +97,7 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 
 ### Phase 6: freeze and pilot check
 - [x] **T26 [approval]:** `run freeze`; the lead approves and the commit is the step 5 freeze (covers FR-15)
-- [ ] **T27 [budget]:** `run pilot-check` on the 23 task 10 comments; report without retuning (covers FR-16, AC-11)
+- [x] **T27 [budget]:** `run pilot-check` on the 23 task 10 comments; report without retuning (covers FR-16, AC-11)
 - [ ] **T28:** Docs: CLAUDE.md commands, `docs/architecture.md`, register MI-01 Decided with the chosen model
 
 ## Definition of done

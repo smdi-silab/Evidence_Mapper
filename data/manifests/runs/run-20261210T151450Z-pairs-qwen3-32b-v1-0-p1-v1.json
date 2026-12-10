@@ -1,0 +1,139 @@
+{
+  "calls": {
+    "attempts": 457,
+    "calls": 456,
+    "errors": {},
+    "input_tokens": 1555909,
+    "latency_ms_total": 244726,
+    "output_tokens": 12712,
+    "retries": 1,
+    "schema_valid": 456
+  },
+  "code": {
+    "commit": "531bd19559f25c345b90902acec848bc9e755857",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "1.00",
+    "estimated_usd": "0.2994",
+    "measured_usd": "0.2410",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "challenge_cases": 0,
+    "dev_pairs": 456,
+    "failed_calls": 0,
+    "infrastructure_errors": 0,
+    "not_called": 0,
+    "scope_downgraded": 0
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0589",
+      "EPA-HQ-OW-2023-0222-0519",
+      "EPA-HQ-OW-2023-0222-0362",
+      "EPA-HQ-OW-2023-0222-0337",
+      "EPA-HQ-OW-2023-0222-0378",
+      "EPA-HQ-OW-2023-0222-0341",
+      "EPA-HQ-OW-2023-0222-0284",
+      "EPA-HQ-OW-2023-0222-0689",
+      "EPA-HQ-OW-2023-0222-0606",
+      "EPA-HQ-OW-2023-0222-0625",
+      "EPA-HQ-OW-2023-0222-0714",
+      "EPA-HQ-OW-2023-0222-0610",
+      "EPA-HQ-OW-2023-0222-0644",
+      "EPA-HQ-OW-2023-0222-0659",
+      "EPA-HQ-OW-2023-0222-0511",
+      "EPA-HQ-OW-2023-0222-0614",
+      "EPA-HQ-OW-2023-0222-0638",
+      "EPA-HQ-OW-2023-0222-0685",
+      "EPA-HQ-OW-2023-0222-0441",
+      "EPA-HQ-OW-2023-0222-0591",
+      "EPA-HQ-OW-2023-0222-0663",
+      "EPA-HQ-OW-2023-0222-0467",
+      "EPA-HQ-OW-2023-0222-0364"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10",
+        "sha256": "ad2135ed46315bec88df2ed424585e257caf7d9ac678a95104b94fc22c230f73"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10b",
+        "sha256": "4e28af52be8dbf7dbd4c506e5b558f1d095a6bf94c7de5f976ff55c07c4f9fec"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10c",
+        "sha256": "e1b38c1e2167811c4ce6e1bd8661d95f4240137be5cbc1d1452c3275b7a585e0"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10d",
+        "sha256": "e86d45a838b8f24091cc60aabfed19cdcbfb5f5b57b129f35e1c1bbb3b7fc096"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "P1 on dev labeled group pairs (pilot); max output tokens 1024 (R8a); pass 3 target agreed:claude-opus+claude-sonnet",
+  "phase": "pilot",
+  "prompts": [
+    {
+      "id": "p1@v1",
+      "sha256": "0e6841ffc4df915b5fd2a299b82ce5810d570e3f9f91df68efe659046704f33c"
+    }
+  ],
+  "reports": {
+    "report.json": "cdf721482f5cdd15895a7a10161ad1238f645ccc08730b91bcc482a6f6130e08",
+    "report.md": "25484f3080a85604e38e12b5be0242503c928e0bd99adfbb3e70ddece3499958"
+  },
+  "run_id": "run-20261210T151450Z-pairs-qwen3-32b-v1-0-p1-v1",
+  "seeds": {},
+  "stage": "p1",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-10T15:18:55.678886+00:00",
+    "started_at": "2026-12-10T15:14:50.717015+00:00",
+    "wall_ms": 245006
+  },
+  "variant": "B",
+  "versions": {
+    "frozen_config": "step5",
+    "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f",
+    "items_view": "p1",
+    "pairs": "pairs-v1",
+    "pass3_target": "agreed:claude-opus+claude-sonnet"
+  }
+}
