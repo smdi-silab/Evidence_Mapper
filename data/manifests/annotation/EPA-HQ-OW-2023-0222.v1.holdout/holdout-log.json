@@ -12,6 +12,30 @@
       "logged_at": "2026-12-10T18:58:52+00:00",
       "page_equivalents": 12.583,
       "recommendations": 22
+    },
+    {
+      "batch": 2,
+      "claims": 211,
+      "first_order": 11,
+      "history": [],
+      "hours": 0.025,
+      "last_order": 20,
+      "lead_time_seconds": 0.0,
+      "lead_time_tasks": 0,
+      "logged_at": "2026-12-10T23:12:01+00:00",
+      "note": "Lead's review time, about 90 seconds; lead describes it as a quick pass, not a close read",
+      "page_equivalents": 34.865,
+      "recommendations": 72,
+      "review": {
+        "agree": 283,
+        "disagree": 0,
+        "drafted": 283,
+        "missed_notes": 0,
+        "not_sure": 0,
+        "redrafted": 0,
+        "review_sha256": "6e8fbcc9c69e83f1786a6bf47ece7d6ede30804dfef803324a8a52513311af02",
+        "unreviewed": 0
+      }
     }
   ],
   "files": {},
