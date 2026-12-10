@@ -467,7 +467,11 @@ def test_ac18_unresolved_flag_refused(
     )
     groups_mod.write_flags(env.data_dir, ff)
     r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
-    assert r.exit_code == 0, r.output  # no multi-member groups, flag resolved
+    assert r.exit_code != 0 and "needs a decision" in r.output  # FR-24: the pair is reviewed
+    pair = groups_mod.FlagPair(a=str(own), b=str(other), decision="kept", reason="Related.")
+    groups_mod.write_flags(env.data_dir, ff.model_copy(update={"pairs": [pair]}))
+    r = hf.cli("groups-review", env.set_id, "--reviewer", "lead")
+    assert r.exit_code == 0, r.output  # no multi-member groups, flag resolved and reviewed
 
 
 def test_ac18_dev_signoff_still_refuses_proposer(ann_env: object, tmp_path: Path) -> None:

@@ -530,4 +530,10 @@ def adoption_current(data_dir: Path, set_id: str) -> bool:
     if not sp.is_file():
         return False
     summary = json.loads(sp.read_text(encoding="utf-8"))
-    return summary["raw_sha256"] == raw_hashes(data_dir, set_id, [summary["annotator"]])
+    if summary["raw_sha256"] != raw_hashes(data_dir, set_id, [summary["annotator"]]):
+        return False
+    if summary.get("source") == "reviewed":  # FR-22: the reviews are as adopted, too
+        from evidence_mapper.annotate.review import reviews_current  # import cycle
+
+        return reviews_current(data_dir, set_id, summary)
+    return True

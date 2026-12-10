@@ -28,7 +28,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, SerializerFunctionWrapHandler, ValidationError, model_serializer
 
 from evidence_mapper.annotate import config as c
 from evidence_mapper.annotate.inputs import (
@@ -566,9 +566,24 @@ class ImportEntry(BaseModel):
     timing: list[dict[str, Any]]
 
 
+class RetiredImport(ImportEntry):
+    """An import taken out of use (FR-19): its hashes and counts stay in the committed log."""
+
+    retired_at: str
+    reason: str
+
+
 class ImportManifest(BaseModel):
     set_id: str
     imports: dict[str, ImportEntry] = {}
+    retired: list[RetiredImport] = []
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_retired(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if not data.get("retired"):
+            data.pop("retired", None)  # dev manifests keep their bytes
+        return data
 
 
 def import_manifest_path(data_dir: Path, set_id: str) -> Path:
@@ -632,3 +647,29 @@ def write_import(
         encoding="utf-8",
     )
     return [*paths.values(), mpath]
+
+
+def retire_import(
+    data_dir: Path, set_id: str, annotator: str, reason: str, *, locked: bool, now: str
+) -> Path:
+    """Holdout (FR-19): take one annotator's pass 1 import out of use. Its local raw files are
+    removed; its manifest entry moves to `retired`, so its hashes and counts stay committed.
+    Refused once pass 2 has started (`locked`)."""
+    if not is_holdout(set_id):
+        raise AnnotateError(f"`annotate retire-import` is for the holdout set only; {set_id} isn't")
+    if locked:
+        raise AnnotateError(f"Pass 2 has started for {set_id}: imports are locked")
+    manifest = load_import_manifest(data_dir, set_id)
+    key = f"{annotator}.pass1"
+    entry = manifest.imports.pop(key, None)
+    if entry is None:
+        raise AnnotateError(f"Set {set_id} has no pass 1 import from {annotator}")
+    for kind in RECORD_FILES:
+        raw_path(data_dir, set_id, annotator, 1, kind).unlink(missing_ok=True)
+    manifest.retired.append(RetiredImport(**entry.model_dump(), retired_at=now, reason=reason))
+    mpath = import_manifest_path(data_dir, set_id)
+    mpath.write_text(
+        json.dumps(manifest.model_dump(mode="json"), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return mpath

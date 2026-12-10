@@ -16,9 +16,9 @@ split orders, counts by kind, hours and dates, never text or labels beyond count
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
 from evidence_mapper.annotate.inputs import AnnotateError, manifests_dir
 from evidence_mapper.annotate.tasks import CHARS_PER_PAGE, Batch, TaskManifest
@@ -34,6 +34,19 @@ class HoursEntry(BaseModel):
     logged_at: str
 
 
+class ReviewCounts(BaseModel):
+    """Reviewed-draft holdout (FR-23): how the lead answered a batch's drafted items."""
+
+    drafted: int
+    agree: int
+    disagree: int
+    not_sure: int
+    unreviewed: int
+    missed_notes: int
+    redrafted: int
+    review_sha256: str | None
+
+
 class BatchLog(BaseModel):
     batch: int
     first_order: int
@@ -46,6 +59,16 @@ class BatchLog(BaseModel):
     lead_time_seconds: float
     lead_time_tasks: int
     history: list[HoursEntry] = []
+    review: ReviewCounts | None = None
+    note: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for key in ("review", "note"):
+            if data.get(key) is None:
+                data.pop(key, None)  # earlier entries keep their bytes
+        return data
 
 
 class StopRecord(BaseModel):
@@ -109,6 +132,8 @@ def log_batch(
     kinds: dict[str, tuple[int, int]],
     lead_times: dict[str, float | None],
     now: datetime | None = None,
+    review: ReviewCounts | None = None,
+    note: str | None = None,
 ) -> BatchLog:
     """Record (or re-record) a batch's hours. `kinds` maps each comment to its (claims,
     recommendations) count from the import; `lead_times` maps each imported comment to Label
@@ -134,6 +159,8 @@ def log_batch(
         recommendations=sum(kinds.get(cid, (0, 0))[1] for cid in batch.comment_ids),
         lead_time_seconds=round(sum(t for t in timed if t is not None), 3),
         lead_time_tasks=len(timed),
+        review=review,
+        note=note,
     )
     old = next((b for b in log.batches if b.batch == n), None)
     if old is not None:
