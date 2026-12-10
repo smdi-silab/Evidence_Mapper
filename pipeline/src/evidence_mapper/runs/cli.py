@@ -923,3 +923,111 @@ def pairs_command(
         for line in summary_lines(data_dir, r.run_id, r.report_hashes):
             typer.echo(line)
     typer.echo(f"measured total: ${total} of ${budget_usd} approved")
+
+
+@run_app.command("pilot-check")
+def pilot_check_command(
+    ctx: typer.Context,
+    name: Annotated[str, typer.Argument(help="Frozen configuration name, e.g. step5.")],
+    split_id: SplitArg,
+    budget_usd: BudgetOption = None,
+    estimate_only: Annotated[
+        bool, typer.Option("--estimate-only", help="Run every check and print the estimate only.")
+    ] = False,
+) -> None:
+    """FR-16: the frozen configuration, once, on the 23 task 10 pilot comments (T27). Calls
+    Bedrock unless --estimate-only.
+
+    In order, with no call if any fails: the frozen file holds and the configuration the code
+    would run matches it (AC-8, AC-11); the check hasn't run before; the dev guard on sets
+    task10 to task10d, none in dev30; the design check; every loaded file has its frozen hash;
+    the estimate and the budget gate (phase pilot). Then E1, P1 and P2 (plan amendment 7)
+    and a committed summary, pilot-<name>.json. The terminal shows run IDs, calls, tokens and
+    cost; scores go to data/work/. Never writes selections.json."""
+    from evidence_mapper.annotate.inputs import load_issue_list, rubric_info
+    from evidence_mapper.annotate.inputs import set_id as make_set_id
+    from evidence_mapper.config import REPO_ROOT
+    from evidence_mapper.runs import pilot
+    from evidence_mapper.runs.baseline import DevContext
+    from evidence_mapper.runs.dev_items import load_dev_gold
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    runs_dir = runs_manifest_dir(data_dir)
+    try:
+        limits = load_limits(runs_dir / LIMITS_FILE)
+        frozen = pilot.check_frozen(data_dir, name, limits, REPO_ROOT)
+        pilot.check_not_run(data_dir, name)
+        run = prepare_dev_run(data_dir, split_id, list(pilot.PILOT_SETS), None)
+        freeze_id = run.freeze.freeze_id
+        pilot.check_sets(data_dir, freeze_id)
+        design = check_design()
+        golds = [
+            load_dev_gold(data_dir, run.freeze, run.index, make_set_id(freeze_id, s))
+            for s in pilot.PILOT_SETS
+        ]
+        context = DevContext(
+            data_dir=data_dir,
+            freeze=run.freeze,
+            index=run.index,
+            selection=run.selection,
+            tasks=run.tasks,
+            gold=pilot.merge_gold(golds, make_set_id(freeze_id, "pilot")),
+            rubric=rubric_info(),
+            issues=load_issue_list(data_dir / "manifests" / "issues" / "issues.v1.json"),
+            design=design,
+        )
+        prompts = {s: load_prompt(frozen.draft.prompts[s].value) for s in pilot.STAGES}
+        prices = load_prices(runs_dir / PRICE_FILE)
+        pilot.check_used_files(
+            frozen,
+            {
+                **{f"prompt:{s}": p.sha256 for s, p in prompts.items()},
+                "prices": prices.sha256,
+                "output_limits": limits.sha256,
+                "issue_list": context.issues.sha256,
+                "rubric": context.rubric.sha256,
+            },
+        )
+        pairs = pilot.pilot_pairs(data_dir, golds)
+        p = pilot.plan(context, frozen, prompts, limits, pairs, prices)
+    except (freeze_mod.FreezeError, AnnotateError, DesignRefusal) as err:
+        raise _fail(err, REFUSED) from None
+    except (SplitInputError, PromptError, PriceError, LimitsError) as err:
+        raise _fail(err) from None
+    typer.echo(
+        f"frozen: {frozen.name}  model: {p.model_id}  comments: {len(run.selection.comment_ids)}"
+        f"  labeled pairs: {pairs.labeled} (agreed {len(pairs.inputs.dev)}, not called "
+        f"{pairs.disagreed})  prompts: "
+        + ", ".join(f"{x.prompt_id} ({x.sha256[:12]})" for x in prompts.values())
+        + f"  price file: {prices.version} ({prices.sha256[:12]})  phase: {pilot.PHASE}"
+    )
+    typer.echo(cost_mod.format_estimate(p.estimate))
+    if estimate_only and budget_usd is None:
+        return
+    try:
+        gate_budget(data_dir, p.estimate, pilot.PHASE, budget_usd)
+    except (cost_mod.BudgetRefusal, PriceError) as err:
+        raise _fail(err, REFUSED) from None
+    assert budget_usd is not None
+    typer.echo(f"within budget: ${p.estimate.total_usd} <= ${budget_usd} (phase {pilot.PHASE})")
+    if estimate_only:
+        return
+    try:
+        adapter = _model_adapter(settings)
+    except CredentialsRefusal as err:
+        raise _fail(err, REFUSED) from None
+    try:
+        out, summary, results = pilot.run(ctx=context, p=p, adapter=adapter, budget_usd=budget_usd)
+    except pilot.PilotRefusal as err:
+        raise _fail(err, REFUSED) from None
+    for r in results:
+        typer.echo(
+            f"{r.stage:<4} {p.model_id:<26} calls={r.calls} not_called={r.not_called} "
+            f"in={r.input_tokens} out={r.output_tokens} cost=${r.measured_usd} run={r.run_id}"
+        )
+        for line in summary_lines(data_dir, r.run_id, r.report_hashes):
+            typer.echo(line)
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
+    typer.echo(f"wrote {out} sha256 {sha[:12]}; complete: {summary.complete}")
+    typer.echo(f"measured total: ${summary.measured_usd} of ${budget_usd} approved")

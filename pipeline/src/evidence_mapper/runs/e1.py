@@ -90,6 +90,7 @@ STAGE = "e1"
 VARIANT = "BC"  # E1 is shared by variants B and C
 REASONING_EFFORT = "low"  # plan R1
 PHASES = ("r1", "e1-revisions")
+PILOT_PHASE = "pilot"  # FR-16: scored, never a rule option
 LONG_LETTERS = ("EPA-HQ-OW-2023-0222-0313", "EPA-HQ-OW-2023-0222-0338")
 SCHEMA_VALIDITY_MIN = 0.99
 EXACT_SPANS_MIN = 0.95
@@ -303,12 +304,18 @@ def run_model(
     estimated_usd: Decimal,
     format_only: bool = False,
     git: GitInfo | None = None,
+    extra_versions: dict[str, str] | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> E1RunResult:
     """`git` is taken once per invocation, before any call: models run in parallel, and a
-    manifest another model has already written would otherwise read as a dirty tree."""
-    if phase not in PHASES:
-        raise ValueError(f"E1 runs are in phase {' or '.join(PHASES)}, not {phase!r}")
+    manifest another model has already written would otherwise read as a dirty tree.
+
+    In the `pilot` phase (FR-16) the run is scored but its report holds no rule options.
+    `extra_versions` go into the manifest's versions (the pilot records its frozen file)."""
+    if phase not in (*PHASES, PILOT_PHASE):
+        raise ValueError(
+            f"E1 runs are in phase {' or '.join((*PHASES, PILOT_PHASE))}, not {phase!r}"
+        )
     started, t0 = now(), time.monotonic()
     client = ModelClient(adapter)
     results = call_chunks(client, ctx.tasks, model_id, prompt, cap, ctx.issues.choices(), spend)
@@ -387,6 +394,7 @@ def run_model(
             "chunk_max_chars": str(MAX_CHARS),
             "span_verifier": SPAN_VERIFIER_VERSION,
             "normalization": NORMALIZATION,
+            **(extra_versions or {}),
         },
         calls=call_stats(records),
         counts={
@@ -433,7 +441,7 @@ def run_model(
         ),
         "per_comment": [r.model_dump(mode="json") for r in per_comment],
     }
-    if complete:
+    if complete and phase != PILOT_PHASE:
         scores["selection"] = options(
             model_id, per_comment, validity, exact_rate, measured, format_only
         )

@@ -109,7 +109,7 @@ class PairsInputs:
     units: dict[str, int]  # comment ID -> macro-label gold pairs it touches
     n_macro: int  # gold pairs carrying a macro label
     target: str
-    challenge: Hashed
+    challenge: Hashed | None  # None: no challenge set (the pilot check, FR-16)
 
     @property
     def all(self) -> list[pair_prompt.PairInput]:
@@ -267,8 +267,12 @@ def run_prompt(
     inp: PairsInputs,
     format_only: bool = False,
     git: GitInfo | None = None,
+    phase: str = PHASE,
+    extra_versions: dict[str, str] | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PairsRunResult:
+    """One pair prompt over `inp`. In any phase but `phase5` (the pilot check, FR-16) the run
+    is scored but its report holds no rule options."""
     stage = pair_prompt.view_of(prompt)
     started, t0 = now(), time.monotonic()
     hooks = Hooks(spend, model_id)
@@ -312,11 +316,12 @@ def run_prompt(
     validity = sum(1 for r in c.records if r.schema_valid) / len(c.records) if c.records else 1.0
     git = git or git_info()
     versions = {"items_view": stage, "pairs": PAIRS_VERSION, "pass3_target": inp.target}
+    versions.update(extra_versions or {})
     if stage == "p2":
         versions["scope_check"] = scope_check.SCOPE_CHECK_VERSION
     manifest = RunManifest(
         run_id=run_id,
-        phase=PHASE,
+        phase=phase,
         stage=stage,
         variant=VARIANTS[stage],
         inputs=inputs_for(
@@ -360,8 +365,9 @@ def run_prompt(
             wall_ms=int(round((time.monotonic() - t0) * 1000)),
         ),
         notes=(
-            f"{stage.upper()} on dev labeled group pairs and the challenge set ({PHASE}); max "
-            f"output tokens {cap} (R8a); pass 3 target {inp.target}"
+            f"{stage.upper()} on dev labeled group pairs"
+            + (" and the challenge set" if inp.cases else "")
+            + f" ({phase}); max output tokens {cap} (R8a); pass 3 target {inp.target}"
             + (
                 ""
                 if complete
@@ -379,7 +385,7 @@ def run_prompt(
     }
     if stage == "p2":
         scores["checked"] = score(inp, c.results, checked=True)
-    if complete:
+    if complete and phase == PHASE:
         scores["selection"] = options(prompt, inp, raw, validity, measured, format_only)
     hashes = write_report(ctx.data_dir, run_id, "report", scores)
     attach_reports(ctx.data_dir, run_id, hashes)
