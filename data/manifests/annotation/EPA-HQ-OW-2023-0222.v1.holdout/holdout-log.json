@@ -56,5 +56,11 @@
   ],
   "files": {},
   "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
-  "stops": []
+  "stops": [
+    {
+      "at": "ceiling",
+      "clusters": 100,
+      "recorded_at": "2026-12-10T23:26:11+00:00"
+    }
+  ]
 }
