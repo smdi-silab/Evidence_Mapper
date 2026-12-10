@@ -1,6 +1,6 @@
 # ADR 0009: Pydantic models as the schema source of truth
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, by the lead, with spec 007 open question 1)
 - **Date:** 2026-11-24
 - **Register:** TX-06
 

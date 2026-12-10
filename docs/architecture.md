@@ -14,7 +14,7 @@ Package skeleton (spec 001):
 - `evidence_mapper/cli.py`: the `evidence-mapper` command (Typer). Subcommands are added by the stage specs.
 - `evidence_mapper/config.py`: settings from environment variables only (Pydantic Settings). Missing settings fail only when a command needs them, with the variable's name and never its value.
 - `evidence_mapper/log.py`: logging to stderr under SP-01, with a redaction filter for secret settings as a backstop.
-- One module per stage: `acquisition`, `extraction`, `canonicalization`, `retrieval`, `classification`, `evaluation`.
+- One package per stage: `acquisition`, `extraction`, `canonicalization`, `retrieval`, `classification`, `evaluation` (packages since specs 003 and 007).
 
 Acquisition (`evidence_mapper/acquisition/`, a package since spec 003):
 - `regulations_gov.py`: read-only Regulations.gov v4 client. The key goes only in the `X-Api-Key` header to `api.regulations.gov`. A request budget, a minimum interval between requests, a stop at an `X-Ratelimit-Remaining` reserve, and 429 handling (stop or wait) keep it inside the hourly limit. Every 200 response is cached on disk under `data/cache/regulations_gov/`, so a rerun repeats no finished request. A separate download client for `downloads.regulations.gov` never carries the key.
@@ -48,6 +48,47 @@ Annotation (`evidence_mapper/annotate/`, spec 006): file exchange with Label Stu
 - `timing.py`, `report.py`: minutes per page from `lead_time` with the A-05 projection; `annotate agreement` writes the committed report from IDs and numbers only.
 - `holdout.py` and the holdout paths in `tasks.py`, `adjudicate.py`, `groups.py`: `tasks --holdout --next N` (batches in split order; rubric v1.1 and issue list v1 locked by hash at the first batch), `adopt` (one annotator's labels as the reference), `batch-log` and `stop` (hours and the stopping point, never raised), `groups-review` (the positive review, with flagged pairs), `timing` (rates and metadata estimates of what is left). Holdout groups, flags and review files stay gitignored; the committed holdout log holds their hashes.
 
+Model development on dev (spec 007, experiment design step 5). Every model command is dev-only and runs only on Bedrock or a fake client; nothing in CI calls AWS.
+- `models/`: the client interface (ADR 0005). `client.py` has `ModelRequest`, bounded retry with validation (MI-02), and `CallRecord`, which holds IDs, hashes, tokens, timings and errors and never any text (SP-01). `bedrock.py` is the Converse adapter, on demand. `fake.py` gives scripted answers for tests. Also `prompts.py` (prompt files with SHA-256), `prices.py`, `shortlist.py`, `limits.py` (R8a output caps), `cost.py` (the FR-4 estimate and budget gate), `items.py` (how a statement is shown to W, Q, P1 and P2) and `output_schemas.py` (JSON Schema export to `pipeline/schemas/`).
+- `extraction/`:
+  - `chunk.py`: chunker v1 (6,000 characters, sentence ends).
+  - `spans.py`: the AM-09 verifier (exact, ambiguous, fuzzy, rejected).
+  - `schemas.py`: `E1Output` and occurrence IDs (ADR 0009).
+  - `baseline.py`: variant A's segmenter, boilerplate filter and cue lexicon.
+- `canonicalization/`:
+  - `embed_cluster.py`: variant A, agglomerative clustering at τ_eq.
+  - `whole_list.py`: variant B, the W prompt per (kind, issue) bucket.
+  - `pairwise.py`: variant C, the Q prompt on top-M candidate pairs.
+  - `merge.py`: union-find with cannot-link and the scope veto.
+- `retrieval/`:
+  - `embed.py`: `BAAI/bge-small-en-v1.5`, pinned by revision and run locally on CPU (ADR 0004). It needs the optional `embed` extra, and tests use a fake embedder.
+  - `topk.py`: embeddings alone, and issue-filtered top K.
+- `classification/`:
+  - `rules.py`: variant A's rules (τ_eq, τ_r, negation and number mismatch).
+  - `pair_prompt.py`: P1 (quotes) and P2 (quotes and scope fields).
+  - `scope_check.py`: C's downgrade of a conflict to `INDETERMINATE`.
+- `evaluation/`: dev scoring, every figure with its numerator, denominator and Wilson interval (FR-12). It covers extraction (reusing `annotate.match`), canonical pairwise precision and recall, weighted Recall@K, pair labels, and the challenge set (FR-14).
+- `runs/`: the `evidence-mapper run` commands.
+  - **Checks before any call, in order:** `guard.py` refuses holdout comments (FR-3, no override); `design.py` refuses a dirty or unfrozen experiment design; then the cost estimate and the per-phase budget gate (`budget.v1.json`, a $30 ceiling for step 5).
+  - **Stage runs:** `e1.py`, `canon.py`, `pairs.py`, `baseline.py` and `retrieve.py`. Each writes a committed manifest (`manifest.py`, FR-5) and a gitignored score report (`report.py`), whose hash goes in the manifest.
+  - **Selection and freeze:** `select.py` applies rules R1 to R7 and appends to `selections.json`. `freeze.py` writes `frozen-<name>.json`, hashing every file the configuration names. Loading the freeze re-checks those hashes (AC-8).
+  - **Pilot check:** `pilot.py` is the FR-16 check. It refuses unless the configuration built from the code matches the freeze (AC-11), and it runs once.
+- **Committed:** prompts in `pipeline/prompts/<id>/v<n>.md` and lexicons in `pipeline/lexicons/`, which hold no comment text. Also, in `data/manifests/runs/`: the price file, shortlist, budget, output limits, challenge manifest, run manifests, `selections.json`, `frozen-step5.json` and `pilot-step5.json`.
+- **Gitignored:** model outputs, call records and score reports, all under `data/work/runs/<run-id>/`.
+- **Who sees what (ADR 0022 item 9):** the terminal and the lead see IDs, costs, call counts and hashes, never scores.
+- **The step 5 freeze (2026-12-10):**
+
+  | What | Frozen value |
+  |---|---|
+  | Model | Qwen3 32B (ADR 0023) |
+  | Prompts | E1 v1, W v1, Q v2, P1 v1, P2 v1 |
+  | Variant A | lexicon v1, τ_eq 0.85, τ_r 0.70 |
+  | Variant C | M = 10 |
+  | Retrieval | K = 20 |
+  | Run settings | temperature 0, reasoning effort `low` |
+
+  Step 7 runs the variants on the holdout from this file unchanged.
+
 Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
 
 ```text
@@ -71,11 +112,11 @@ Regulations.gov API (read-only)
 |-------|---------------|-------|
 | Source data | Regulations.gov (API v4, or files downloaded by hand) | Public data. The API needs an api.data.gov key from the environment and is throttled to the published rate limits (DS-06). Any source enters through an adapter (ADR 0014); an agency deployment would add its own feed. |
 | Frozen dataset | `data/` on the developer machine | Everything is gitignored except `data/manifests/` and the README. Layout (spike only) in [`data/README.md`](../data/README.md). |
-| LLM inference | AWS Bedrock (open-weight models) or a local runtime (Ollama/vLLM) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). Claude may be used during the pilot (ADR 0012). |
-| Embeddings | Local, CPU (sentence-transformers class) | ADR 0004 (proposed). |
+| LLM inference | AWS Bedrock (open-weight models, on demand) or a local runtime (Ollama/vLLM, not built yet) | Chosen by configuration through one client interface (ADR 0003, ADR 0005). The spike's model is Qwen3 32B (ADR 0023). Claude may be used during the pilot (ADR 0012). |
+| Embeddings | Local, CPU (sentence-transformers class) | ADR 0004. |
 | Annotation | Label Studio, local per annotator (AM-10, ADR 0017) | File import and export only; data folder under gitignored `data/work/`; analytics off. Tooling in spec 006. |
 
-**Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) is unblocked and is made on the development set only. MI-04 is moot: development runs on Bedrock.
+**Bedrock access:** granted 2026-12-02 (D-05); AWS profile `silab`, region us-east-1. Model selection (MI-01) was made on the development set only: Qwen3 32B (ADR 0023). MI-04 is moot: development runs on Bedrock.
 
 ## Portability
 D-01 requires that the app can be hosted on local hardware, not only in AWS. Rules that follow from that:

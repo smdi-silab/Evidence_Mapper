@@ -1,0 +1,121 @@
+{
+  "calls": {
+    "attempts": 0,
+    "calls": 0,
+    "errors": {},
+    "input_tokens": 0,
+    "latency_ms_total": 0,
+    "output_tokens": 0,
+    "retries": 0,
+    "schema_valid": 0
+  },
+  "code": {
+    "commit": "6af2cc1c53224b223db3ff02bd2765adc53670f9",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": null,
+    "estimated_usd": null,
+    "measured_usd": null,
+    "price_file_sha256": null
+  },
+  "counts": {
+    "candidates_m10": 2162,
+    "candidates_m20": 3699,
+    "candidates_m5": 1229,
+    "gold_equivalent_pairs": 41,
+    "gold_occurrences": 362,
+    "gold_within_issue_pairs": 41
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0436",
+      "EPA-HQ-OW-2023-0222-0579",
+      "EPA-HQ-OW-2023-0222-0533",
+      "EPA-HQ-OW-2023-0222-0650",
+      "EPA-HQ-OW-2023-0222-0601",
+      "EPA-HQ-OW-2023-0222-0381",
+      "EPA-HQ-OW-2023-0222-0477",
+      "EPA-HQ-OW-2023-0222-0397",
+      "EPA-HQ-OW-2023-0222-0288",
+      "EPA-HQ-OW-2023-0222-0637",
+      "EPA-HQ-OW-2023-0222-0684",
+      "EPA-HQ-OW-2023-0222-0521",
+      "EPA-HQ-OW-2023-0222-0609",
+      "EPA-HQ-OW-2023-0222-0329",
+      "EPA-HQ-OW-2023-0222-0585",
+      "EPA-HQ-OW-2023-0222-0704",
+      "EPA-HQ-OW-2023-0222-0425",
+      "EPA-HQ-OW-2023-0222-0616",
+      "EPA-HQ-OW-2023-0222-0623",
+      "EPA-HQ-OW-2023-0222-0680",
+      "EPA-HQ-OW-2023-0222-0621",
+      "EPA-HQ-OW-2023-0222-0338",
+      "EPA-HQ-OW-2023-0222-0632",
+      "EPA-HQ-OW-2023-0222-0410",
+      "EPA-HQ-OW-2023-0222-0567",
+      "EPA-HQ-OW-2023-0222-0527",
+      "EPA-HQ-OW-2023-0222-0544",
+      "EPA-HQ-OW-2023-0222-0545",
+      "EPA-HQ-OW-2023-0222-0313",
+      "EPA-HQ-OW-2023-0222-0412"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.dev30",
+        "sha256": "0d8bfd72237dac871e26f3c8bcada957752f06c8160f841fdfa2cf61adc2d5c6"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": null,
+    "model_id": null,
+    "parameters": {}
+  },
+  "notes": "R6 on gold dev30 occurrences: C's issue-filtered candidates at M in {5, 10, 20}",
+  "phase": null,
+  "prompts": [],
+  "reports": {
+    "report.json": "430bf4bd08880e98a923b780f141bf6df9de4ef878022db05f7ed712752da1ca",
+    "report.md": "8c11cd6efd57f69539812a66d51bc11d02148df76b296ad142e4263d882b929f"
+  },
+  "run_id": "run-20261209T220408Z-canon-r6-m",
+  "seeds": {},
+  "stage": "canon-r6",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-09T22:04:18.611188+00:00",
+    "started_at": "2026-12-09T22:04:08.111023+00:00",
+    "wall_ms": 10500
+  },
+  "variant": "C",
+  "versions": {
+    "embed_text": "span text (multi-span quotes joined), as variant A",
+    "embedder": "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  }
+}

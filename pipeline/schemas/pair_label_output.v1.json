@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "polarity",
+        "value",
+        "population",
+        "timeframe",
+        "geography",
+        "measurement_basis",
+        "condition",
+        "modality"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "IndeterminateReason": {
+      "enum": [
+        "ambiguous_term",
+        "ambiguous_scope",
+        "missing_context",
+        "needs_domain_expertise"
+      ],
+      "title": "IndeterminateReason",
+      "type": "string"
+    },
+    "PairLabel": {
+      "enum": [
+        "EQUIVALENT",
+        "DIRECT_CONFLICT",
+        "PARTIAL_OR_QUALIFIED_CONFLICT",
+        "RELATED_COMPATIBLE",
+        "UNRELATED",
+        "INDETERMINATE"
+      ],
+      "title": "PairLabel",
+      "type": "string"
+    },
+    "Subtype": {
+      "enum": [
+        "qualifies",
+        "alternative",
+        "refines"
+      ],
+      "title": "Subtype",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "dimension": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Dimension"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "indeterminate_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IndeterminateReason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "label": {
+      "$ref": "#/$defs/PairLabel"
+    },
+    "subtype": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Subtype"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "label"
+  ],
+  "title": "PairLabelOutput",
+  "type": "object"
+}

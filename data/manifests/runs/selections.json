@@ -1,0 +1,624 @@
+[
+  {
+    "choice": "v1",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 28,
+        "enough": true,
+        "max_share": 0.4275,
+        "n": 276,
+        "reason": null,
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 28,
+        "enough": true,
+        "max_share": 0.4275,
+        "n": 276,
+        "reason": null,
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "v1",
+    "notes": [
+      "deciding kind accuracy; guard extraction recall"
+    ],
+    "options": [
+      {
+        "name": "v1",
+        "run_ids": [
+          "run-20261209T175300Z-baseline-r3-lexicon"
+        ]
+      },
+      {
+        "name": "v2",
+        "run_ids": [
+          "run-20261209T175300Z-baseline-r3-lexicon"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T17:53:10.150358+00:00",
+    "report_sha256": "b248397423e843bb26c2d796e569ac36cdcee6bdc4e09c1894ff02ac6429da1f",
+    "rule": "R3",
+    "selection_id": "sel-001-r3",
+    "subject": "variant A lexicon"
+  },
+  {
+    "choice": "0.85",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 6,
+        "enough": false,
+        "max_share": 0.878,
+        "n": 41,
+        "reason": "one group holds 88% of the denominator",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "0.85",
+    "notes": [
+      "R4/R5 'take the best' read with R0: the best grid point (ties to the higher threshold) replaces the default only if it beats it by the margin"
+    ],
+    "options": [
+      {
+        "name": "0.70",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      },
+      {
+        "name": "0.75",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      },
+      {
+        "name": "0.80",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      },
+      {
+        "name": "0.85",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      },
+      {
+        "name": "0.90",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      },
+      {
+        "name": "0.95",
+        "run_ids": [
+          "run-20261209T175333Z-baseline-r4-tau-eq"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T17:53:49.817943+00:00",
+    "report_sha256": "7362ad8ece8f218063dc580c4e9d21c06dc6d4595f1985d52a5cbd5abef64313",
+    "rule": "R4",
+    "selection_id": "sel-002-r4",
+    "subject": "variant A tau_eq"
+  },
+  {
+    "choice": "0.70",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 20,
+        "enough": false,
+        "max_share": 0.5556,
+        "n": 36,
+        "reason": "one comment holds 56% of the denominator",
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 20,
+        "enough": false,
+        "max_share": 0.5556,
+        "n": 36,
+        "reason": "one comment holds 56% of the denominator",
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "0.70",
+    "notes": [
+      "R4/R5 'take the best' read with R0: the best grid point (ties to the higher threshold) replaces the default only if it beats it by the margin"
+    ],
+    "options": [
+      {
+        "name": "0.50",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.55",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.60",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.65",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.70",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.75",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      },
+      {
+        "name": "0.80",
+        "run_ids": [
+          "run-20261209T184103Z-baseline-r5-tau-r"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T18:41:16.148242+00:00",
+    "report_sha256": "7db6e31ff44c49f990d3e1fec4b30023486323df1a924dd7f07eb47c1f1d547e",
+    "rule": "R5",
+    "selection_id": "sel-003-r5",
+    "subject": "variant A tau_r"
+  },
+  {
+    "choice": "qwen.qwen3-32b-v1:0",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "qwen.qwen3-32b-v1:0",
+    "notes": [
+      "no model met eligibility: highest schema validity chosen"
+    ],
+    "options": [
+      {
+        "name": "openai.gpt-oss-20b-1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-gpt-oss-20b-1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "qwen.qwen3-32b-v1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "openai.gpt-oss-120b-1:0",
+        "run_ids": [
+          "run-20261209T202431Z-e1-gpt-oss-120b-1-0-e1-v1"
+        ]
+      }
+    ],
+    "outcome": "eligibility_not_met",
+    "recorded_at": "2026-12-09T20:48:31.107541+00:00",
+    "report_sha256": "0094da2ca317606b7c26bea3a59ebc6335deb879a1f3ec0ddce1e272c90b7c7a",
+    "rule": "R1",
+    "selection_id": "sel-004-r1",
+    "subject": "model"
+  },
+  {
+    "choice": "e1@v1",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "e1@v1",
+    "notes": [
+      "R0 margins; long-letter check"
+    ],
+    "options": [
+      {
+        "name": "e1@v1",
+        "run_ids": [
+          "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "e1@v2",
+        "run_ids": [
+          "run-20261209T205154Z-e1-qwen3-32b-v1-0-e1-v2"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T21:11:45.380551+00:00",
+    "report_sha256": "1ee30bbb29ec5d181da013c09bd672dca7fa4a7d9a8a1849c7488c02192282ed",
+    "rule": "R2",
+    "selection_id": "sel-005-r2",
+    "subject": "e1"
+  },
+  {
+    "choice": "e1@v1",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      },
+      {
+        "distinct_units": 29,
+        "enough": true,
+        "max_share": 0.3812,
+        "n": 362,
+        "reason": null,
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "e1@v1",
+    "notes": [
+      "R0 margins; long-letter check"
+    ],
+    "options": [
+      {
+        "name": "e1@v1",
+        "run_ids": [
+          "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1"
+        ]
+      },
+      {
+        "name": "e1@v3",
+        "run_ids": [
+          "run-20261209T211216Z-e1-qwen3-32b-v1-0-e1-v3"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T21:40:49.729242+00:00",
+    "report_sha256": "99eaf296c1d9a047d3ba41d05ee866dc526519682b719e50c5b0d32953608516",
+    "rule": "R2",
+    "selection_id": "sel-006-r2",
+    "subject": "e1"
+  },
+  {
+    "choice": "10",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 6,
+        "enough": false,
+        "max_share": 0.878,
+        "n": 41,
+        "reason": "one group holds 88% of the denominator",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "10",
+    "notes": [
+      "smallest setting whose value is within 0.05 of the largest; default 10 if not data-driven"
+    ],
+    "options": [
+      {
+        "name": "5",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      },
+      {
+        "name": "10",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      },
+      {
+        "name": "20",
+        "run_ids": [
+          "run-20261209T220408Z-canon-r6-m"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T22:04:21.986649+00:00",
+    "report_sha256": "98783a6f0391a7051d1e070a82538e387f39a0c2369aecb01c658377605ad1c3",
+    "rule": "R6",
+    "selection_id": "sel-007-r6",
+    "subject": "C candidate pairs M"
+  },
+  {
+    "choice": "w@v1",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 19,
+        "enough": false,
+        "max_share": 0.5806,
+        "n": 62,
+        "reason": "one group holds 58% of the denominator",
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 13,
+        "enough": false,
+        "max_share": 0.7627,
+        "n": 59,
+        "reason": "one group holds 76% of the denominator",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "w@v1",
+    "notes": [
+      "R0 margins"
+    ],
+    "options": [
+      {
+        "name": "w@v1",
+        "run_ids": [
+          "run-20261209T220427Z-canon-qwen3-32b-v1-0-w-v1"
+        ]
+      },
+      {
+        "name": "w@v2",
+        "run_ids": [
+          "run-20261209T231315Z-canon-qwen3-32b-v1-0-w-v2"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T23:13:44.633493+00:00",
+    "report_sha256": "b155f80f9a2660cfafbe2c09fe39e4442f321ff7c7dba4c93dd14e8a720de3e4",
+    "rule": "R2",
+    "selection_id": "sel-008-r2",
+    "subject": "w"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 24,
+        "enough": false,
+        "max_share": 0.618,
+        "n": 89,
+        "reason": "one group holds 62% of the denominator",
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 23,
+        "enough": true,
+        "max_share": 0.4038,
+        "n": 52,
+        "reason": null,
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "q@v1",
+    "notes": [
+      "R0 margins",
+      "thin evidence: format-only revision kept on schema validity"
+    ],
+    "options": [
+      {
+        "name": "q@v1",
+        "run_ids": [
+          "run-20261209T224220Z-canon-qwen3-32b-v1-0-q-v1"
+        ]
+      },
+      {
+        "name": "q@v2",
+        "run_ids": [
+          "run-20261209T231359Z-canon-qwen3-32b-v1-0-q-v2"
+        ]
+      }
+    ],
+    "outcome": "challenger_won",
+    "recorded_at": "2026-12-09T23:25:26.480955+00:00",
+    "report_sha256": "82ec96920b05ce36c1fcef370d492aa2c558da558b9e6c1098fafc994f41c2fa",
+    "rule": "R2",
+    "selection_id": "sel-009-r2",
+    "subject": "q"
+  },
+  {
+    "choice": "w@v1",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 19,
+        "enough": false,
+        "max_share": 0.5806,
+        "n": 62,
+        "reason": "one group holds 58% of the denominator",
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 12,
+        "enough": false,
+        "max_share": 0.2143,
+        "n": 14,
+        "reason": "denominator 14 < 30",
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "w@v1",
+    "notes": [
+      "R0 margins"
+    ],
+    "options": [
+      {
+        "name": "w@v1",
+        "run_ids": [
+          "run-20261209T220427Z-canon-qwen3-32b-v1-0-w-v1"
+        ]
+      },
+      {
+        "name": "w@v3",
+        "run_ids": [
+          "run-20261209T233135Z-canon-qwen3-32b-v1-0-w-v3"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T23:32:04.947501+00:00",
+    "report_sha256": "e6580042c17a4a5c3c11cf31bfd3eba37d01e27733ccdd77afe00414b95cea19",
+    "rule": "R2",
+    "selection_id": "sel-010-r2",
+    "subject": "w"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": true,
+    "evidence": [
+      {
+        "distinct_units": 23,
+        "enough": true,
+        "max_share": 0.4038,
+        "n": 52,
+        "reason": null,
+        "unit_kind": "group"
+      },
+      {
+        "distinct_units": 17,
+        "enough": true,
+        "max_share": 0.2632,
+        "n": 38,
+        "reason": null,
+        "unit_kind": "group"
+      }
+    ],
+    "incumbent": "q@v2",
+    "notes": [
+      "R0 margins"
+    ],
+    "options": [
+      {
+        "name": "q@v2",
+        "run_ids": [
+          "run-20261209T231359Z-canon-qwen3-32b-v1-0-q-v2"
+        ]
+      },
+      {
+        "name": "q@v3",
+        "run_ids": [
+          "run-20261209T233227Z-canon-qwen3-32b-v1-0-q-v3"
+        ]
+      }
+    ],
+    "outcome": "incumbent_kept",
+    "recorded_at": "2026-12-09T23:46:05.617296+00:00",
+    "report_sha256": "4a3033f383fc473208580fa9c4ae651b0f9a82c96e25d7e09cce4e5f3f2078fa",
+    "rule": "R2",
+    "selection_id": "sel-011-r2",
+    "subject": "q"
+  },
+  {
+    "choice": "q@v2",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "q@v2",
+    "notes": [
+      "budget-limited: the lead approved no budget for Q v4 and stopped T23 with W v1 and Q v2 final (2026-12-09); R2 would have allowed v4"
+    ],
+    "options": [],
+    "outcome": "budget_limited",
+    "recorded_at": "2026-12-09T23:47:36.112030+00:00",
+    "report_sha256": "f8fc06fe8a0cc21de99e0561d8b42a77400d30efa7163bf466767ca1ab60dfec",
+    "rule": "R2",
+    "selection_id": "sel-012-r2",
+    "subject": "q"
+  },
+  {
+    "choice": "20",
+    "data_driven": false,
+    "evidence": [
+      {
+        "distinct_units": 22,
+        "enough": false,
+        "max_share": 0.5263,
+        "n": 38,
+        "reason": "one comment holds 53% of the denominator",
+        "unit_kind": "comment"
+      }
+    ],
+    "incumbent": "20",
+    "notes": [
+      "smallest setting whose value is within 0.05 of the largest; default 20 if not data-driven"
+    ],
+    "options": [
+      {
+        "name": "5",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "10",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "20",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      },
+      {
+        "name": "50",
+        "run_ids": [
+          "run-20261209T235348Z-retrieve-r7-k"
+        ]
+      }
+    ],
+    "outcome": "not_data_driven",
+    "recorded_at": "2026-12-09T23:54:16.872255+00:00",
+    "report_sha256": "17872cdddffe59b7a6fc9640aaf814de1f89733aaf4da0daed71f5a8ee4aacca",
+    "rule": "R7",
+    "selection_id": "sel-013-r7",
+    "subject": "retrieval K"
+  },
+  {
+    "choice": "p2@v1",
+    "data_driven": false,
+    "evidence": [],
+    "incumbent": "p2@v1",
+    "notes": [
+      "budget-limited: the lead stopped T25 with P1 v1 and P2 v1 final (2026-12-10): no revision can be kept under R2 as written. The deciding metric fails R0's evidence test on dev30 (one comment holds 69% of 398 pairs), and P2 v1's schema validity is 427/429, so a format-only revision can't raise it by 1 point; R2 would have allowed v2"
+    ],
+    "options": [],
+    "outcome": "budget_limited",
+    "recorded_at": "2026-12-10T00:20:07.287606+00:00",
+    "report_sha256": "40ef034f6a4110e45dbc1e7119f15b7b2b931e81533d0bdef02bfbc9735479a8",
+    "rule": "R2",
+    "selection_id": "sel-014-r2",
+    "subject": "p2"
+  }
+]

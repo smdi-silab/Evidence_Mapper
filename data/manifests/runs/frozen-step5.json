@@ -1,0 +1,208 @@
+{
+  "code_commit": "19287d2cafd439024bf6570b35331e427091ac01",
+  "created_at": "2026-12-10T00:22:29.393095+00:00",
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "draft": {
+    "embedding": {
+      "embed_text": "span text (multi-span quotes joined), as variant A",
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    },
+    "files": {
+      "challenge_manifest": "data/manifests/runs/challenge.v1.json",
+      "challenge_set": "data/annotations/dev/challenge/challenge.v1.jsonl",
+      "issue_list": "data/manifests/issues/issues.v1.json",
+      "lexicon": "pipeline/lexicons/cues.v1.json",
+      "output_limits": "data/manifests/runs/output-limits.v1.json",
+      "prices": "data/manifests/runs/prices.v1.json",
+      "rubric": "docs/annotation-rubric.md",
+      "selections": "data/manifests/runs/selections.json",
+      "shortlist": "data/manifests/runs/shortlist.v1.json"
+    },
+    "model_id": {
+      "selection_id": "sel-004-r1",
+      "value": "qwen.qwen3-32b-v1:0"
+    },
+    "notes": "Step 5 freeze (spec 007 FR-15, T26). Every choice cites the selection whose results chose it, except: P1 v1 and P2 v1 (not data-driven: the lead stopped T25 with both v1 final, recorded as sel-014-r2, budget-limited; their runs, for traceability only: run-20261210T001114Z-pairs-qwen3-32b-v1-0-p1-v1, run-20261210T001524Z-pairs-qwen3-32b-v1-0-p2-v1), the R8 fixed settings (temperature 0, reasoning effort low, the R8a output caps in output-limits.v1, the chunker, the embedding model), and seeds (Qwen3 32B on Bedrock supports none: seed unsupported). Q v2 cites sel-011-r2 (v2 kept over v3); the lead then stopped T23 with W v1 and Q v2 final, recorded as sel-012-r2 (budget-limited, no runs), which selections.json pins. Not data-driven: sel-002, sel-003, sel-004 (eligibility not met), sel-007, sel-010, sel-013. The challenge set file is gitignored; only its hash is recorded.",
+    "parameters": {
+      "max_output_tokens.e1": 8000,
+      "max_output_tokens.p1": 1024,
+      "max_output_tokens.p2": 1024,
+      "max_output_tokens.q": 1024,
+      "max_output_tokens.w": 2048,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    },
+    "prompts": {
+      "e1": {
+        "selection_id": "sel-006-r2",
+        "value": "e1@v1"
+      },
+      "p1": {
+        "selection_id": null,
+        "value": "p1@v1"
+      },
+      "p2": {
+        "selection_id": "sel-014-r2",
+        "value": "p2@v1"
+      },
+      "q": {
+        "selection_id": "sel-011-r2",
+        "value": "q@v2"
+      },
+      "w": {
+        "selection_id": "sel-010-r2",
+        "value": "w@v1"
+      }
+    },
+    "seeds": {},
+    "settings": {
+      "k": {
+        "selection_id": "sel-013-r7",
+        "value": "20"
+      },
+      "lexicon": {
+        "selection_id": "sel-001-r3",
+        "value": "v1"
+      },
+      "m": {
+        "selection_id": "sel-007-r6",
+        "value": "10"
+      },
+      "tau_eq": {
+        "selection_id": "sel-002-r4",
+        "value": "0.85"
+      },
+      "tau_r": {
+        "selection_id": "sel-003-r5",
+        "value": "0.70"
+      }
+    },
+    "versions": {
+      "boilerplate": "v1",
+      "chunk_max_chars": "6000",
+      "chunker": "v1",
+      "cue_matcher": "v1",
+      "linkage": "complete",
+      "merge": "v1",
+      "min_tokens": "5",
+      "normalization": "v1",
+      "pairs": "pairs-v1",
+      "pairwise": "v1",
+      "pass3_target": "adjudicated",
+      "rules": "v1",
+      "scope_check": "v1",
+      "segmenter": "v1",
+      "span_verifier": "v1",
+      "whole_list": "v1"
+    }
+  },
+  "files": [
+    {
+      "path": "pipeline/prompts/e1/v1.md",
+      "role": "prompt:e1",
+      "sha256": "e23cd5febc1871890c00caf6f1179f9554f0a2b96e84093be8fb85d055948e9c"
+    },
+    {
+      "path": "pipeline/prompts/p1/v1.md",
+      "role": "prompt:p1",
+      "sha256": "0e6841ffc4df915b5fd2a299b82ce5810d570e3f9f91df68efe659046704f33c"
+    },
+    {
+      "path": "pipeline/prompts/p2/v1.md",
+      "role": "prompt:p2",
+      "sha256": "0bcf774094b4e8e7e8d3a91aee8fe48fb8ebe67642caede45b43b5a6cb7122a3"
+    },
+    {
+      "path": "pipeline/prompts/q/v2.md",
+      "role": "prompt:q",
+      "sha256": "f555de40afe6034eb80042b24f1269d8a1d03924fee304a916981c2099859aec"
+    },
+    {
+      "path": "pipeline/prompts/w/v1.md",
+      "role": "prompt:w",
+      "sha256": "6ddb644b5a585bb4290758471deb70cb85a9f3da9f4621cb9bac18262dbd71ea"
+    },
+    {
+      "path": "data/manifests/runs/challenge.v1.json",
+      "role": "challenge_manifest",
+      "sha256": "7b29e61b3ada097c5732b9db195446d1c74c23e80cc38ee7d0d109ffab743a4c"
+    },
+    {
+      "path": "data/annotations/dev/challenge/challenge.v1.jsonl",
+      "role": "challenge_set",
+      "sha256": "6b9c60cc046db91a94342e267ca4d71f813fe04feec4073a83e0c5365e528611"
+    },
+    {
+      "path": "data/manifests/issues/issues.v1.json",
+      "role": "issue_list",
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1"
+    },
+    {
+      "path": "pipeline/lexicons/cues.v1.json",
+      "role": "lexicon",
+      "sha256": "8c8269df6021f1d79edc5c6bb4ac9ffa3deaed4c70ace87216b62a1c08803451"
+    },
+    {
+      "path": "data/manifests/runs/output-limits.v1.json",
+      "role": "output_limits",
+      "sha256": "d3b81518c5b53088b3294afa9505e30159988f0730207aef10c9eb6df8678d60"
+    },
+    {
+      "path": "data/manifests/runs/prices.v1.json",
+      "role": "prices",
+      "sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+    },
+    {
+      "path": "docs/annotation-rubric.md",
+      "role": "rubric",
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615"
+    },
+    {
+      "path": "data/manifests/runs/selections.json",
+      "role": "selections",
+      "sha256": "36a40940ba2408d2c2dab7510d93fc3b5654195c1ce07d8fa979ce1071cb12a0"
+    },
+    {
+      "path": "data/manifests/runs/shortlist.v1.json",
+      "role": "shortlist",
+      "sha256": "b766d2ae863402b6f1208aaa56bfe0b140efdfd1b4bec55739da85a1e3b7b256"
+    }
+  ],
+  "name": "step5",
+  "run_ids": [
+    "run-20261209T175300Z-baseline-r3-lexicon",
+    "run-20261209T175333Z-baseline-r4-tau-eq",
+    "run-20261209T184103Z-baseline-r5-tau-r",
+    "run-20261209T202431Z-e1-gpt-oss-120b-1-0-e1-v1",
+    "run-20261209T202431Z-e1-gpt-oss-20b-1-0-e1-v1",
+    "run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1",
+    "run-20261209T211216Z-e1-qwen3-32b-v1-0-e1-v3",
+    "run-20261209T220408Z-canon-r6-m",
+    "run-20261209T220427Z-canon-qwen3-32b-v1-0-w-v1",
+    "run-20261209T231359Z-canon-qwen3-32b-v1-0-q-v2",
+    "run-20261209T233135Z-canon-qwen3-32b-v1-0-w-v3",
+    "run-20261209T233227Z-canon-qwen3-32b-v1-0-q-v3",
+    "run-20261209T235348Z-retrieve-r7-k"
+  ],
+  "selections": {
+    "sel-001-r3": "b248397423e843bb26c2d796e569ac36cdcee6bdc4e09c1894ff02ac6429da1f",
+    "sel-002-r4": "7362ad8ece8f218063dc580c4e9d21c06dc6d4595f1985d52a5cbd5abef64313",
+    "sel-003-r5": "7db6e31ff44c49f990d3e1fec4b30023486323df1a924dd7f07eb47c1f1d547e",
+    "sel-004-r1": "0094da2ca317606b7c26bea3a59ebc6335deb879a1f3ec0ddce1e272c90b7c7a",
+    "sel-006-r2": "99eaf296c1d9a047d3ba41d05ee866dc526519682b719e50c5b0d32953608516",
+    "sel-007-r6": "98783a6f0391a7051d1e070a82538e387f39a0c2369aecb01c658377605ad1c3",
+    "sel-010-r2": "e6580042c17a4a5c3c11cf31bfd3eba37d01e27733ccdd77afe00414b95cea19",
+    "sel-011-r2": "4a3033f383fc473208580fa9c4ae651b0f9a82c96e25d7e09cce4e5f3f2078fa",
+    "sel-013-r7": "17872cdddffe59b7a6fc9640aaf814de1f89733aaf4da0daed71f5a8ee4aacca",
+    "sel-014-r2": "40ef034f6a4110e45dbc1e7119f15b7b2b931e81533d0bdef02bfbc9735479a8"
+  },
+  "tool_version": "0.1.0",
+  "worktree_clean": true
+}

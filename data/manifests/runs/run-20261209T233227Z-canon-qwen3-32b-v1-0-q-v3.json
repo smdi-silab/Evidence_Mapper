@@ -1,0 +1,143 @@
+{
+  "calls": {
+    "attempts": 1878,
+    "calls": 1625,
+    "errors": {
+      "schema_invalid": 83
+    },
+    "input_tokens": 3355469,
+    "latency_ms_total": 809502,
+    "output_tokens": 36871,
+    "retries": 253,
+    "schema_valid": 1542
+  },
+  "code": {
+    "commit": "2a2ba4ff37166a4a13c26a2e0c6da7ed72757ce5",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "1.10",
+    "estimated_usd": "0.5778",
+    "measured_usd": "0.5254",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "candidates": 2162,
+    "failed_calls": 83,
+    "gold_equivalent_pairs": 41,
+    "gold_occurrences": 362,
+    "infrastructure_errors": 0,
+    "judged_equivalent": 48,
+    "judged_not_equivalent": 1494,
+    "not_called": 0,
+    "predicted_groups": 337,
+    "predicted_multi_member_groups": 17,
+    "skipped_cannot_link": 13,
+    "unions": 25,
+    "vetoed": 537
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0436",
+      "EPA-HQ-OW-2023-0222-0579",
+      "EPA-HQ-OW-2023-0222-0533",
+      "EPA-HQ-OW-2023-0222-0650",
+      "EPA-HQ-OW-2023-0222-0601",
+      "EPA-HQ-OW-2023-0222-0381",
+      "EPA-HQ-OW-2023-0222-0477",
+      "EPA-HQ-OW-2023-0222-0397",
+      "EPA-HQ-OW-2023-0222-0288",
+      "EPA-HQ-OW-2023-0222-0637",
+      "EPA-HQ-OW-2023-0222-0684",
+      "EPA-HQ-OW-2023-0222-0521",
+      "EPA-HQ-OW-2023-0222-0609",
+      "EPA-HQ-OW-2023-0222-0329",
+      "EPA-HQ-OW-2023-0222-0585",
+      "EPA-HQ-OW-2023-0222-0704",
+      "EPA-HQ-OW-2023-0222-0425",
+      "EPA-HQ-OW-2023-0222-0616",
+      "EPA-HQ-OW-2023-0222-0623",
+      "EPA-HQ-OW-2023-0222-0680",
+      "EPA-HQ-OW-2023-0222-0621",
+      "EPA-HQ-OW-2023-0222-0338",
+      "EPA-HQ-OW-2023-0222-0632",
+      "EPA-HQ-OW-2023-0222-0410",
+      "EPA-HQ-OW-2023-0222-0567",
+      "EPA-HQ-OW-2023-0222-0527",
+      "EPA-HQ-OW-2023-0222-0544",
+      "EPA-HQ-OW-2023-0222-0545",
+      "EPA-HQ-OW-2023-0222-0313",
+      "EPA-HQ-OW-2023-0222-0412"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.dev30",
+        "sha256": "0d8bfd72237dac871e26f3c8bcada957752f06c8160f841fdfa2cf61adc2d5c6"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": 10,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "Q on gold dev occurrences (phase5); max output tokens 1024 (R8a); M = 10 (R6)",
+  "phase": "phase5",
+  "prompts": [
+    {
+      "id": "q@v3",
+      "sha256": "7289322fa7da40584339e1feae71fa3b82ea94843be8efc811f1b5aa2d5a2642"
+    }
+  ],
+  "reports": {
+    "report.json": "89abc145a4d02679039ebf3bdeb03d7fd1169f1f83f2ad3dec660aacbc30a493",
+    "report.md": "08a5bb8c9dc515ddbb467f74b5256bcc8bc71bd2ea91907b95e58908abd38351"
+  },
+  "run_id": "run-20261209T233227Z-canon-qwen3-32b-v1-0-q-v3",
+  "seeds": {},
+  "stage": "q",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-09T23:45:58.131361+00:00",
+    "started_at": "2026-12-09T23:32:27.650243+00:00",
+    "wall_ms": 810586
+  },
+  "variant": "C",
+  "versions": {
+    "embed_text": "span text (multi-span quotes joined), as variant A",
+    "embedder": "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "items_view": "q",
+    "merge": "v1",
+    "pairwise": "v1"
+  }
+}

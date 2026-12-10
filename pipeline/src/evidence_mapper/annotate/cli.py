@@ -851,3 +851,29 @@ def agreement_command(
             f"({agreement_mod.kappa_status(k)})"
         )
     typer.echo(f"Wrote {path} (committed: IDs and numbers only)")
+
+
+@annotate_app.command("adjudicate3")
+def adjudicate3_command(
+    ctx: typer.Context,
+    set_id: SetArg,
+    annotator_a: Annotated[str, typer.Option("--a", help="First pass 3 annotator.")],
+    annotator_b: Annotated[str, typer.Option("--b", help="Second pass 3 annotator.")],
+    decisions: Annotated[Path, typer.Option("--decisions", help="Decisions JSON (gitignored).")],
+) -> None:
+    """Merge two dev pass 3 label sets into one target, deciding every disagreement.
+
+    Writes the adjudicated labels and records to data/annotations/dev/<set-id>/ (local) and
+    a summary with counts and hashes to data/manifests/annotation/<set-id>/ (committed).
+    """
+    from evidence_mapper.annotate import pass3_adjudicate as p3
+
+    settings: Settings = ctx.obj
+    try:
+        summary = p3.adjudicate(settings.data_dir, set_id, annotator_a, annotator_b, decisions)
+    except (AnnotateError, SplitInputError, ValueError) as err:
+        raise _fail(err) from None
+    typer.echo(
+        f"Adjudicated pass 3: {summary['pairs']} pairs, {summary['disagreements']} decided "
+        f"({summary['label_disagreements']} on the label). Summary: {summary['manifest_path']}"
+    )

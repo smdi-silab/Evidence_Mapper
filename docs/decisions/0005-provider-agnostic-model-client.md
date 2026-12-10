@@ -1,6 +1,6 @@
 # ADR 0005: Provider-agnostic model client with schema-validated output
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, by the lead, with spec 007 open question 1)
 - **Date:** 2026-11-24
 - **Register:** MI-02; interface part of MI-04
 
@@ -12,6 +12,7 @@ ADR 0003 requires the same pipeline code to run against Bedrock and against a lo
 - **On Bedrock:** validate each response against the Pydantic schema (ADR 0009), with a bounded number of retries.
 - **Locally:** use constrained decoding, such as vLLM guided JSON.
 - Log the schema-validity rate for each runtime.
+- **Clarification (2026-12-08, on acceptance):** an adapter may also use a provider's native JSON or structured-output mode where a model offers it. Pydantic validation and the bounded retry still run on every response, whatever the mode.
 
 ## Consequences
 - The differences between runtimes live inside adapters. This is how ADR 0003's "without code changes" requirement is met: the structured-output mechanism varies, but pipeline code doesn't.

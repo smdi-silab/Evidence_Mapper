@@ -1,6 +1,6 @@
 # ADR 0004: Self-hosted open embedding model
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, by the lead, with spec 007 open question 1)
 - **Date:** 2026-11-24
 - **Register:** MI-03
 

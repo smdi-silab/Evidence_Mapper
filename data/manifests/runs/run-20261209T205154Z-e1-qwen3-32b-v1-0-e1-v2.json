@@ -1,0 +1,138 @@
+{
+  "calls": {
+    "attempts": 84,
+    "calls": 58,
+    "errors": {
+      "schema_invalid": 12
+    },
+    "input_tokens": 509687,
+    "latency_ms_total": 1074193,
+    "output_tokens": 151983,
+    "retries": 26,
+    "schema_valid": 46
+  },
+  "code": {
+    "commit": "6c191802bf50558d15d6270a782b26c16a8e43f9",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "0.75",
+    "estimated_usd": "0.1652",
+    "measured_usd": "0.1676",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "chunks": 58,
+    "chunks_not_called": 0,
+    "evidence_spans_exact": 9,
+    "gold_occurrences": 362,
+    "infrastructure_errors": 0,
+    "predictions": 294,
+    "spans_exact": 272,
+    "spans_fuzzy": 22,
+    "spans_rejected": 1
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0436",
+      "EPA-HQ-OW-2023-0222-0579",
+      "EPA-HQ-OW-2023-0222-0533",
+      "EPA-HQ-OW-2023-0222-0650",
+      "EPA-HQ-OW-2023-0222-0601",
+      "EPA-HQ-OW-2023-0222-0381",
+      "EPA-HQ-OW-2023-0222-0477",
+      "EPA-HQ-OW-2023-0222-0397",
+      "EPA-HQ-OW-2023-0222-0288",
+      "EPA-HQ-OW-2023-0222-0637",
+      "EPA-HQ-OW-2023-0222-0684",
+      "EPA-HQ-OW-2023-0222-0521",
+      "EPA-HQ-OW-2023-0222-0609",
+      "EPA-HQ-OW-2023-0222-0329",
+      "EPA-HQ-OW-2023-0222-0585",
+      "EPA-HQ-OW-2023-0222-0704",
+      "EPA-HQ-OW-2023-0222-0425",
+      "EPA-HQ-OW-2023-0222-0616",
+      "EPA-HQ-OW-2023-0222-0623",
+      "EPA-HQ-OW-2023-0222-0680",
+      "EPA-HQ-OW-2023-0222-0621",
+      "EPA-HQ-OW-2023-0222-0338",
+      "EPA-HQ-OW-2023-0222-0632",
+      "EPA-HQ-OW-2023-0222-0410",
+      "EPA-HQ-OW-2023-0222-0567",
+      "EPA-HQ-OW-2023-0222-0527",
+      "EPA-HQ-OW-2023-0222-0544",
+      "EPA-HQ-OW-2023-0222-0545",
+      "EPA-HQ-OW-2023-0222-0313",
+      "EPA-HQ-OW-2023-0222-0412"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.dev30",
+        "sha256": "0d8bfd72237dac871e26f3c8bcada957752f06c8160f841fdfa2cf61adc2d5c6"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 8000,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "E1 on dev (e1-revisions); max output tokens 8000 (R8a); budget_usd is the invocation's, shared by its models",
+  "phase": "e1-revisions",
+  "prompts": [
+    {
+      "id": "e1@v2",
+      "sha256": "a15df427c6c3e8c752d8e3974497461d4d11ade2533fec6b7922e77b27a64a94"
+    }
+  ],
+  "reports": {
+    "report.json": "828b63e33938a81db5587eafb58130b8bc630d03209ea4e459318e14c2db6c76",
+    "report.md": "f428d8c82303b26ecf24c23cfcf6fe13c0903d595dfea5bfc21452c085fb6fd0"
+  },
+  "run_id": "run-20261209T205154Z-e1-qwen3-32b-v1-0-e1-v2",
+  "seeds": {},
+  "stage": "e1",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-09T21:09:48.245666+00:00",
+    "started_at": "2026-12-09T20:51:54.019666+00:00",
+    "wall_ms": 1075180
+  },
+  "variant": "BC",
+  "versions": {
+    "chunk_max_chars": "6000",
+    "chunker": "v1",
+    "normalization": "v1",
+    "span_verifier": "v1"
+  }
+}

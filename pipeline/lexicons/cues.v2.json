@@ -1,0 +1,22 @@
+{
+  "cues": [
+    "ask",
+    "encourage",
+    "how",
+    "must",
+    "need",
+    "need to",
+    "oppose",
+    "protect",
+    "provide",
+    "recommend",
+    "request",
+    "should",
+    "support",
+    "urge",
+    "usepa",
+    "whether"
+  ],
+  "source": "plan 007 R3 tuning round from v1: added ['how', 'need', 'protect', 'provide', 'usepa', 'whether'], removed ['require']",
+  "version": "v2"
+}

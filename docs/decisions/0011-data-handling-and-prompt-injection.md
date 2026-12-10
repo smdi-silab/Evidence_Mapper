@@ -1,6 +1,6 @@
 # ADR 0011: Data handling, logging, and prompt-injection controls
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, by the lead, with spec 007 open question 1)
 - **Date:** 2026-11-24
 - **Register:** SP-01, SP-02, SP-04
 

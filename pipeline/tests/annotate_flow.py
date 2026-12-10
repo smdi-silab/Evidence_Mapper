@@ -122,3 +122,32 @@ def full_flow(env: AnnEnv, tmp: Path, sentinel: str = "") -> str:
         result = cli("import", str(path), "--set", sid, "--pass", "3", "--annotator", who)
         assert result.exit_code == 0, result.output
     return sid
+
+
+def pass3_decisions(env: AnnEnv, tmp: Path, drop: int = 0) -> Path:
+    """Claude Code's pass 3 decisions for set `t`'s disagreements (amendment 6), all
+    `RELATED_COMPATIBLE`; `drop` leaves the first ones out. Needs no embed extra."""
+    from evidence_mapper.annotate.pass3_adjudicate import disagreements
+    from evidence_mapper.runs.baseline import load_pass3
+
+    sid = f"{env.freeze_id}.t"
+    todo = disagreements(
+        load_pass3(env.data_dir, sid, "ann-a"), load_pass3(env.data_dir, sid, "ann-b")
+    )
+    body = {
+        "decided_by": "claude-code",
+        "decided_on": "2099-01-01",
+        "rubric": "v1.1",
+        "decisions": [
+            {
+                "pair_id": p,
+                "label": "RELATED_COMPATIBLE",
+                "subtype": "refines",
+                "reason": f"{ANN_SENTINEL} reason",
+            }
+            for p in todo[drop:]
+        ],
+    }
+    path = tmp / "decisions.json"
+    path.write_text(json.dumps(body))
+    return path

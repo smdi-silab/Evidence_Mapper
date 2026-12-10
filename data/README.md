@@ -33,6 +33,7 @@ data/
     pages.jsonl                    normalized text per page with locators (normalization v1)
   annotations/                     IGNORED: contains quoted comment spans
     dev/<set-id>/                  raw/ per annotator and pass, adjudication.json, adjudicated/ (spec 006)
+    dev/challenge/challenge.v<n>.jsonl  the challenge set (spec 007 FR-14): dev-derived and written pairs; its hash goes in run manifests
     holdout/                       never read while developing prompts, thresholds or rubrics (AM-06)
   runs/<run-id>/                   IGNORED: stage outputs as JSONL
   cache/                           IGNORED: working files, not a freeze; safe to delete

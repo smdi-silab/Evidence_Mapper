@@ -33,6 +33,8 @@ class Settings(BaseSettings):
         default=None, validation_alias="REGULATIONS_GOV_API_KEY"
     )
     aws_profile: str | None = Field(default=None, validation_alias="AWS_PROFILE")
+    aws_region: str = Field(default="us-east-1", validation_alias="AWS_REGION")
+    hf_cache: Path | None = Field(default=None, validation_alias="EVIDENCE_MAPPER_HF_CACHE")
     data_dir: Path = Field(default=DEFAULT_DATA_DIR, validation_alias="EVIDENCE_MAPPER_DATA_DIR")
     log_level: LogLevel = Field(default="INFO", validation_alias="EVIDENCE_MAPPER_LOG_LEVEL")
 

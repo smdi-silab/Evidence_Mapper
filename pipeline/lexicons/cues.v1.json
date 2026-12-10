@@ -1,0 +1,17 @@
+{
+  "cues": [
+    "ask",
+    "encourage",
+    "must",
+    "need to",
+    "oppose",
+    "recommend",
+    "request",
+    "require",
+    "should",
+    "support",
+    "urge"
+  ],
+  "source": "plan 007 R3 v1: the design's cues plus recommend, encourage, ask, need to, require",
+  "version": "v1"
+}

@@ -1,0 +1,142 @@
+{
+  "calls": {
+    "attempts": 459,
+    "calls": 456,
+    "errors": {
+      "schema_invalid": 1
+    },
+    "input_tokens": 1794869,
+    "latency_ms_total": 534428,
+    "output_tokens": 13068,
+    "retries": 3,
+    "schema_valid": 455
+  },
+  "code": {
+    "commit": "531bd19559f25c345b90902acec848bc9e755857",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "1.00",
+    "estimated_usd": "0.3271",
+    "measured_usd": "0.2771",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "challenge_cases": 0,
+    "dev_pairs": 456,
+    "failed_calls": 1,
+    "infrastructure_errors": 0,
+    "not_called": 0,
+    "scope_downgraded": 4
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0589",
+      "EPA-HQ-OW-2023-0222-0519",
+      "EPA-HQ-OW-2023-0222-0362",
+      "EPA-HQ-OW-2023-0222-0337",
+      "EPA-HQ-OW-2023-0222-0378",
+      "EPA-HQ-OW-2023-0222-0341",
+      "EPA-HQ-OW-2023-0222-0284",
+      "EPA-HQ-OW-2023-0222-0689",
+      "EPA-HQ-OW-2023-0222-0606",
+      "EPA-HQ-OW-2023-0222-0625",
+      "EPA-HQ-OW-2023-0222-0714",
+      "EPA-HQ-OW-2023-0222-0610",
+      "EPA-HQ-OW-2023-0222-0644",
+      "EPA-HQ-OW-2023-0222-0659",
+      "EPA-HQ-OW-2023-0222-0511",
+      "EPA-HQ-OW-2023-0222-0614",
+      "EPA-HQ-OW-2023-0222-0638",
+      "EPA-HQ-OW-2023-0222-0685",
+      "EPA-HQ-OW-2023-0222-0441",
+      "EPA-HQ-OW-2023-0222-0591",
+      "EPA-HQ-OW-2023-0222-0663",
+      "EPA-HQ-OW-2023-0222-0467",
+      "EPA-HQ-OW-2023-0222-0364"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10",
+        "sha256": "ad2135ed46315bec88df2ed424585e257caf7d9ac678a95104b94fc22c230f73"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10b",
+        "sha256": "4e28af52be8dbf7dbd4c506e5b558f1d095a6bf94c7de5f976ff55c07c4f9fec"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10c",
+        "sha256": "e1b38c1e2167811c4ce6e1bd8661d95f4240137be5cbc1d1452c3275b7a585e0"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10d",
+        "sha256": "e86d45a838b8f24091cc60aabfed19cdcbfb5f5b57b129f35e1c1bbb3b7fc096"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "P2 on dev labeled group pairs (pilot); max output tokens 1024 (R8a); pass 3 target agreed:claude-opus+claude-sonnet",
+  "phase": "pilot",
+  "prompts": [
+    {
+      "id": "p2@v1",
+      "sha256": "0bcf774094b4e8e7e8d3a91aee8fe48fb8ebe67642caede45b43b5a6cb7122a3"
+    }
+  ],
+  "reports": {
+    "report.json": "eaed22008a5239ef24ce0e1334155d87efcd9e8f3ccbf24225b7af41b998be55",
+    "report.md": "118fe2541d615ee3e9a1945e3d88216bdb85f95f4f085f53bc3f3d9de63c1fee"
+  },
+  "run_id": "run-20261210T151855Z-pairs-qwen3-32b-v1-0-p2-v1",
+  "seeds": {},
+  "stage": "p2",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-10T15:27:50.420481+00:00",
+    "started_at": "2026-12-10T15:18:55.729876+00:00",
+    "wall_ms": 534733
+  },
+  "variant": "C",
+  "versions": {
+    "frozen_config": "step5",
+    "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f",
+    "items_view": "p2",
+    "pairs": "pairs-v1",
+    "pass3_target": "agreed:claude-opus+claude-sonnet",
+    "scope_check": "v1"
+  }
+}

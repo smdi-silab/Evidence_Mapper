@@ -1,0 +1,45 @@
+{
+  "agreed_pairs": 456,
+  "budget_usd": "1.00",
+  "code_commit": "531bd19559f25c345b90902acec848bc9e755857",
+  "comments": 23,
+  "complete": true,
+  "created_at": "2026-12-10T15:27:50.472850+00:00",
+  "disagreed_pairs": 79,
+  "estimated_usd": "0.6722",
+  "frozen": "frozen-step5.json",
+  "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f",
+  "labeled_pairs": 535,
+  "measured_usd": "0.5614",
+  "model_id": "qwen.qwen3-32b-v1:0",
+  "name": "step5",
+  "notes": "FR-16 pilot check of the frozen configuration (plan amendment 7): E1 on the pilot comments; P1 and P2 on the labeled group pairs where claude-opus and claude-sonnet agree. Reported, never used to change the freeze (R9). Scores are in the gitignored reports named here. Development only; never gate results.",
+  "pair_target": "agreed:claude-opus+claude-sonnet",
+  "reports": {
+    "run-20261210T151235Z-e1-qwen3-32b-v1-0-e1-v1": {
+      "report.json": "7b65a57d648b3eedfd38eeec65eeec46fe7873d31b9b5569071a3697ebacf732",
+      "report.md": "fe6e8117fc87167b38ac75e5ba6fed6fcd384c45d034f0c1a60437f88f40ff43"
+    },
+    "run-20261210T151450Z-pairs-qwen3-32b-v1-0-p1-v1": {
+      "report.json": "cdf721482f5cdd15895a7a10161ad1238f645ccc08730b91bcc482a6f6130e08",
+      "report.md": "25484f3080a85604e38e12b5be0242503c928e0bd99adfbb3e70ddece3499958"
+    },
+    "run-20261210T151855Z-pairs-qwen3-32b-v1-0-p2-v1": {
+      "report.json": "eaed22008a5239ef24ce0e1334155d87efcd9e8f3ccbf24225b7af41b998be55",
+      "report.md": "118fe2541d615ee3e9a1945e3d88216bdb85f95f4f085f53bc3f3d9de63c1fee"
+    }
+  },
+  "run_ids": {
+    "e1": "run-20261210T151235Z-e1-qwen3-32b-v1-0-e1-v1",
+    "p1": "run-20261210T151450Z-pairs-qwen3-32b-v1-0-p1-v1",
+    "p2": "run-20261210T151855Z-pairs-qwen3-32b-v1-0-p2-v1"
+  },
+  "sets": [
+    "EPA-HQ-OW-2023-0222.v1.task10",
+    "EPA-HQ-OW-2023-0222.v1.task10b",
+    "EPA-HQ-OW-2023-0222.v1.task10c",
+    "EPA-HQ-OW-2023-0222.v1.task10d"
+  ],
+  "tool_version": "0.1.0",
+  "worktree_clean": true
+}

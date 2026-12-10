@@ -1,0 +1,28 @@
+{
+  "adjudication_sha256": "4990556c5c48d348c2f1a38941df600b6f60abe0b1ad14d9af8f121043da02b1",
+  "annotators": [
+    "claude-opus",
+    "claude-sonnet"
+  ],
+  "decided_by": "claude-code",
+  "decided_on": "2026-12-09",
+  "decisions_sha256": "faa58f036e6205d175110b4f935cca647356430d07fe401bed51a33b52faad88",
+  "disagreements": 28,
+  "field_only_disagreements": 4,
+  "final_labels": {
+    "DIRECT_CONFLICT": 2,
+    "RELATED_COMPATIBLE": 36,
+    "UNRELATED": 362
+  },
+  "final_took_a_label": 23,
+  "final_took_b_label": 9,
+  "label_disagreements": 24,
+  "pairs": 400,
+  "raw_sha256": {
+    "claude-opus": "e8193501fd47958cd664cef459d795a63281b0bb023d868db5df6cd6b980624d",
+    "claude-sonnet": "4727dfb1d40c58a29e3cee259e2500cdd8a5249be3a6b799c8de12b8832c2205"
+  },
+  "rubric": "v1.1 \u00a74.2",
+  "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+  "target_sha256": "2bd41621743d06d85d0b77730796c83fe6b3786c5e92b261b799b48febee9dcd"
+}

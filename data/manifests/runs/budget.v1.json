@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "ceiling_usd": "30",
+  "approved_by": "the lead (plan 007, decision 3)",
+  "approved_on": "2026-12-08",
+  "phases": {
+    "smoke": "1",
+    "r1": "5",
+    "e1-revisions": "4",
+    "phase5": "14",
+    "pilot": "2",
+    "reserve": "4"
+  }
+}
