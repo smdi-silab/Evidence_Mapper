@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from annotate_flow import full_flow
+from annotate_flow import pass3_decisions as _decisions
 from fake_annotation import ANN_SENTINEL, AnnEnv
 from typer.testing import CliRunner
 
@@ -103,33 +104,6 @@ def test_t19_r5_needs_a_named_pair_target(a_env: AnnEnv) -> None:
 def test_t19_refuses_holdout(a_env: AnnEnv) -> None:
     result = runner.invoke(app, ["run", "baseline-tune", "r3", a_env.split_id, "--set", "holdout"])
     assert result.exit_code == 2
-
-
-def _decisions(env: AnnEnv, tmp: Path, drop: int = 0) -> Path:
-    from evidence_mapper.annotate.pass3_adjudicate import disagreements
-    from evidence_mapper.runs.baseline import load_pass3
-
-    sid = f"{env.freeze_id}.t"
-    todo = disagreements(
-        load_pass3(env.data_dir, sid, "ann-a"), load_pass3(env.data_dir, sid, "ann-b")
-    )
-    body = {
-        "decided_by": "claude-code",
-        "decided_on": "2099-01-01",
-        "rubric": "v1.1",
-        "decisions": [
-            {
-                "pair_id": p,
-                "label": "RELATED_COMPATIBLE",
-                "subtype": "refines",
-                "reason": f"{ANN_SENTINEL} reason",
-            }
-            for p in todo[drop:]
-        ],
-    }
-    path = tmp / "decisions.json"
-    path.write_text(json.dumps(body))
-    return path
 
 
 def test_pass3_adjudication_then_r5_on_it(a_env: AnnEnv, tmp_path: Path) -> None:

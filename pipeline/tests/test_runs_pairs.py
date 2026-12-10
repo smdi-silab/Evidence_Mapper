@@ -10,9 +10,9 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from annotate_flow import pass3_decisions as _decisions
 from fake_annotation import ANN_SENTINEL, AnnEnv
 from test_evaluation_challenge import SCOPE, _case, _written
-from test_runs_baseline import _decisions
 from test_runs_canon import CANON_LIMITS, GPT, QWEN, _ok, canon_env  # noqa: F401
 from typer.testing import CliRunner
 
