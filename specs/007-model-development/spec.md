@@ -1,6 +1,6 @@
 # Spec 007: Model shortlist and choice, prompts, thresholds and K on dev (experiment design step 5)
 
-- **Status:** Draft. Open questions 1 to 7 answered by the lead on 2026-12-08 (all as recommended); plan drafted, awaiting approval
+- **Status:** Implemented (2026-12-10). Open questions 1 to 7 answered by the lead on 2026-12-08 (all as recommended); plan approved 2026-12-08 with amendments 1 to 7; step 5 frozen (`frozen-step5.json`) and the FR-16 pilot check run.
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-08
 - **Branch:** feat/007-model-development

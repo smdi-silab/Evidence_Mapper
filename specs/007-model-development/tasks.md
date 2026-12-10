@@ -108,4 +108,4 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 - [x] `docs/architecture.md` updated
 - [x] ADR written for any significant decision (MI-01 choice): ADR 0023
 - [x] Measured step 5 cost recorded, within $30: **$3.8935** (smoke $0.0171, r1 $0.3296, e1-revisions $0.3657, phase5 $2.6197, pilot $0.5614), from the committed run manifests
-- [ ] Spec Status set to Implemented
+- [x] Spec Status set to Implemented (2026-12-10, approved by the lead)
