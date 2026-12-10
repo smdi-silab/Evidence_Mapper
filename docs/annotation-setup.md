@@ -94,26 +94,45 @@ This confirms that the pinned version behaves as the plan says, using made-up te
 
 Delete `data/work/label-studio/setupcheck` afterwards.
 
-## 7. Holdout annotation (spec 006 FR-12 to FR-18; experiment design v1 §4 step 6)
+## 7. Holdout annotation: Claude drafts, the lead reviews (spec 006 FR-12 to FR-25; ADR 0024)
 
-The lead annotates the holdout alone, in split order, under rubric v1.1 and issue list v1 (ADRs 0019, 0022). **The lead runs every holdout command.** Claude Code doesn't open `data/work/annotation/<freeze-id>.holdout/` or `data/annotations/holdout/`, and never runs a holdout command on the real split (AM-06). Once you have read a holdout comment, don't review dev model output or dev scores, and don't suggest or judge prompt changes (ADR 0022 item 9). Note the date of your first holdout read in `docs/contamination-log.md`.
+From 2026-12-10, Claude Code drafts the holdout and the lead reviews every item (ADR 0024). The lead no longer labels in Label Studio. The earlier workflow (the lead labels alone, ADRs 0019 and 0022) is in this file's git history.
 
-**Once:** start Label Studio as in §2 with a holdout data folder, `docs/annotation-setup/start-label-studio.sh holdout`, and create **one** project, `EPA-HQ-OW-2023-0222.v1.holdout pass 1`, with `data/manifests/annotation/configs/pass1.issues-v1.xml`. Use the regenerated file: it has the `flag` choice.
+**Rules that still apply:**
+- The lead doesn't review dev model output or dev scores, and doesn't suggest or judge prompt changes, until holdout annotation ends (ADR 0022 item 9).
+- Claude Code reads holdout text for drafting only. It never changes a file `frozen-step5.json` lists, and never passes holdout text to Claude (chat).
+- Holdout pairs (pass 3) are labeled by the lead alone (ADR 0022 item 12).
 
-**Each batch** (stop only at the end of a batch, never by choosing comments; design v1 §3.2 step 4):
+### For the lead: reviewing a batch
+When Claude Code says a batch is ready:
 
-1. Build it: `uv run evidence-mapper annotate tasks EPA-HQ-OW-2023-0222.v1.split1 --holdout --set holdout --next N --issues ../data/manifests/issues/issues.v1.json`. The first batch locks the rubric and issue list hashes; any later change to either file is refused.
-2. **Data Import** `data/work/annotation/EPA-HQ-OW-2023-0222.v1.holdout/pass1.batch-<n>.tasks.json` into the same project, and label it. Tick **flag** on an occurrence that relates to one in another comment; you'll turn flags into pairs in pass 2.
-3. Export the **whole project** as JSON (§5) and import it, replacing the earlier import: `uv run evidence-mapper annotate import <export> --set EPA-HQ-OW-2023-0222.v1.holdout --pass 1 --annotator <you> --replace`.
-4. Log your hours for the batch: `uv run evidence-mapper annotate batch-log EPA-HQ-OW-2023-0222.v1.holdout --batch <n> --hours H`.
+1. In a terminal, from the `pipeline/` folder, run:
+   ```bash
+   uv run evidence-mapper annotate review EPA-HQ-OW-2023-0222.v1.holdout --batch N
+   ```
+   A page opens in your browser. If it doesn't, open the link the terminal prints. It works only on your machine.
+2. **For each comment:** read the highlighted passage, then the draft under it. Click one button:
+   - **Agree:** the item is right.
+   - **Disagree:** the item is wrong. Say what's wrong in the note box, and Claude Code will redraft it. With no note, the item is simply dropped.
+   - **Not sure:** you can't tell. It is kept and flagged. A note helps.
 
-**After the batch that reaches order 20** (it includes the first two long letters): run `annotate timing EPA-HQ-OW-2023-0222.v1.holdout`, share `timing.md` with Claude (chat) for the re-projection, then record the stop from time alone: `annotate stop EPA-HQ-OW-2023-0222.v1.holdout --at {floor,target,ceiling}` (30, 75 or 100 clusters). You can lower it later at the end of a batch, never raise it.
+   Blue highlights are claims, orange are recommendations, and underlined passages are evidence. Click a highlight to jump to its card.
+3. **At the end of each comment:** if something was missed, describe it in the box and click **Save**. Tick **Done with this comment**. Then click **Next →**.
+4. Every click is saved as you go. When you finish, or want a break, press **Ctrl+C** in the terminal. Run the same command again to carry on where you left off.
+5. Tell Claude Code how long the review took (in hours). Claude Code redrafts anything you disagreed with or noted as missed, and those items come back for another look.
 
-**Pass 2,** once the built clusters reach the stop:
+### For Claude Code: each batch
+1. `annotate tasks <split-id> --holdout --set holdout --next N --issues ../data/manifests/issues/issues.v1.json`.
+2. Write the batch's items into `data/work/annotation/<set-id>/drafts/labels.json`, keeping earlier batches as they are. Follow rubric v1.1 and issue list v1. Give each span as its exact text (`quote`, with `nth` when it repeats) and every field the pass 1 configuration has.
+3. `annotate draft <set-id>`, then `annotate import <draft.json> --set <set-id> --pass 1 --annotator claude-draft --replace`.
+4. Ask the lead to review. Then `annotate review-apply <set-id>`, and redraft from `drafts/redraft.json`. List each handled key in `drafts/handled.json`, re-import, and ask the lead to review again until no item is unreviewed.
+5. `annotate batch-log <set-id> --batch N --hours H` (the lead's review hours), then `annotate adopt <set-id> --reviewed`.
+6. **After the batch that reaches order 20:** `annotate timing`. Claude (chat) re-projects from `timing.md`, and the lead picks a stop from time alone (`annotate stop`).
 
-1. `annotate adopt <set-id> --annotator <you>`: your labels become the reference (no adjudication).
-2. `annotate groups <set-id> --proposer <you>`, then edit `data/annotations/holdout/<set-id>/groups.json` (merge `EQUIVALENT` members; same issue and kind) using the local page `data/work/annotation/<set-id>/groups.html` (flagged occurrences are marked). Rerun `annotate groups` to validate.
-3. In `data/annotations/holdout/<set-id>/flags.json`, add a pair `{"a": <group ID>, "b": <group ID>, "note": …}` for each flag, or list the occurrence under `dismissed`.
-4. Positive review: in `groups-review.json`, give every group with two or more members a `decision` (`kept` or `changed`) and a `reason`. Then `annotate groups-review <set-id> --reviewer <you>`.
+### Pass 2
+Once pass 1 reaches the stop:
+1. Claude Code runs `annotate groups <set-id> --proposer claude-draft`, merges `EQUIVALENT` members in `groups.json`, and pairs each flag in `flags.json`.
+2. The lead runs `annotate review <set-id> --groups` and answers **Keep** or **Change**, with a reason, for each group and flagged pair.
+3. Claude Code redrafts the changes, and then `annotate groups-review <set-id> --reviewer <lead>`.
 
-The groups, flags and review files stay local; their hashes go to the committed `holdout-log.json`. Commit `tasks.json`, `annotations.json`, `adoption.json`, `holdout-log.json` and `timing.md` from `data/manifests/annotation/<set-id>/`. Holdout pass 3 waits for its own spec (design v1 §5.3.2).
+**Committed:** `tasks.json`, `annotations.json` (with retired imports), `adoption.json`, `holdout-log.json` (hours and review counts) and `timing.md`. These hold IDs, hashes and counts, never text. Drafts, review files, groups and flags stay local.

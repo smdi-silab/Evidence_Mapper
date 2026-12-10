@@ -51,5 +51,5 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T30:** `batch-log` review counts and `--note` (covers FR-23, AC-28)
 - [x] **T31:** Pass 2 page: `annotate review --groups`, flag-pair decisions, `groups-review` check (covers FR-24, AC-29)
 - [x] **T32:** Privacy test across the new commands (covers AC-30)
-- [ ] **T33:** Docs: `docs/annotation-setup.md` §7, CLAUDE.md, `docs/architecture.md`, spec status (covers FR-25)
+- [x] **T33:** Docs: `docs/annotation-setup.md` §7, CLAUDE.md, `docs/architecture.md`, spec status (covers FR-25)
 - [ ] **T34 (operational, after T33):** retire the `tony` import; redraft batch 1 as `claude-draft` with the lead's spans; the lead reviews batch 1; contamination log follow-up
