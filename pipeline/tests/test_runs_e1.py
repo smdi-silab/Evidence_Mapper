@@ -229,3 +229,31 @@ def test_t21_r2_options_are_named_by_prompt(
     )
     assert sel.exit_code == 0, sel.output
     assert "choice e1@v" in sel.output
+
+
+def test_ac9_two_runs_byte_identical(e1_env: tuple[AnnEnv, FakeAdapter]) -> None:
+    """AC-9 (TX-06): the same inputs through E1 twice with a fake client give byte-identical
+    occurrence IDs and outputs."""
+    from evidence_mapper.models.client import ModelClient
+    from evidence_mapper.models.prices import PRICE_FILE, load_prices
+    from evidence_mapper.runs import e1
+
+    env, adapter = e1_env
+    run = runs_cli.prepare_dev_run(env.data_dir, env.split_id, ["t"], None)
+    prompt = prompts_mod.load_prompt("e1@v1")
+    prices = load_prices(runs_manifest_dir(env.data_dir) / PRICE_FILE)
+
+    def once() -> tuple[str, str]:
+        spend = e1.Spend(budget_usd=Decimal("10"), prices=prices)
+        results = e1.call_chunks(
+            ModelClient(adapter), run.tasks, QWEN, prompt, 1024, ["UNMAPPED"], spend
+        )
+        located = e1.locate_outputs(run.tasks, results)
+        outputs = [r.output.model_dump(mode="json") if r.output else None for r in results]
+        preds = [p.model_dump(mode="json") for p in located.predictions]
+        return json.dumps(outputs, sort_keys=True), json.dumps(preds, sort_keys=True)
+
+    first, second = once(), once()
+    assert first == second
+    ids = [p["occurrence_id"] for p in json.loads(first[1])]
+    assert ids and all(i.startswith("occ_") for i in ids)

@@ -98,12 +98,14 @@ Once the lead has read a holdout comment, no task's output to the lead contains 
 ### Phase 6: freeze and pilot check
 - [x] **T26 [approval]:** `run freeze`; the lead approves and the commit is the step 5 freeze (covers FR-15)
 - [x] **T27 [budget]:** `run pilot-check` on the 23 task 10 comments; report without retuning (covers FR-16, AC-11)
-- [ ] **T28:** Docs: CLAUDE.md commands, `docs/architecture.md`, register MI-01 Decided with the chosen model
+  - Done 2026-12-10. Plan amendment 7 (the lead, before the run): E1, P1 and P2 only; pair labels on the 456 of 535 pairs where claude-opus and claude-sonnet agree. Command and tests in commit 531bd19 (no calls). The lead approved **$1.00**; estimate $0.6722, **measured $0.5614** (E1 28 calls $0.0433, P1 456 calls $0.2410, P2 456 calls $0.2771); complete, no infrastructure errors. Runs run-20261210T151235Z-e1-qwen3-32b-v1-0-e1-v1, run-20261210T151450Z-pairs-qwen3-32b-v1-0-p1-v1, run-20261210T151855Z-pairs-qwen3-32b-v1-0-p2-v1; summary `pilot-step5.json`. Freeze and `selections.json` unchanged.
+- [x] **T28:** Docs: CLAUDE.md commands, `docs/architecture.md`, register MI-01 Decided with the chosen model
+  - Done 2026-12-10: ADR 0023 (Qwen3 32B, Accepted); register MI-01 Decided; architecture.md spec 007 section; CLAUDE.md commands and model line. Added the missing AC-9 test (`test_runs_e1.py::test_ac9_two_runs_byte_identical`) and corrected the plan's test locations for AC-5, AC-9, AC-10 and AC-11.
 
 ## Definition of done
-- [ ] Every acceptance criterion has a passing test
-- [ ] Lint and format checks pass
-- [ ] `docs/architecture.md` updated
-- [ ] ADR written for any significant decision (MI-01 choice)
-- [ ] Measured step 5 cost recorded, within $30
+- [x] Every acceptance criterion has a passing test (AC-1 to AC-11; 564 tests pass, 2026-12-10)
+- [x] Lint and format checks pass
+- [x] `docs/architecture.md` updated
+- [x] ADR written for any significant decision (MI-01 choice): ADR 0023
+- [x] Measured step 5 cost recorded, within $30: **$3.8935** (smoke $0.0171, r1 $0.3296, e1-revisions $0.3657, phase5 $2.6197, pilot $0.5614), from the committed run manifests
 - [ ] Spec Status set to Implemented

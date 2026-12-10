@@ -201,13 +201,13 @@ Tests aren't required for `pipeline/` spike code, but the spec proposes the ACs 
 | AC-2 retry and schema failure | `test_models_client.py::test_ac2_two_invalid_then_valid`, `::test_ac2_three_invalid_records_failure_and_continues` | unit |
 | AC-3 span verification | `test_extraction_spans.py::test_ac3_missing_span_rejected`, `::test_ac3_near_span_flagged_fuzzy`, `::test_ac3_repeated_span_ambiguous` | unit |
 | AC-4 budget stop | `test_models_cost.py::test_ac4_estimate_over_budget_stops_before_call` | unit |
-| AC-5 design check | `test_runs_design.py::test_ac5_dirty_design_refused`, `::test_ac5_unfrozen_version_refused` (temporary git repo) | unit |
+| AC-5 design check | `test_runs_manifest.py::test_ac5_dirty_design_refused`, `::test_ac5_unfrozen_version_refused`, `::test_ac5_unknown_frozen_version_refused`, `::test_ac5_uncommitted_design_refused` (temporary git repo) | unit |
 | AC-6 manifest fields and sentinel | `test_runs_manifest.py::test_ac6_manifest_has_fr5_fields`, `test_runs_privacy.py::test_ac6_sentinel_absent_from_committed_and_logs` | integration (fake client, fake freeze) |
 | AC-7 hand-worked scores | `test_evaluation.py::test_ac7_extraction_counts`, `::test_ac7_canon_pairwise`, `::test_ac7_weighted_recall_at_k`, `::test_ac7_wilson` | unit |
 | AC-8 frozen config hashes | `test_runs_freeze.py::test_ac8_changed_prompt_names_file` | unit |
-| AC-9 determinism | `test_extraction_e1.py::test_ac9_two_runs_byte_identical` | unit (fake client) |
-| AC-10 report placement | `test_runs_report.py::test_ac10_report_gitignored_hash_in_manifest_no_score_on_stdout` | integration |
-| AC-11 pilot check refuses | `test_runs_freeze.py::test_ac11_pilot_check_refuses_mismatched_config` | unit |
+| AC-9 determinism | `test_runs_e1.py::test_ac9_two_runs_byte_identical` | unit (fake client) |
+| AC-10 report placement | `test_evaluation.py::test_ac10_report_gitignored_hash_in_manifest_no_score_on_stdout` | integration |
+| AC-11 pilot check refuses | `test_runs_freeze.py::test_ac11_pilot_check_refuses_mismatched_config`; `test_runs_pilot.py` (live configuration against the freeze, changed code, cap, prompt or loaded file refused; the command refuses before any call) | unit, CLI |
 | FR-13 rules | `test_runs_select.py`: one test per rule R1 to R7, with hand-built scores covering the margin, ties, "not data-driven" and the long-letter check | unit |
 
 The Bedrock adapter gets a unit test against a stubbed boto3 client (botocore Stubber) for request shape and token parsing. Nothing in CI calls AWS.
