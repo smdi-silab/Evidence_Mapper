@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24)
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24). **Reviewed-draft holdout amendment (FR-19 to FR-25, AC-23 to AC-30) proposed 2026-12-10 (ADR 0024), awaiting approval**
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement
@@ -151,6 +151,29 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
   - **Refused on holdout sets:** `agree1`, `adjudicate`, `groups-signoff` and `pairs` (pairs waits for the pool spec, see Non-goals).
 - **FR-18: Privacy and who runs holdout commands.** Every rule in Non-functional requirements applies. Committed holdout files hold IDs, hashes, counts, hours and dates, never text or labels beyond counts by kind. The holdout annotator runs every holdout command. Claude Code doesn't read files under `data/work/annotation/<freeze-id>.holdout/` or `data/annotations/holdout/` (AM-06, CLAUDE.md). `docs/annotation-setup.md` says so, and adds a separate Label Studio project for the holdout.
 
+### Reviewed-draft holdout amendment (proposed 2026-12-10, ADR 0024; awaiting the lead's approval)
+ADR 0024 replaces the lead's own labeling with drafts by Claude Code that the lead reviews item by item. FR-19 to FR-25 add that path. FR-12, FR-13, FR-15 and FR-16 still apply. FR-14, FR-17 and FR-18 change as stated below.
+
+- **FR-19: Drafts.** Claude Code drafts each batch's pass 1 as a Label Studio-format file and imports it with the existing import (FR-3) under the annotator name `claude-draft`. One draft file holds every batch so far and is imported with `--replace`, as a whole-project export is today.
+  - The import is unchanged: it still checks offsets, frozen text, the rubric and issue-list lock, and the schema.
+  - **Batch 1:** the lead's spans are kept, and the import made as `tony` is replaced by `claude-draft`. That import stays in the committed log.
+- **FR-20: Review page.** `annotate review <set-id> --batch N` starts a local page for the lead and saves every click as it is made. No Label Studio and no files to move.
+  - **Layout:** one comment at a time, with its text and each drafted item highlighted. Next to each item: its kind, normalized statement, primary issue, evidence status, scope values that aren't `unknown`, recommendation fields, and its evidence passages, also highlighted.
+  - **Answers per item:** **Agree**, **Disagree** or **Not sure**, and an optional note. Under each comment: a **Missed** box (free text) and a **Done with this comment** mark.
+  - **Saving:** each answer goes to a gitignored review file for the batch, with the item's content hash. An answer whose item has since changed (redrafted) counts as unreviewed.
+  - **Safety (SP-02):** the server listens on 127.0.0.1 only and refuses requests without the session token in its URL. All text is escaped, and the page sets a strict CSP.
+- **FR-21: Applying the review.** `annotate review-apply <set-id>` builds the reviewed set from the drafts and the review files.
+  - **Agree:** kept unchanged.
+  - **Not sure:** kept, with `uncertain` set and the review note added to `notes`.
+  - **Disagree:** dropped, with its evidence links. The note, if any, is listed for redrafting.
+  - **Missed** notes are listed for drafting.
+  - The list for Claude Code goes to a gitignored file. Claude Code redrafts from it, re-imports, and the changed or new items come back to the page as unreviewed.
+  - Draft records are never changed.
+- **FR-22: Adopt the reviewed set (changes FR-14).** On a holdout set, `adopt` makes the reviewed set the reference. It refuses while any item in a batch up to the last logged batch is unreviewed, or reviewed against an older version of the item. It no longer requires a single human annotator.
+- **FR-23: Review log (changes FR-15).** `batch-log` also records, per batch, the items drafted, the Agree, Disagree and Not sure counts, the Missed notes and redrafts, and the review file's SHA-256. Hours are the lead's review time from batch 2 on. Batch 1's 2.0 hours (span drawing) stay as logged, marked as such.
+- **FR-24: Pass 2 (changes FR-17).** Claude Code runs `annotate groups --proposer claude-draft` and fills in the flag pairs. `annotate review <set-id> --groups` shows each multi-member group and each flagged pair, with the members' statements and passages. The lead answers Keep or Change, with a reason. That writes the `groups-review` file FR-17 already checks, and a Change goes back to Claude Code to redraft.
+- **FR-25: Who reads holdout text (changes FR-18).** The lead, and Claude Code for drafting and redrafting only. Claude Code doesn't change any file `frozen-step5.json` lists, and Claude (chat) receives committed counts only. The holdout commands may be run by either. `docs/annotation-setup.md` §7 and CLAUDE.md change to match.
+
 ## Acceptance criteria
 - **AC-1:** Given a dev representative with a body and two attachments (one page without a text layer), when tasks are built, then the task text holds the body and every text page in order, with headers. Every character outside the headers maps to the right `{doc_id, page, offset}`, and the page without text is absent.
 - **AC-2:** Given a holdout comment, a non-representative cluster member, or an unknown ID, when tasks are built, then the command exits non-zero, names the comment, and writes no task file.
@@ -175,6 +198,15 @@ The same tooling will serve the dev annotation that follows (design §4, step 4)
 - **AC-20 (refusals):** Given the holdout set, when `agree1`, `adjudicate`, `groups-signoff` or `pairs` runs, then each exits non-zero and writes nothing.
 - **AC-21 (timing):** Given logged hours, task lengths and occurrence counts, when `timing` runs, then the minutes per page-equivalent and per occurrence, and the page-equivalents left to each stopping point, equal hand-worked values.
 - **AC-22 (privacy):** AC-11's sentinel test also covers every holdout command and the committed batch log, timing report and task manifest.
+
+- **AC-23 (draft import):** Given a draft file for two batches imported as `claude-draft` with `--replace`, then the raw records equal those of the same file imported today, apart from the annotator name. The earlier `tony` import is no longer in the raw records, but stays in the committed log.
+- **AC-24 (review saving):** Given a running review page, when the lead answers an item, then the review file holds the item's ID, answer, note and content hash. A request without the session token is refused, and the server is bound to 127.0.0.1.
+- **AC-25 (stale answers):** Given an answered item that is then redrafted, when the review is applied, then that item counts as unreviewed.
+- **AC-26 (apply):** Given four items answered Agree, Not sure, Disagree, and one unanswered, plus a Missed note, when `review-apply` runs, then the reviewed set holds the Agree item unchanged and the Not sure item with `uncertain` and the note. The Disagree item and its evidence links are absent. The redraft list holds the Disagree note and the Missed note. The draft records are byte-for-byte unchanged.
+- **AC-27 (adopt gate):** Given the case in AC-26, when `adopt` runs, then it exits non-zero and names the unanswered item. Once the item is answered, it succeeds, and the reference equals the reviewed set apart from the `reference` mark.
+- **AC-28 (review log):** Given a batch with known answers, when `batch-log` runs, then the committed log holds the counts by answer and the review file's hash, and no text.
+- **AC-29 (pass 2 review):** Given proposed groups with two multi-member groups and one flagged pair, when the lead answers all three on the page, then the `groups-review` file passes FR-17's check. With one unanswered, FR-17's check names it.
+- **AC-30 (privacy):** AC-11's sentinel test also covers `review`, `review-apply`, the review log and every committed file they touch. The review page's HTML escapes a sentinel holding `<script>`.
 
 ## Non-functional requirements
 - **Privacy (SP-01, ADR 0012):**
@@ -226,6 +258,10 @@ Questions 1 to 6 answered by the lead on 2026-12-03, and 7 to 10 on 2026-12-08: 
 - [x] **8. Hours: self-reported or Label Studio's time-open?** *Recommendation:* self-reported hours are the measure (design v1 §4: "the lead records hours spent"). Label Studio's `lead_time` is logged beside them as a check. It counts time with a task open, including idle time, and can miss work done outside the tool.
 - [x] **9. Flagged pairs (design v1 §5.3 item 5, stratum S1).** Pass 1 has no way to flag a pair. Label Studio relations can't cross tasks, and occurrence IDs don't exist until import. *Recommendation:* add a per-occurrence `flag` choice ("relates to another comment") to the pass 1 configuration now, before the first holdout read, as a reminder. During pass 2, the annotator turns each flag into group-ID pairs in a gitignored flags file with a committed hash, which the pool spec reads. The configuration change adds a field and changes no existing one; the dev records don't have it, which is fine because dev pairs don't use it.
 - [x] **10. Who builds the review page for pass 2?** *Recommendation:* the existing groups page (FR-6), run by the annotator. The positive review at the end of pass 3 belongs to the pool spec.
+
+- [ ] **11. A local server, or a page that downloads a file?** *Recommendation:* a small server on 127.0.0.1 that saves each click. A static page would make the lead download a file and move it into place after every session, the kind of step that went wrong in batch 1.
+- [ ] **12. What does Disagree do when the lead gives no note?** *Recommendation:* drop the item and don't redraft it. The lead rejected it, and guessing a replacement would put Claude's judgment back in.
+- [ ] **13. Partial disagreement** (the item is right but, say, its issue is wrong). *Recommendation:* answer Disagree with a note. Claude Code redrafts and the item comes back for review. There is no per-field editing on the page, to keep it simple.
 
 ## Related
 - Holdout amendment: experiment design v1 §3.2, §3.3, §4 (step 6, self-check, stopping points), §9; ADRs 0019, 0021, 0022; register AM-03, AM-06, A-05.
