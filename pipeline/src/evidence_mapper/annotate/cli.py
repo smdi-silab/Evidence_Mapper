@@ -3,6 +3,7 @@
 Output to the terminal and to logs holds IDs, counts and paths only (SP-01).
 """
 
+import json
 import logging
 import re
 from pathlib import Path
@@ -514,26 +515,70 @@ def batch_log_command(
 def stop_command(
     ctx: typer.Context,
     set_id: SetArg,
-    at: Annotated[str, typer.Option("--at", help="floor (30), target (75) or ceiling (100).")],
+    at: Annotated[
+        str,
+        typer.Option(
+            "--at", help="floor (30), target (75), ceiling (100), or adopted (with --adr)."
+        ),
+    ],
+    adr: Annotated[
+        str | None,
+        typer.Option("--adr", help="With --at adopted: the ADR that allows the early stop."),
+    ] = None,
 ) -> None:
     """Holdout: record the stopping point (FR-15; design v1 §4).
 
     Only after the batch that reaches order 20 is logged; it can be lowered later, never
     raised, and never set below the clusters already built. Pick it from time alone: no model
     output or score.
+
+    `--at adopted --adr NNNN` (FR-26) stops at the end of the adopted reference set, below the
+    floor if need be. Batches built past it are marked withdrawn in the task manifest; the
+    next import leaves them out, and pass 2 waits until the adoption matches the records.
     """
     settings: Settings = ctx.obj
     data_dir = settings.data_dir
+    withdrawn: list[int] = []
     try:
         require_holdout(set_id, "stop")
         manifest = tasks_mod.load_task_manifest(data_dir, set_id)
         log = holdout_mod.load_log(data_dir, set_id)
-        record = holdout_mod.record_stop(log, manifest, at)
+        adopted_order = None
+        if at == "adopted":
+            adopted_order = _adopted_order(data_dir, set_id)
+        record = holdout_mod.record_stop(log, manifest, at, adr=adr, adopted_order=adopted_order)
+        if at == "adopted":
+            withdrawn = tasks_mod.withdraw_batches_after(
+                data_dir, set_id, record.clusters, record.recorded_at
+            )
+            record.withdrawn_batches = withdrawn
         path = holdout_mod.write_log(data_dir, log)
     except (AnnotateError, SplitInputError) as err:
         raise _fail(err) from None
-    logger.info("annotate stop: set %s, %s", set_id, at)
-    typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters). Wrote {path}")
+    logger.info("annotate stop: set %s, %s, withdrawn %s", set_id, at, withdrawn)
+    adr_note = f", ADR {record.adr}" if record.adr else ""
+    typer.echo(f"Stop recorded: {record.at} ({record.clusters} clusters{adr_note}). Wrote {path}")
+    if withdrawn:
+        typer.echo(
+            f"Withdrawn batches: {', '.join(map(str, withdrawn))}. Wrote "
+            f"{tasks_mod.manifest_path(data_dir, set_id)} (committed). Re-import pass 1 without "
+            "them and adopt again before pass 2."
+        )
+
+
+def _adopted_order(data_dir: Path, set_id: str) -> int:
+    """FR-26: the last split order the adopted reference set covers. The adoption must exist,
+    its review files must be as adopted, and it must end on a batch boundary."""
+    sp = adj_mod.adoption_path(data_dir, set_id)
+    if not sp.is_file():
+        raise AnnotateError("No adopted reference set: run `annotate adopt` first")
+    summary = json.loads(sp.read_text(encoding="utf-8"))
+    if summary.get("source") == "reviewed" and not review_mod.reviews_current(
+        data_dir, set_id, summary
+    ):
+        raise AnnotateError("The review files changed since adoption: adopt again first")
+    full = tasks_mod.load_task_manifest(data_dir, set_id, include_withdrawn=True)
+    return holdout_mod.adopted_prefix(full, int(summary["tasks"]))
 
 
 @annotate_app.command("timing")

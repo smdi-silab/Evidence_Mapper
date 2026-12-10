@@ -128,6 +128,7 @@ When Claude Code says a batch is ready:
 4. Ask the lead to review. Then `annotate review-apply <set-id>`, and redraft from `drafts/redraft.json`. List each handled key in `drafts/handled.json`, re-import, and ask the lead to review again until no item is unreviewed.
 5. `annotate batch-log <set-id> --batch N --hours H` (the lead's review hours), then `annotate adopt <set-id> --reviewed`.
 6. **After the batch that reaches order 20:** `annotate timing`. Claude (chat) re-projects from `timing.md`, and the lead picks a stop from time alone (`annotate stop`).
+   - **Early stop (FR-26, ADR 0025):** to stop at the comments already adopted, below the floor, run `annotate stop <set-id> --at adopted --adr NNNN` with the ADR that allows it. Batches built past the stop are marked withdrawn. Then take them out of `drafts/labels.json`, run `annotate draft`, re-import with `--replace`, and check that `adopt` doesn't need re-running (or re-run `adopt --reviewed`) before pass 2.
 
 ### Pass 2
 Once pass 1 reaches the stop:

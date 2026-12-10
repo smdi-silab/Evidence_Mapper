@@ -85,6 +85,14 @@ class Batch(BaseModel):
     first_order: int
     last_order: int
     comment_ids: list[str]
+    withdrawn_at: str | None = None  # FR-26: built past an early stop, never annotated
+
+    @model_serializer(mode="wrap")
+    def _omit_withdrawn(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("withdrawn_at") is None:
+            data.pop("withdrawn_at", None)  # earlier manifests keep their bytes
+        return data
 
 
 class TaskManifest(BaseModel):
@@ -409,11 +417,48 @@ def load_task_manifest_or_none(data_dir: Path, set_id: str) -> TaskManifest | No
     return TaskManifest.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-def load_task_manifest(data_dir: Path, set_id: str) -> TaskManifest:
+def load_task_manifest(
+    data_dir: Path, set_id: str, *, include_withdrawn: bool = False
+) -> TaskManifest:
+    """The set's task manifest. Withdrawn holdout batches (FR-26) and their tasks are left
+    out unless `include_withdrawn`: no command annotates, adopts, groups or times them."""
     path = manifest_path(data_dir, set_id)
     if not path.is_file():
         raise AnnotateError(f"No task manifest for set {set_id}: run `annotate tasks` first")
-    return TaskManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = TaskManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    return manifest if include_withdrawn else active(manifest)
+
+
+def active(manifest: TaskManifest) -> TaskManifest:
+    """The manifest without withdrawn batches and their tasks (FR-26)."""
+    gone = {c for b in manifest.batches or [] if b.withdrawn_at for c in b.comment_ids}
+    if not gone:
+        return manifest
+    return manifest.model_copy(
+        update={
+            "tasks": [t for t in manifest.tasks if t.comment_id not in gone],
+            "batches": [b for b in manifest.batches or [] if not b.withdrawn_at],
+        }
+    )
+
+
+def withdraw_batches_after(
+    data_dir: Path, set_id: str, last_order: int, withdrawn_at: str
+) -> list[int]:
+    """Mark every batch that starts after `last_order` withdrawn (FR-26). Returns the batch
+    numbers newly marked. Tasks, offsets and hashes are unchanged."""
+    manifest = load_task_manifest(data_dir, set_id, include_withdrawn=True)
+    marked = []
+    batches = []
+    for b in manifest.batches or []:
+        if b.first_order > last_order and b.withdrawn_at is None:
+            b = b.model_copy(update={"withdrawn_at": withdrawn_at})
+            marked.append(b.batch)
+        batches.append(b)
+    if marked:
+        manifest = manifest.model_copy(update={"batches": batches})
+        manifest_path(data_dir, set_id).write_text(dump(manifest), encoding="utf-8")
+    return marked
 
 
 def write_tasks(data_dir: Path, manifest: TaskManifest, built: list[BuiltTask]) -> list[Path]:

@@ -544,3 +544,69 @@ def test_batch_log_records_counts_and_history(holdout_env: HoldoutEnv, tmp_path:
     assert (b.claims, b.recommendations, b.hours) == (4, 4, 1.25)
     assert b.lead_time_seconds == 360.0 and b.lead_time_tasks == 4
     assert [h.hours for h in b.history] == [1.0]
+
+
+def test_ac31_early_stop_at_adopted_prefix(holdout_env: HoldoutEnv, tmp_path: Path) -> None:
+    """AC-31 (FR-26, ADR 0025): an early stop at the adopted prefix withdraws the batch built
+    past it; pass 2 waits for a re-import without it, then sees orders 1 to 20 only."""
+    import holdout_flow as hf
+
+    from evidence_mapper.annotate import adjudicate as adj_mod
+
+    env = holdout_env
+    for n in (10, 10):
+        assert hf.batch(env, n).exit_code == 0
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    for n in (1, 2):
+        assert hf.log_batch(env, n, 1.0).exit_code == 0
+    r = hf.cli("stop", env.set_id, "--at", "adopted", "--adr", "0025")
+    assert r.exit_code != 0 and "annotate adopt" in r.output  # nothing adopted yet
+    assert hf.cli("adopt", env.set_id, "--annotator", "lead").exit_code == 0
+    assert hf.batch(env, 5).exit_code == 0  # batch 3, orders 21 to 25: built, never adopted
+    assert hf.import_all(env, tmp_path).exit_code == 0
+    assert not adj_mod.adoption_current(env.data_dir, env.set_id)
+
+    r = hf.cli("stop", env.set_id, "--at", "adopted")
+    assert r.exit_code != 0 and "--adr" in r.output
+    r = hf.cli("stop", env.set_id, "--at", "floor", "--adr", "0025")
+    assert r.exit_code != 0 and "only for --at adopted" in r.output
+    r = hf.cli("stop", env.set_id, "--at", "adopted", "--adr", "0025")
+    assert r.exit_code == 0, r.output
+
+    log = holdout_mod.load_log(env.data_dir, env.set_id)
+    s = log.stops[-1]
+    assert (s.at, s.clusters, s.adr, s.withdrawn_batches) == ("adopted", 20, "0025", [3])
+    full = tasks_mod.load_task_manifest(env.data_dir, env.set_id, include_withdrawn=True)
+    assert len(full.tasks) == 25 and full.batches is not None
+    assert [b.withdrawn_at is not None for b in full.batches] == [False, False, True]
+    assert len(tasks_mod.load_task_manifest(env.data_dir, env.set_id).tasks) == 20  # active
+
+    r = hf.cli("stop", env.set_id, "--at", "floor")
+    assert r.exit_code != 0 and "never raised" in r.output
+    r = hf.cli("groups", env.set_id, "--proposer", "lead")
+    assert r.exit_code != 0 and "annotate adopt" in r.output  # records still hold batch 3
+    assert hf.batch(env, 1).exit_code != 0  # nothing more is built past the stop
+
+    assert hf.import_all(env, tmp_path).exit_code == 0  # now orders 1 to 20 only
+    assert adj_mod.adoption_current(env.data_dir, env.set_id)
+    r = hf.cli("groups", env.set_id, "--proposer", "lead")
+    assert r.exit_code == 0, r.output
+    occ = adj_mod.load_adjudicated_occurrences(env.data_dir, env.set_id)
+    batch3 = set(full.batches[2].comment_ids)
+    assert len({o.comment_id for o in occ}) == 20 and not batch3 & {o.comment_id for o in occ}
+
+
+def test_ac31_withdrawn_mark_keeps_earlier_manifest_bytes(holdout_env: HoldoutEnv) -> None:
+    """AC-31: batches that aren't withdrawn serialize as before (no new key)."""
+    import holdout_flow as hf
+
+    env = holdout_env
+    assert hf.batch(env, 3).exit_code == 0
+    text = tasks_mod.manifest_path(env.data_dir, env.set_id).read_text()
+    assert "withdrawn_at" not in text
+    assert (
+        '"adr"'
+        not in holdout_mod.write_log(
+            env.data_dir, holdout_mod.load_log(env.data_dir, env.set_id)
+        ).read_text()
+    )

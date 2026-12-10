@@ -53,3 +53,8 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] **T32:** Privacy test across the new commands (covers AC-30)
 - [x] **T33:** Docs: `docs/annotation-setup.md` §7, CLAUDE.md, `docs/architecture.md`, spec status (covers FR-25)
 - [ ] **T34 (operational, after T33):** retire the `tony` import; redraft batch 1 as `claude-draft` with the lead's spans; the lead reviews batch 1; contamination log follow-up
+
+### Early stop amendment (FR-26, AC-31; ADR 0025, approved 2026-12-10)
+- [x] **T35:** Withdrawn batches in the task manifest and the active view; `adopted` stop with `--adr`; `stop` withdraws batches past it (covers FR-26, AC-31)
+- [x] **T36:** Docs: ADR 0025, register, CLAUDE.md, `docs/annotation-setup.md` §7, spec status
+- [ ] **T37 (operational):** record the early stop at 20 on the holdout (withdraws batch 3), take batch 3 out of the draft, re-import, confirm the adoption matches, and commit

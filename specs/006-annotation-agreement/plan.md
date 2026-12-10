@@ -506,3 +506,16 @@ The fixture's 25 made-up holdout clusters are reused. `tests/holdout_flow.py` ga
 - **Quote matching:** a quote that appears twice in a comment needs `nth`. The draft command refuses rather than guesses.
 - **A running page and a re-import at once:** the page reads the draft when it starts, so answers given after a re-import may carry old hashes. They become stale and are shown again, so nothing is lost or mislabeled. The page says to restart after a redraft.
 - **Anchoring** (ADR 0024) is a method risk, not a code risk. The page puts the passage before the draft's statement, so the lead reads the text first.
+
+## Early stop amendment (FR-26; ADR 0025; approved 2026-12-10)
+
+### Approach
+- **Task manifest (`tasks.py`):** `Batch.withdrawn_at` (omitted when unset, so earlier manifests keep their bytes). `load_task_manifest` returns the active view, without withdrawn batches or their tasks, unless `include_withdrawn=True`. So import, draft, review, adopt, groups and timing all leave withdrawn batches out with no change of their own. The batch builder still reads the full manifest, and its stop check refuses any batch past the stop. `withdraw_batches_after` marks every batch that starts after the stop.
+- **Holdout log (`holdout.py`):** the `adopted` stop, with `StopRecord.adr` and `withdrawn_batches` (both omitted when unset). `adopted_prefix` finds the batch boundary that matches the adoption's task count. It refuses without an ADR number in `NNNN` form, before order 20 is logged, when no logged batch ends at the prefix, when a logged batch lies past it, or when the stop would rise.
+- **CLI (`stop`):** `--adr`. For `--at adopted`, it reads `adoption.json`, checks that the review files are as adopted, records the stop, withdraws the batches past it, and says to re-import and adopt again before pass 2.
+
+### Testing strategy (early stop amendment)
+| AC | Test | Kind |
+|---|---|---|
+| AC-31 | `test_annotate_holdout.py::test_ac31_early_stop_at_adopted_prefix`; `::test_ac31_withdrawn_mark_keeps_earlier_manifest_bytes` | CLI |
+| (unchanged) | the full existing suite, including AC-19 | all |

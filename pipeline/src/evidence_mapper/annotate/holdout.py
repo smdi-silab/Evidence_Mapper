@@ -9,11 +9,14 @@ split orders, counts by kind, hours and dates, never text or labels beyond count
 - **Stops (design v1 §4):** floor 30, target 75 or ceiling 100 clusters. Recorded only once a
   logged batch reaches split order 20; never raised; never below the clusters already built
   (plan decision 3). No model output or score is read.
+- **Early stop (FR-26, ADR 0025):** `adopted` stops at the end of the adopted prefix, below
+  the floor if need be, and names the ADR that allows it. Batches built past it are withdrawn.
 - **Files:** hashes of the gitignored holdout groups, flags and review files (FR-17), so the
   pool spec can check what it reads.
 """
 
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -24,7 +27,7 @@ from evidence_mapper.annotate.inputs import AnnotateError, manifests_dir
 from evidence_mapper.annotate.tasks import CHARS_PER_PAGE, Batch, TaskManifest
 from evidence_mapper.split.manifest import ClusterRecord
 
-StopName = Literal["floor", "target", "ceiling"]
+StopName = Literal["floor", "target", "ceiling", "adopted"]
 STOPS: dict[str, int] = {"floor": 30, "target": 75, "ceiling": 100}
 CHECK_ORDER = 20  # the batch that reaches this order times the work (design v1 §4)
 
@@ -75,6 +78,17 @@ class StopRecord(BaseModel):
     at: StopName
     clusters: int
     recorded_at: str
+    adr: str | None = None  # FR-26: the ADR that allows an early stop
+    withdrawn_batches: list[int] = []
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("adr") is None:
+            data.pop("adr", None)  # earlier entries keep their bytes
+        if not data.get("withdrawn_batches"):
+            data.pop("withdrawn_batches", None)
+        return data
 
 
 class HoldoutLog(BaseModel):
@@ -169,12 +183,39 @@ def log_batch(
     return entry
 
 
+def adopted_prefix(manifest: TaskManifest, adopted_tasks: int) -> int:
+    """The last split order of the batches the adoption covers (FR-26). `manifest` includes
+    withdrawn batches. Refuses an adoption that doesn't end on a batch boundary."""
+    count = 0
+    for b in sorted(manifest.batches or [], key=lambda x: x.batch):
+        count += len(b.comment_ids)
+        if count == adopted_tasks:
+            return b.last_order
+        if count > adopted_tasks:
+            break
+    raise AnnotateError(
+        f"The adoption covers {adopted_tasks} tasks, which doesn't end on a batch boundary"
+    )
+
+
 def record_stop(
-    log: HoldoutLog, manifest: TaskManifest, at: str, now: datetime | None = None
+    log: HoldoutLog,
+    manifest: TaskManifest,
+    at: str,
+    now: datetime | None = None,
+    *,
+    adr: str | None = None,
+    adopted_order: int | None = None,
 ) -> StopRecord:
-    """Record the stopping point (design v1 §4; FR-15)."""
+    """Record the stopping point (design v1 §4; FR-15). `adopted` (FR-26) stops at
+    `adopted_order`, the end of the adopted prefix, and needs `adr`; the caller withdraws the
+    batches built past it."""
+    if at == "adopted":
+        return _record_early_stop(log, adr, adopted_order, now)
+    if adr is not None:
+        raise AnnotateError("--adr is only for --at adopted")
     if at not in STOPS:
-        raise AnnotateError(f"--at must be one of {', '.join(STOPS)}")
+        raise AnnotateError(f"--at must be one of {', '.join([*STOPS, 'adopted'])}")
     if not any(b.last_order >= CHECK_ORDER for b in log.batches):
         raise AnnotateError(
             f"A stop is picked after the batch that reaches order {CHECK_ORDER} is imported and "
@@ -192,6 +233,36 @@ def record_stop(
             f"{built} clusters are already built; a stop at {at} ({clusters}) would be below them"
         )
     record = StopRecord(at=at, clusters=clusters, recorded_at=_now(now))  # type: ignore[arg-type]
+    log.stops.append(record)
+    return record
+
+
+def _record_early_stop(
+    log: HoldoutLog, adr: str | None, adopted_order: int | None, now: datetime | None
+) -> StopRecord:
+    if adr is None or not re.fullmatch(r"\d{4}", adr):
+        raise AnnotateError("An early stop names the ADR that allows it: --adr NNNN")
+    if adopted_order is None:
+        raise AnnotateError("No adopted reference set: run `annotate adopt` first")
+    if not any(b.last_order >= CHECK_ORDER for b in log.batches):
+        raise AnnotateError(
+            f"A stop is picked after the batch that reaches order {CHECK_ORDER} is imported and "
+            "logged with `annotate batch-log`"
+        )
+    past = [b.batch for b in log.batches if b.last_order > adopted_order]
+    if not any(b.last_order == adopted_order for b in log.batches):
+        raise AnnotateError(f"No logged batch ends at order {adopted_order}, the adopted prefix")
+    current = log.current_stop()
+    if current is not None and adopted_order > current:
+        raise AnnotateError(
+            f"The stop can be lowered, never raised: it is {current} clusters, the adopted "
+            f"prefix is {adopted_order}"
+        )
+    if past:
+        raise AnnotateError(
+            f"Batches past the adopted prefix are logged ({past}): adopt them instead"
+        )
+    record = StopRecord(at="adopted", clusters=adopted_order, recorded_at=_now(now), adr=adr)
     log.stops.append(record)
     return record
 

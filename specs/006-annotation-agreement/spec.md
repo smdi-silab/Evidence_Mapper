@@ -1,6 +1,6 @@
 # Spec 006: Annotation in Label Studio and agreement measurement
 
-- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24). **Reviewed-draft holdout amendment (FR-19 to FR-25, AC-23 to AC-30) approved by the lead 2026-12-10 (ADR 0024), with open questions 11 to 13 answered as recommended**; implemented 2026-12-10 (tasks T25 to T33)
+- **Status:** Implemented, 2026-12-04 (the pilot's inputs ran through in four rounds, spike 001). Approved by the lead, 2026-12-03 (open questions answered as recommended; evidence-link fields on the evidence region, option (a)); FR-7 amended 2026-12-04 and 2026-12-08. **Holdout amendment (FR-12 to FR-18, AC-14 to AC-22) approved by the lead 2026-12-08, with open questions 7 to 10 answered as recommended**; implemented 2026-12-08 (tasks T15 to T24). **Reviewed-draft holdout amendment (FR-19 to FR-25, AC-23 to AC-30) approved by the lead 2026-12-10 (ADR 0024), with open questions 11 to 13 answered as recommended**; implemented 2026-12-10 (tasks T25 to T33). **Early stop amendment (FR-26, AC-31) approved by the lead 2026-12-10 (ADR 0025)**; implemented 2026-12-10 (tasks T35 to T37)
 - **Owner:** Tony Lizza
 - **Created:** 2026-12-03
 - **Branch:** feat/006-annotation-agreement
@@ -174,6 +174,14 @@ ADR 0024 replaces the lead's own labeling with drafts by Claude Code that the le
 - **FR-24: Pass 2 (changes FR-17).** Claude Code runs `annotate groups --proposer claude-draft` and fills in the flag pairs. `annotate review <set-id> --groups` shows each multi-member group and each flagged pair, with the members' statements and passages. The lead answers Keep or Change, with a reason. That writes the `groups-review` file FR-17 already checks, and a Change goes back to Claude Code to redraft.
 - **FR-25: Who reads holdout text (changes FR-18).** The lead, and Claude Code for drafting and redrafting only. Claude Code doesn't change any file `frozen-step5.json` lists, and Claude (chat) receives committed counts only. The holdout commands may be run by either. `docs/annotation-setup.md` §7 and CLAUDE.md change to match.
 
+**Early stop amendment (ADR 0025; approved by the lead 2026-12-10).** The lead stops holdout pass 1 at the adopted prefix, orders 1 to 20, below the floor. FR-26 adds that path. FR-15's three stops are unchanged.
+
+- **FR-26: Early stop at the adopted prefix (changes FR-15, FR-17, FR-22).**
+  - `annotate stop <set-id> --at adopted --adr NNNN` records a stop at the last order the adopted reference set covers, with the ADR number and the date. It is refused without an ADR number, without an adoption, when the review files have changed since adoption, when the adoption doesn't end on a batch boundary, or when a logged batch lies past it. A stop can only be lowered, as before.
+  - The same call marks every batch built past the stop `withdrawn` in the committed task manifest, with the date. The stop record lists them. Withdrawn batches aren't annotated, imported, adopted, grouped or timed: every command reads the manifest without them.
+  - Pass 2 still needs the adoption to match the raw records (FR-17). So after the stop, pass 1 is re-imported without the withdrawn batches, and pass 2 can start once that matches.
+  - For the 2026-12-10 holdout: the early stop at 20 is recorded, which withdraws batch 3. Then batch 3's drafts come out of the draft file, and the draft is re-imported with `--replace`.
+
 ## Acceptance criteria
 - **AC-1:** Given a dev representative with a body and two attachments (one page without a text layer), when tasks are built, then the task text holds the body and every text page in order, with headers. Every character outside the headers maps to the right `{doc_id, page, offset}`, and the page without text is absent.
 - **AC-2:** Given a holdout comment, a non-representative cluster member, or an unknown ID, when tasks are built, then the command exits non-zero, names the comment, and writes no task file.
@@ -207,6 +215,7 @@ ADR 0024 replaces the lead's own labeling with drafts by Claude Code that the le
 - **AC-28 (review log):** Given a batch with known answers, when `batch-log` runs, then the committed log holds the counts by answer and the review file's hash, and no text.
 - **AC-29 (pass 2 review):** Given proposed groups with two multi-member groups and one flagged pair, when the lead answers all three on the page, then the `groups-review` file passes FR-17's check. With one unanswered, FR-17's check names it.
 - **AC-30 (privacy):** AC-11's sentinel test also covers `review`, `review-apply`, the review log and every committed file they touch. The review page's HTML escapes a sentinel holding `<script>`.
+- **AC-31 (early stop):** Given batches 1 and 2 logged and adopted and batch 3 built and imported, `stop --at adopted` is refused without `--adr` (and before any adoption), and `--adr` is refused with another stop. With `--adr 0025`, the stop is recorded at 20 with the ADR number and batch 3 listed as withdrawn. The task manifest marks batch 3 `withdrawn`, and commands see 20 tasks. A later `floor` is refused (it would raise the stop). No further batch can be built. `groups` is refused until pass 1 is re-imported without batch 3, and then sees only orders 1 to 20.
 
 ## Non-functional requirements
 - **Privacy (SP-01, ADR 0012):**
