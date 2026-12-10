@@ -6,7 +6,19 @@ The gate report includes this log in full ([experiment design](experiment-design
 
 Every time holdout text or labels touched development (prompts, thresholds, the rubric or the issue list), with the date, the person and what changed (experiment design §3.3).
 
-*None recorded.*
+### 2026-12-10: lead's first holdout read
+
+- **Who:** the lead (annotator `tony`). **Set:** `EPA-HQ-OW-2023-0222.v1.holdout`, pass 1, batch 1, about two hours.
+- **From this date,** ADR 0022 item 9 applies: the lead doesn't review dev model output or dev scores, and doesn't suggest or judge prompt or threshold changes, until holdout annotation ends.
+- **Before this date,** the step 5 configuration was already frozen (`frozen-step5.json`), so no development choice can depend on the holdout.
+
+### 2026-12-10: Claude Code ran the holdout pass 1 import for batch 1, at the lead's instruction
+
+- **Set:** `EPA-HQ-OW-2023-0222.v1.holdout`, pass 1, annotator `tony`.
+- **Rule departed from:** annotation setup §7 and AM-06 say the lead runs every holdout command and Claude Code never runs one on the real split. The lead was told this and instructed Claude Code to go ahead.
+- **What Claude Code did:** moved the lead's export file, without opening it, from `data/` into the set's gitignored `exports/` folder, then ran `annotate import ... --replace`. The import refused the file and wrote nothing.
+- **What Claude Code saw:** file names and sizes, and the importer's error list: holdout comment IDs, Label Studio region IDs, and the reasons each region failed. It saw no comment text, statements, labels or field values.
+- **Effect on development:** none expected. The step 5 configuration was frozen before this (`frozen-step5.json`), and no prompt, threshold, rubric or issue-list change followed. No holdout text or labels reached any development artifact.
 
 ## Protocol deviations
 
