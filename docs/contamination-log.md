@@ -18,6 +18,7 @@ Every time holdout text or labels touched development (prompts, thresholds, the 
 - **Rule departed from:** annotation setup §7 and AM-06 say the lead runs every holdout command and Claude Code never runs one on the real split. The lead was told this and instructed Claude Code to go ahead.
 - **What Claude Code did:** moved the lead's export file, without opening it, from `data/` into the set's gitignored `exports/` folder, then ran `annotate import ... --replace`. The import refused the file and wrote nothing.
 - **What Claude Code saw:** file names and sizes, and the importer's error list: holdout comment IDs, Label Studio region IDs, and the reasons each region failed. It saw no comment text, statements, labels or field values.
+- **Follow-up the same day:** to diagnose a missing field, Claude Code read only the project titles and labeling configurations from the lead's holdout Label Studio database (read-only), and compared the configuration with `pass1.issues-v1.xml` (it matched). It read no comment text or labels.
 - **Effect on development:** none expected. The step 5 configuration was frozen before this (`frozen-step5.json`), and no prompt, threshold, rubric or issue-list change followed. No holdout text or labels reached any development artifact.
 
 ## Protocol deviations
