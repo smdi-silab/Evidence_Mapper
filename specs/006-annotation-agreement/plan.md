@@ -421,3 +421,88 @@ The fixture `tests/fake_annotation.py` gains a holdout of 25 tiny made-up cluste
 - **The flag field arrives with batch 1.** It must be in the configuration before the first holdout read, so T18 comes before the docs task, and the setup doc says to load the regenerated XML.
 - **Page-equivalent estimates for unbuilt clusters** rest on the design's metadata method (97% on dev30). They are labeled estimates and are replaced by measured task sizes as batches are built.
 - **The lead runs everything alone,** so a wrong command can't be caught by a second person. Every command refuses rather than guesses, and names what's wrong.
+
+## Reviewed-draft holdout amendment (FR-19 to FR-25)
+
+- **Spec:** FR-19 to FR-25 and AC-23 to AC-30, approved 2026-12-10 (ADR 0024), with open questions 11 to 13 answered as recommended.
+- **Status:** Draft, awaiting the lead's approval.
+
+### Approach
+Claude Code drafts, the existing import checks the drafts, and the lead reviews them on a local page. The new code goes in one new module, `review.py`. The existing holdout commands gain options rather than being replaced. Dev sets and the dev commands don't change.
+
+The workflow for each batch, once built:
+1. **Batch (Claude Code):** `annotate tasks <split-id> --holdout --set holdout --next N`, as today.
+2. **Draft (Claude Code):**
+   - Claude Code writes the batch's items to a gitignored labels file, with each span given as its exact text, and runs `annotate draft <set-id> --labels <file>`.
+   - That command finds each span's offsets in the task text and writes one Label Studio-format draft holding every batch.
+   - Claude Code then runs `annotate import <draft> --set <set-id> --pass 1 --annotator claude-draft --replace`, so every FR-3 check applies.
+3. **Review (the lead):** `annotate review <set-id> --batch N` prints a link and opens the page. Every click is saved. Ctrl+C stops it.
+4. **Apply (Claude Code):** `annotate review-apply <set-id>` writes the reviewed set and the redraft list. Claude Code redrafts from the list, re-imports, and the lead reviews the changed items. This repeats until nothing is left.
+5. **Log (either):** `annotate batch-log <set-id> --batch N --hours H`, with the lead's review hours.
+6. **Adopt (either):** `annotate adopt <set-id> --reviewed`.
+
+### Module changes
+| Module | Change |
+|---|---|
+| `review.py` (new) | **Labels file** model and `build_draft` (quote → offsets; refuses a quote not found, or found more than once without `nth`). **Item content hash**: the occurrence record without `annotator`, plus its evidence links, canonical JSON, SHA-256. **Review file** model, `apply_review`, the **redraft list**, the **handled file**. **Local server** (stdlib `http.server`) and the page renderer. |
+| `ls_import.py` | `retire_import(data_dir, set_id, annotator)`: removes that annotator's raw files (local) and moves their manifest entry to a `retired` list in `annotations.json` (committed, hashes and counts kept). Holdout only; refused once groups exist. |
+| `adjudicate.py` | `adopt(..., reviewed=True)` reads the reviewed set from `review-apply`'s logic, rerun at adopt time so it is never stale. Refuses while any item is unreviewed or stale, naming the first. `adoption.json` records `source: "reviewed"` and the review file hashes. |
+| `holdout.py` | `BatchLog` gains optional `review` counts `{drafted, agree, disagree, not_sure, missed_notes, redrafted, review_sha256}`, and an optional `note`. They're left out of the JSON when unset, so batch 1's existing entry is unchanged until it is re-logged. |
+| `groups.py` | `FlagsFile` pairs gain optional `decision` (`kept`/`changed`) and `reason`. On a holdout set `groups-review` also refuses a flagged pair with no decision. |
+| `cli.py` | New `draft`, `review`, `review-apply`, `retire-import`; `adopt --reviewed`; `batch-log --note`. |
+
+### FR-19: drafts
+- **Labels file** (gitignored, `data/work/annotation/<set-id>/drafts/labels.json`):
+  - one entry per region: `comment_id`, `label`, `quote` (exact task text) or `start`/`end`, optional `nth`, and the same field names the Label Studio config uses;
+  - evidence entries name their targets by a local key;
+  - region IDs are kept when given (batch 1 keeps the lead's IDs), otherwise derived from a hash.
+- **Draft file:** `data/work/annotation/<set-id>/drafts/draft.json`, in the exact Label Studio export shape the import already reads (the fixture from T1b is the reference).
+- **Retiring `tony`:** `annotate retire-import <set-id> --annotator tony` runs once before the first `claude-draft` import. `adopt` and `batch-log` then see one annotator again.
+
+### FR-20: the review page
+- **Server:** `ThreadingHTTPServer` on `127.0.0.1`, port given or free, and a `secrets.token_urlsafe(32)` session token. Every request must carry the token (`?t=` on the page, a header on saves). Otherwise the answer is 403.
+- **Page:**
+  - The HTML is rendered on the server, with all text escaped, and a CSP of `default-src 'none'; script-src 'nonce-…'; style-src 'nonce-…'; connect-src 'self'`.
+  - One comment at a time, with **Previous** and **Next** buttons. Items are colored by kind, evidence passages are shaded, and clicking an item scrolls to its card.
+  - **Each card:** kind, statement, issue(s), evidence status, scope that isn't `unknown`, the recommendation fields, and its evidence passages. Then **Agree**, **Disagree** and **Not sure** buttons and a note box.
+  - **At the end of each comment:** a **Missed** box and **Done with this comment**.
+  - **Header:** a progress line ("12 of 64 answered").
+- **Saving:** each click is a `POST` that rewrites `data/annotations/holdout/<set-id>/review/batch-<n>.json` atomically: `{items: {occurrence_id: {answer, note, item_sha256, answered_at}}, comments: {comment_id: {missed, done}}}`. The terminal shows counts only.
+
+### FR-21: applying the review
+- **Answers:** an answer counts only if its `item_sha256` matches the current draft item. Otherwise the item is stale and counts as unreviewed. Answers for items no longer in the draft are ignored, and counted as "superseded".
+- **Output:**
+  - `data/annotations/holdout/<set-id>/reviewed/{occurrences,evidence_links,premise_links}.jsonl`;
+  - the redraft list `data/work/annotation/<set-id>/drafts/redraft.json`: Disagree answers with a note and Missed notes, each with a key;
+  - Claude Code lists the keys it has dealt with in `drafts/handled.json`, and handled keys drop off the list.
+- **Not sure:** adds `uncertain: true` and appends `review: <note>` to `notes`.
+- **Committed:** nothing new. `batch-log` carries the counts.
+
+### FR-22 to FR-25
+- **FR-22:** `adopt --reviewed` as above. Without `--reviewed`, `adopt` keeps its FR-14 behaviour.
+- **FR-23:** `batch-log` fills `review` from the batch's review file and the draft. The `note` option records, for example, that batch 1's 2.0 hours were span drawing. Re-logging keeps history, as today.
+- **FR-24:**
+  - `annotate review <set-id> --groups` shows each multi-member group (members' statements and passages) and each flagged pair, with **Keep** or **Change** and a reason.
+  - Answers go into `groups-review.json` and the `decision` and `reason` fields of `flags.json`, the files `groups-review` already checks.
+  - A Change goes onto the redraft list.
+- **FR-25:** docs only. Rewrite `docs/annotation-setup.md` §7 for the reviewed-draft workflow, in plain steps for the lead. Update CLAUDE.md (the holdout rules and Commands) and `docs/architecture.md`.
+
+### Testing strategy (reviewed-draft amendment)
+The fixture's 25 made-up holdout clusters are reused. `tests/holdout_flow.py` gains a helper that writes a labels file for the fake batches.
+
+| Acceptance criterion | Test(s) | Type |
+|---|---|---|
+| AC-23 | `test_annotate_review.py::test_ac23_draft_import_equals_export_import`; `::test_ac23_retired_import_kept_in_log`; `::test_draft_quote_not_found_or_ambiguous_refused` | CLI |
+| AC-24 | `::test_ac24_answer_saved_with_hash` (server on a free port in a thread, urllib); `::test_ac24_no_token_refused`; `::test_ac24_bound_to_localhost` | integration |
+| AC-25 | `::test_ac25_redrafted_item_is_unreviewed` | unit |
+| AC-26 | `::test_ac26_apply_agree_unsure_disagree_missed`; `::test_ac26_drafts_unchanged` | unit + CLI |
+| AC-27 | `::test_ac27_adopt_reviewed_refuses_unanswered_then_succeeds` | CLI |
+| AC-28 | `::test_ac28_batch_log_review_counts_and_hash` | CLI |
+| AC-29 | `::test_ac29_groups_page_answers_pass_groups_review`; `::test_ac29_unanswered_group_named` | integration |
+| AC-30 | `test_annotate_privacy.py::test_ac30_review_commands_no_sentinel`; `test_annotate_review.py::test_ac30_page_escapes_script_sentinel` | CLI |
+| (unchanged) | the full existing suite, including AC-14 to AC-22 | all |
+
+### Risks (reviewed-draft amendment)
+- **Quote matching:** a quote that appears twice in a comment needs `nth`. The draft command refuses rather than guesses.
+- **A running page and a re-import at once:** the page reads the draft when it starts, so answers given after a re-import may carry old hashes. They become stale and are shown again, so nothing is lost or mislabeled. The page says to restart after a redraft.
+- **Anchoring** (ADR 0024) is a method risk, not a code risk. The page puts the passage before the draft's statement, so the lead reads the text first.

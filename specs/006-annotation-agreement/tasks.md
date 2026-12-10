@@ -41,3 +41,15 @@ Each task names the requirements (FR) or acceptance criteria (AC) it covers.
 - [x] `docs/architecture.md` updated
 - [x] ADR written for any significant decision (none beyond ADR 0017; plan decisions 1–4 recorded in plan.md)
 - [x] Spec Status set to Implemented (after T1b and the real pilot inputs exist)
+
+### Reviewed-draft holdout amendment (FR-19 to FR-25; plan awaiting approval)
+- [ ] **T25:** `review.py` labels file and `build_draft`; `annotate draft` (covers FR-19, AC-23 quote checks)
+- [ ] **T26:** `retire_import` and `annotate retire-import`; draft import as `claude-draft` (covers FR-19, AC-23)
+- [ ] **T27:** Item content hash, review file model, `apply_review`, redraft and handled files; `annotate review-apply` (covers FR-21, AC-25, AC-26)
+- [ ] **T28:** Review server and page for pass 1; `annotate review --batch` (covers FR-20, AC-24, AC-30 escaping)
+- [ ] **T29:** `adopt --reviewed` (covers FR-22, AC-27)
+- [ ] **T30:** `batch-log` review counts and `--note` (covers FR-23, AC-28)
+- [ ] **T31:** Pass 2 page: `annotate review --groups`, flag-pair decisions, `groups-review` check (covers FR-24, AC-29)
+- [ ] **T32:** Privacy test across the new commands (covers AC-30)
+- [ ] **T33:** Docs: `docs/annotation-setup.md` §7, CLAUDE.md, `docs/architecture.md`, spec status (covers FR-25)
+- [ ] **T34 (operational, after T33):** retire the `tony` import; redraft batch 1 as `claude-draft` with the lead's spans; the lead reviews batch 1; contamination log follow-up
