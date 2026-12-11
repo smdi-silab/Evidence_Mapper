@@ -1,0 +1,2221 @@
+{
+ "caps": {
+  "S1_max": 400,
+  "S2": 100,
+  "S3_per_band": 10,
+  "S4": 50,
+  "S5": 50
+ },
+ "comments": 20,
+ "groups_sha256": "7a40de0985b1442a6a2a33288ee7a46417fb38e2aa7873406b1f998c28bf3b6f",
+ "pairs": [
+  {
+   "a": "grp_1d8eaa5f2072e237",
+   "b": "grp_589bf2a542aa436d",
+   "kind": "claim",
+   "pair_id": "pair_ba57e22c57529090",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_1db45507e3797e6c",
+   "b": "grp_a1ff75ec8649a2a4",
+   "kind": "claim",
+   "pair_id": "pair_5b16b693729be63e",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_2d436099e8dc1dfc",
+   "b": "grp_57b5755812b8b215",
+   "kind": "recommendation",
+   "pair_id": "pair_19448272ec327a66",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_311b6481ff54bac6",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_776b22b6c62e038c",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_493d6483d9c2cf1b",
+   "b": "grp_4c2ff6fdc8557be8",
+   "kind": "recommendation",
+   "pair_id": "pair_6efb0c5e76a53115",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_50c7a730f05cccc6",
+   "b": "grp_6165c99bba886f6a",
+   "kind": "recommendation",
+   "pair_id": "pair_9ef5d75cf8cf06c1",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_50c7a730f05cccc6",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_0a4016c9e843a8a4",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_50c7a730f05cccc6",
+   "b": "grp_e39250d2e060d6f9",
+   "kind": "recommendation",
+   "pair_id": "pair_77a0f50c0ca2d991",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_50c7a730f05cccc6",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_8b2b487031b6a8fc",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_736ca58ae6a0b57c",
+   "b": "grp_d65bd075ca3a0664",
+   "kind": "recommendation",
+   "pair_id": "pair_268534c0d6af7b5e",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_79715c4ce8ca2cb1",
+   "b": "grp_9a53c4162fc840a7",
+   "kind": "claim",
+   "pair_id": "pair_0716fa9e1facff44",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_878aa7eac306dccc",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_6f86e108bd6c52b6",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_878aa7eac306dccc",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_b4f9df807c2b071e",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_96fc762fa769b4a3",
+   "b": "grp_e3c34018bc01a1ef",
+   "kind": "claim",
+   "pair_id": "pair_6b3dc22ee10ad78b",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_9a53c4162fc840a7",
+   "b": "grp_c11807f948481019",
+   "kind": "claim",
+   "pair_id": "pair_5a4812c3866079c7",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_bca3271b48c9d359",
+   "b": "grp_e39250d2e060d6f9",
+   "kind": "recommendation",
+   "pair_id": "pair_f5cba8f76719a447",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_bca3271b48c9d359",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_34c8c1f4ace31059",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_c57b2f377c94439e",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_9421bbb4eba4984a",
+   "stratum": "S1",
+   "sub": null
+  },
+  {
+   "a": "grp_07c9d3f9882d0950",
+   "b": "grp_9c8ed5c5b109e0c8",
+   "kind": "recommendation",
+   "pair_id": "pair_e3b68a22700ef519",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_094024640c4a493e",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_27a40f43fc34e9c5",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_094024640c4a493e",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_16ff318309d9f592",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_46e191de74d88b95",
+   "kind": "claim",
+   "pair_id": "pair_92c6cc2879115757",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_64b2bb82e5fa3843",
+   "kind": "claim",
+   "pair_id": "pair_ed22d93245714e0c",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_b7e130bb296c09ff",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_b6305bcad1408ead",
+   "kind": "claim",
+   "pair_id": "pair_64beb4d28be81d99",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_cf68ed345874410e",
+   "kind": "claim",
+   "pair_id": "pair_ff4465e0e1d89d22",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_184b159f104a0022",
+   "b": "grp_967ea73d44766f2a",
+   "kind": "claim",
+   "pair_id": "pair_93fefa214d47fe36",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_45c8403f24da4132",
+   "kind": "claim",
+   "pair_id": "pair_01327e92a15f4b86",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_741f58c384445ec8",
+   "kind": "claim",
+   "pair_id": "pair_be7a9ba6fe2f9519",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_7513501d467dc0eb",
+   "kind": "claim",
+   "pair_id": "pair_05d819361d353473",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_efa928ac75b9185e",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_f0742593790c93fe",
+   "kind": "claim",
+   "pair_id": "pair_62f5fb82dec82631",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_19f3db53282aa3b8",
+   "b": "grp_8a38829c16ecfc6e",
+   "kind": "claim",
+   "pair_id": "pair_0bdd4b97a1618378",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_19f3db53282aa3b8",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_e5b90571ac176c1b",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_19f3db53282aa3b8",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_8b8da5b998113efd",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_1db45507e3797e6c",
+   "b": "grp_59dc900636e533a4",
+   "kind": "claim",
+   "pair_id": "pair_ddfa89d4514f5104",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_22aadd88a73ca2c6",
+   "b": "grp_3011dfab5b6cbd42",
+   "kind": "claim",
+   "pair_id": "pair_f09abdbea8b4fb20",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_2d1fd675da551720",
+   "b": "grp_bed3c64f328e53e7",
+   "kind": "claim",
+   "pair_id": "pair_66c6619b31241eba",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_2e81835e5ca3e55f",
+   "b": "grp_967ea73d44766f2a",
+   "kind": "claim",
+   "pair_id": "pair_63bd32d7da9e3fb4",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_331263931ab568f4",
+   "b": "grp_d65bd075ca3a0664",
+   "kind": "recommendation",
+   "pair_id": "pair_9026b82eaf331d58",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_34be11804de40cfa",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_6d44607cd30e7760",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_3c7efa8a114d0397",
+   "b": "grp_8a38829c16ecfc6e",
+   "kind": "claim",
+   "pair_id": "pair_a5e2b584e4a207b2",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_3c7efa8a114d0397",
+   "b": "grp_cf68ed345874410e",
+   "kind": "claim",
+   "pair_id": "pair_cc4ad6380c972a9e",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_462ffd5efd8df9a0",
+   "b": "grp_cf68ed345874410e",
+   "kind": "claim",
+   "pair_id": "pair_0ea30f3a1cf187a4",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_46e191de74d88b95",
+   "b": "grp_59dc900636e533a4",
+   "kind": "claim",
+   "pair_id": "pair_4dbcaa9939d8cfca",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_59dc900636e533a4",
+   "b": "grp_cf68ed345874410e",
+   "kind": "claim",
+   "pair_id": "pair_0f49942166fd0bf1",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_5caa3083fde39540",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_7de66f1619da533f",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_62a2f7d51bc8b3ee",
+   "b": "grp_64b2bb82e5fa3843",
+   "kind": "claim",
+   "pair_id": "pair_a55a6a409bdd1860",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_62a2f7d51bc8b3ee",
+   "b": "grp_cf68ed345874410e",
+   "kind": "claim",
+   "pair_id": "pair_14f97ba066eaacbc",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_64b2bb82e5fa3843",
+   "b": "grp_79859f5e4d56dd8a",
+   "kind": "claim",
+   "pair_id": "pair_3d2661c48fdae833",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_64b2bb82e5fa3843",
+   "b": "grp_91c73f264428187e",
+   "kind": "claim",
+   "pair_id": "pair_a608b1c0e7780f2d",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_64b2bb82e5fa3843",
+   "b": "grp_fa386fc7206b00c6",
+   "kind": "claim",
+   "pair_id": "pair_7703ce5ba3453eb4",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_6bf7934b55b124e8",
+   "b": "grp_aa87d131bc53d2cf",
+   "kind": "recommendation",
+   "pair_id": "pair_f22ac3f1766228a9",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_79859f5e4d56dd8a",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_200989f997a33c2d",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_891a19553b5f5bae",
+   "b": "grp_aea42bb7178c3503",
+   "kind": "claim",
+   "pair_id": "pair_077aa4a81ebd74ba",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_96fc762fa769b4a3",
+   "b": "grp_a5d679fa3a04bb10",
+   "kind": "claim",
+   "pair_id": "pair_5aaa5c92c767e289",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_96fc762fa769b4a3",
+   "b": "grp_ab838e0ed0c95998",
+   "kind": "claim",
+   "pair_id": "pair_f5be5a704ce1eeac",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_a876c8998a95f8b8",
+   "b": "grp_ba988e6cd31c04ad",
+   "kind": "claim",
+   "pair_id": "pair_55be93cb740250da",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_ba988e6cd31c04ad",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_66429c8943bd4d4d",
+   "stratum": "S2",
+   "sub": "A:conflict"
+  },
+  {
+   "a": "grp_b534a3712e2f8359",
+   "b": "grp_c337e76f7aadd925",
+   "kind": "recommendation",
+   "pair_id": "pair_0572bd7d6de6aee8",
+   "stratum": "S2",
+   "sub": "A:merge"
+  },
+  {
+   "a": "grp_006eb676c6a373fd",
+   "b": "grp_31bdb31a9308fae1",
+   "kind": "claim",
+   "pair_id": "pair_7dd0890c6d454023",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_006eb676c6a373fd",
+   "b": "grp_aaf76cd70406fce2",
+   "kind": "claim",
+   "pair_id": "pair_e83705ec7393cae0",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_2292b4f458f8c612",
+   "b": "grp_285d118341212435",
+   "kind": "claim",
+   "pair_id": "pair_16f12e796c4a8e20",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_285d118341212435",
+   "b": "grp_3b9c4d3d0f37c3ff",
+   "kind": "claim",
+   "pair_id": "pair_4432416e18577c2a",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_31bdb31a9308fae1",
+   "b": "grp_495cf15de8ff1b22",
+   "kind": "claim",
+   "pair_id": "pair_574763a27649dacf",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_31bdb31a9308fae1",
+   "b": "grp_fdb47a3fe578078e",
+   "kind": "claim",
+   "pair_id": "pair_4f712d792696febc",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_3be2d8f5a61f9824",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_3f697270a6a3dda5",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_45bea5068aceb70b",
+   "b": "grp_6cf852fe2824fae6",
+   "kind": "claim",
+   "pair_id": "pair_6b71ca308b11c13c",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_45c8403f24da4132",
+   "b": "grp_f0742593790c93fe",
+   "kind": "claim",
+   "pair_id": "pair_788758e8b3013097",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_495cf15de8ff1b22",
+   "b": "grp_aaf76cd70406fce2",
+   "kind": "claim",
+   "pair_id": "pair_88fd2d3cf7ebaed1",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_523f45dd6d2576fb",
+   "b": "grp_97192b8c88869571",
+   "kind": "claim",
+   "pair_id": "pair_c037dd405f2a6060",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_57b5755812b8b215",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_a6ab4256bbc453b6",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_6165c99bba886f6a",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_0b8a492cbf4396fb",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_7449499f53d85710",
+   "b": "grp_f297416a5186a8ed",
+   "kind": "claim",
+   "pair_id": "pair_8bb83dea004c9e1f",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_96fc762fa769b4a3",
+   "b": "grp_97192b8c88869571",
+   "kind": "claim",
+   "pair_id": "pair_dc45d2cac466dc28",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_aaf76cd70406fce2",
+   "b": "grp_fdb47a3fe578078e",
+   "kind": "claim",
+   "pair_id": "pair_c730111795bf9024",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_bca3271b48c9d359",
+   "b": "grp_c57b2f377c94439e",
+   "kind": "recommendation",
+   "pair_id": "pair_ae5b94d5fd55c7bc",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_ca10d6b0ceb25795",
+   "b": "grp_e39250d2e060d6f9",
+   "kind": "recommendation",
+   "pair_id": "pair_61dc492acb9efad6",
+   "stratum": "S2",
+   "sub": "ablations:conflict"
+  },
+  {
+   "a": "grp_006eb676c6a373fd",
+   "b": "grp_1db45507e3797e6c",
+   "kind": "claim",
+   "pair_id": "pair_a590704e334d3b44",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_099fbdfaf74f5f6c",
+   "b": "grp_462ffd5efd8df9a0",
+   "kind": "claim",
+   "pair_id": "pair_4df7547c5aa6e751",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_099fbdfaf74f5f6c",
+   "b": "grp_9b041ec4a0a101de",
+   "kind": "claim",
+   "pair_id": "pair_d65d84b989001f70",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_0dae82204eb342ac",
+   "b": "grp_503ff23f79c41fe1",
+   "kind": "recommendation",
+   "pair_id": "pair_91293cb8c8ae1418",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_0dae82204eb342ac",
+   "b": "grp_ccd9c6afdf666d95",
+   "kind": "recommendation",
+   "pair_id": "pair_9c0bbd8e637a4878",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_184b159f104a0022",
+   "b": "grp_9f9077814302c9d3",
+   "kind": "claim",
+   "pair_id": "pair_8ca7b0c0cb826067",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_1db45507e3797e6c",
+   "kind": "claim",
+   "pair_id": "pair_94fe1e0a11860961",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_31bdb31a9308fae1",
+   "kind": "claim",
+   "pair_id": "pair_1d0fec2fa8dc00fa",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_18f87d587ba1ee25",
+   "b": "grp_aaf76cd70406fce2",
+   "kind": "claim",
+   "pair_id": "pair_940be547196485fa",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_1db45507e3797e6c",
+   "b": "grp_d685088d9b81c8f3",
+   "kind": "claim",
+   "pair_id": "pair_5331c474e34eeef7",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_28a65eb68b0bb273",
+   "b": "grp_462ffd5efd8df9a0",
+   "kind": "claim",
+   "pair_id": "pair_628857b52ad1be53",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_28a65eb68b0bb273",
+   "b": "grp_59dc900636e533a4",
+   "kind": "claim",
+   "pair_id": "pair_239175c8b6df3a66",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_29dfa718ab01bc4b",
+   "b": "grp_589bf2a542aa436d",
+   "kind": "claim",
+   "pair_id": "pair_844ece85bec7ca80",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_29dfa718ab01bc4b",
+   "b": "grp_8a38829c16ecfc6e",
+   "kind": "claim",
+   "pair_id": "pair_e0f70c7f22b60552",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_29dfa718ab01bc4b",
+   "b": "grp_a1db4753badfa050",
+   "kind": "claim",
+   "pair_id": "pair_c05074094f3a6bd3",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_2d1fd675da551720",
+   "b": "grp_7449499f53d85710",
+   "kind": "claim",
+   "pair_id": "pair_debf505e13d9d5a3",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_2d1fd675da551720",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_947071b803226881",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_2d1fd675da551720",
+   "b": "grp_ab838e0ed0c95998",
+   "kind": "claim",
+   "pair_id": "pair_b4eefb0ea5d18ba3",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_2d436099e8dc1dfc",
+   "b": "grp_f69491eb1c4d3141",
+   "kind": "recommendation",
+   "pair_id": "pair_156b3580b72119de",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_420d1b2be18d4537",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_47f1ad37701739cb",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_441e5c475cf51fb4",
+   "b": "grp_523f45dd6d2576fb",
+   "kind": "claim",
+   "pair_id": "pair_3b643c02ebed8a20",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_441e5c475cf51fb4",
+   "b": "grp_7449499f53d85710",
+   "kind": "claim",
+   "pair_id": "pair_8f4ee6330a93222b",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_441e5c475cf51fb4",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_89341868d1e7d242",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_488d04d0ba601ef9",
+   "b": "grp_a89403dd0e6baba1",
+   "kind": "claim",
+   "pair_id": "pair_d659966b32afe62c",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_523f45dd6d2576fb",
+   "b": "grp_6808f60c10e9d883",
+   "kind": "claim",
+   "pair_id": "pair_ab1e26db1f510ee7",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_523f45dd6d2576fb",
+   "b": "grp_adedae220517a33b",
+   "kind": "claim",
+   "pair_id": "pair_a259fee742a6ceb2",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_6808f60c10e9d883",
+   "b": "grp_7449499f53d85710",
+   "kind": "claim",
+   "pair_id": "pair_d0db0a05cbea823e",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_6808f60c10e9d883",
+   "b": "grp_80ddcb78c5a8f233",
+   "kind": "claim",
+   "pair_id": "pair_850f1f3034045a00",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_6808f60c10e9d883",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_80ce6e0382b446fe",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_72c392ebf59882a7",
+   "b": "grp_bb361feb5b5300fc",
+   "kind": "claim",
+   "pair_id": "pair_577dcea47d614c97",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_736ca58ae6a0b57c",
+   "b": "grp_bca3271b48c9d359",
+   "kind": "recommendation",
+   "pair_id": "pair_0fa37098b1d439d0",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_7449499f53d85710",
+   "b": "grp_97192b8c88869571",
+   "kind": "claim",
+   "pair_id": "pair_5dcae85e9843b18c",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_78bdc31c4ad6e155",
+   "b": "grp_ab838e0ed0c95998",
+   "kind": "claim",
+   "pair_id": "pair_93871bf1d7e7d378",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_78bdc31c4ad6e155",
+   "b": "grp_adedae220517a33b",
+   "kind": "claim",
+   "pair_id": "pair_997feb9da2c21efd",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_80ddcb78c5a8f233",
+   "b": "grp_97192b8c88869571",
+   "kind": "claim",
+   "pair_id": "pair_8a51fa31d60bf2bb",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_96fc762fa769b4a3",
+   "b": "grp_adedae220517a33b",
+   "kind": "claim",
+   "pair_id": "pair_02ba8986fa56ac97",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_97192b8c88869571",
+   "b": "grp_9cee26111446810f",
+   "kind": "claim",
+   "pair_id": "pair_24548aa22ca3dd03",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_aaf76cd70406fce2",
+   "b": "grp_e0830b8e1fdf5563",
+   "kind": "claim",
+   "pair_id": "pair_08daff6beec91556",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_af32379e95440f5f",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_80430329051c72ec",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_bb361feb5b5300fc",
+   "b": "grp_f74729260adfb5e6",
+   "kind": "claim",
+   "pair_id": "pair_4dc4a41ef0555435",
+   "stratum": "S2",
+   "sub": "ablations:merge"
+  },
+  {
+   "a": "grp_0604b934d587d1ab",
+   "b": "grp_f297416a5186a8ed",
+   "kind": "claim",
+   "pair_id": "pair_6e7fc87ab867a4e9",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_2d1fd675da551720",
+   "b": "grp_80ddcb78c5a8f233",
+   "kind": "claim",
+   "pair_id": "pair_2323db653ebce9dd",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_32d943791ec734b0",
+   "b": "grp_471a4c587df99089",
+   "kind": "recommendation",
+   "pair_id": "pair_a410e923c6c0231c",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_331263931ab568f4",
+   "b": "grp_c57b2f377c94439e",
+   "kind": "recommendation",
+   "pair_id": "pair_ff8fde54b5383e63",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_493d6483d9c2cf1b",
+   "b": "grp_ea1f544882cf27fc",
+   "kind": "recommendation",
+   "pair_id": "pair_0c70e102f771dd95",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_495cf15de8ff1b22",
+   "b": "grp_6ae01a6ebf63e84b",
+   "kind": "claim",
+   "pair_id": "pair_265f32eeb2079ced",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_534d8b8a387638d8",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_184e45306cc45033",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_72c392ebf59882a7",
+   "b": "grp_a89403dd0e6baba1",
+   "kind": "claim",
+   "pair_id": "pair_8c3051ccc059128c",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_79715c4ce8ca2cb1",
+   "b": "grp_aaf76cd70406fce2",
+   "kind": "claim",
+   "pair_id": "pair_29f8744fc0c5dea1",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_a5d679fa3a04bb10",
+   "b": "grp_ca9eb88a3552f129",
+   "kind": "claim",
+   "pair_id": "pair_dfab9e4471dfa177",
+   "stratum": "S3",
+   "sub": "rank1-5"
+  },
+  {
+   "a": "grp_156bbd82d0ece15e",
+   "b": "grp_2b0fddcae493cbbd",
+   "kind": "recommendation",
+   "pair_id": "pair_ec72841b28d40c18",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_28a65eb68b0bb273",
+   "b": "grp_78bdc31c4ad6e155",
+   "kind": "claim",
+   "pair_id": "pair_027bbe264946b894",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_2d436099e8dc1dfc",
+   "b": "grp_e03c462ca5a33c92",
+   "kind": "recommendation",
+   "pair_id": "pair_4539f4000c606fd6",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_33461e92addadd72",
+   "b": "grp_8a38829c16ecfc6e",
+   "kind": "claim",
+   "pair_id": "pair_8c8f266c1d5cdb65",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_493d6483d9c2cf1b",
+   "b": "grp_6165c99bba886f6a",
+   "kind": "recommendation",
+   "pair_id": "pair_92c6be7cf5b86383",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_59dc900636e533a4",
+   "b": "grp_80d40b08423020f1",
+   "kind": "claim",
+   "pair_id": "pair_245f6c16a18c3271",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_5c2bf7b1b2ec01c1",
+   "b": "grp_78bdc31c4ad6e155",
+   "kind": "claim",
+   "pair_id": "pair_5d312e7366fb44fc",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_65961f0038e4c826",
+   "b": "grp_c57b2f377c94439e",
+   "kind": "recommendation",
+   "pair_id": "pair_07db59a2dc07fe77",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_7f092f19bb37d71d",
+   "b": "grp_8946af0a8b156d68",
+   "kind": "claim",
+   "pair_id": "pair_5caf19ddf8608e1e",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_b534a3712e2f8359",
+   "b": "grp_e914f57f8125ae87",
+   "kind": "recommendation",
+   "pair_id": "pair_04f80a6c89af8fd2",
+   "stratum": "S3",
+   "sub": "rank6-10"
+  },
+  {
+   "a": "grp_13ccbb18c16b4035",
+   "b": "grp_50a836aa67a4193d",
+   "kind": "claim",
+   "pair_id": "pair_65f25d4659481b3e",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_1ac0f5cfbc5f0b53",
+   "b": "grp_704c042fe8c50292",
+   "kind": "recommendation",
+   "pair_id": "pair_214f0c8395176e43",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_33461e92addadd72",
+   "b": "grp_eeb49122afd241c0",
+   "kind": "claim",
+   "pair_id": "pair_2ed8ff25ee6265ac",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_34be11804de40cfa",
+   "b": "grp_9bc1a26e6135b9d5",
+   "kind": "claim",
+   "pair_id": "pair_48377cacdceaceea",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_589bf2a542aa436d",
+   "b": "grp_7833857b3eaee31a",
+   "kind": "claim",
+   "pair_id": "pair_4659c7ed54be7c90",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_62a2f7d51bc8b3ee",
+   "b": "grp_d64438bff6097bfc",
+   "kind": "claim",
+   "pair_id": "pair_59e9b4d116f7cbd0",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_6eb03d402110577c",
+   "b": "grp_a1db4753badfa050",
+   "kind": "claim",
+   "pair_id": "pair_fc102c64ae6d84d5",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_7f092f19bb37d71d",
+   "b": "grp_ca9eb88a3552f129",
+   "kind": "claim",
+   "pair_id": "pair_1c08526d6aaa8dfa",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_bca3271b48c9d359",
+   "b": "grp_ca10d6b0ceb25795",
+   "kind": "recommendation",
+   "pair_id": "pair_f95d091c9511f629",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_f297416a5186a8ed",
+   "b": "grp_f9ba5aed98e6efe4",
+   "kind": "claim",
+   "pair_id": "pair_14cc89f065549f3c",
+   "stratum": "S3",
+   "sub": "rank11-20"
+  },
+  {
+   "a": "grp_067aa81d6b0d571f",
+   "b": "grp_33461e92addadd72",
+   "kind": "claim",
+   "pair_id": "pair_f69872a256e22e44",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_099fbdfaf74f5f6c",
+   "b": "grp_96fc762fa769b4a3",
+   "kind": "claim",
+   "pair_id": "pair_67b5d4638377f3c8",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_1db45507e3797e6c",
+   "b": "grp_6a55ac92bfd89925",
+   "kind": "claim",
+   "pair_id": "pair_42cf350f3a2bd444",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_31bdb31a9308fae1",
+   "b": "grp_9b6f0a50a940f392",
+   "kind": "claim",
+   "pair_id": "pair_5773a0edb82be3c2",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_485555e9538af17b",
+   "b": "grp_ecf4a6d146a8c3b1",
+   "kind": "claim",
+   "pair_id": "pair_024a717b520bc980",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_523f45dd6d2576fb",
+   "b": "grp_af32379e95440f5f",
+   "kind": "claim",
+   "pair_id": "pair_8d2669726bfeaea1",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_58d586c109dabd57",
+   "b": "grp_6a55ac92bfd89925",
+   "kind": "claim",
+   "pair_id": "pair_cf26cde206f3ab8c",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_6c9e949f944d8d50",
+   "b": "grp_eeb49122afd241c0",
+   "kind": "claim",
+   "pair_id": "pair_5a76b61be4d3b548",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_a89403dd0e6baba1",
+   "b": "grp_af32379e95440f5f",
+   "kind": "claim",
+   "pair_id": "pair_cae1fece66365cd3",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_d685088d9b81c8f3",
+   "b": "grp_e0830b8e1fdf5563",
+   "kind": "claim",
+   "pair_id": "pair_e46fc7c548e67f32",
+   "stratum": "S3",
+   "sub": "rank21-50"
+  },
+  {
+   "a": "grp_05bf7a0cf1065ac8",
+   "b": "grp_15ac2352c8162e92",
+   "kind": "claim",
+   "pair_id": "pair_8a8e814834aa7475",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_094024640c4a493e",
+   "b": "grp_239e17a928e10b2b",
+   "kind": "claim",
+   "pair_id": "pair_95296a122af01211",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_15ac2352c8162e92",
+   "b": "grp_2e5f27f902ee66fd",
+   "kind": "claim",
+   "pair_id": "pair_89a969df3dfe0c56",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_1626ff19adbe15d0",
+   "b": "grp_4a25e45c9118fac1",
+   "kind": "claim",
+   "pair_id": "pair_2fb15a419cd7cb56",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_1c34b050fd54ecd8",
+   "b": "grp_3c65f453e8b03842",
+   "kind": "claim",
+   "pair_id": "pair_e94498675352689c",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_215975d8c52ccd2a",
+   "b": "grp_f78722ea3a7a147b",
+   "kind": "claim",
+   "pair_id": "pair_40c08d21fe0443ed",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_239e17a928e10b2b",
+   "b": "grp_79715c4ce8ca2cb1",
+   "kind": "claim",
+   "pair_id": "pair_cd11da5d75b608bf",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_29dfa718ab01bc4b",
+   "b": "grp_7833857b3eaee31a",
+   "kind": "claim",
+   "pair_id": "pair_feae926ca141805e",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_2e5f27f902ee66fd",
+   "b": "grp_523f45dd6d2576fb",
+   "kind": "claim",
+   "pair_id": "pair_cca28199e3625a3a",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_305181979b3f3ce2",
+   "b": "grp_8e93eb066e2797b8",
+   "kind": "claim",
+   "pair_id": "pair_22537b3d2458be10",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_3aa5dad249895549",
+   "b": "grp_3dc9ccea96c41205",
+   "kind": "claim",
+   "pair_id": "pair_245d7e33d775f7ef",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_3aa5dad249895549",
+   "b": "grp_a1ff75ec8649a2a4",
+   "kind": "claim",
+   "pair_id": "pair_3af1416d3cf05c8c",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_3d8c2786040fe9af",
+   "b": "grp_bb361feb5b5300fc",
+   "kind": "claim",
+   "pair_id": "pair_a59e849571d193af",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_4971dcb720b9968c",
+   "b": "grp_9f9077814302c9d3",
+   "kind": "claim",
+   "pair_id": "pair_a8954341fde6a827",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_58d586c109dabd57",
+   "b": "grp_bcd870957c2315c5",
+   "kind": "claim",
+   "pair_id": "pair_c3ac9b7f9e0f716f",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_6cf852fe2824fae6",
+   "b": "grp_d773f0b79f1d818a",
+   "kind": "claim",
+   "pair_id": "pair_a80030c708c9ff74",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_7329985f6d332b2e",
+   "b": "grp_e4c2f0e42078d4cb",
+   "kind": "claim",
+   "pair_id": "pair_8c51c9d648ce3324",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_78bdc31c4ad6e155",
+   "b": "grp_c18c866bf753659b",
+   "kind": "claim",
+   "pair_id": "pair_935704ed9e5eb5a2",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_7b5dc8fad562e3a2",
+   "b": "grp_ec3e4fe29c99f64f",
+   "kind": "claim",
+   "pair_id": "pair_b34ebade863b7958",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_9b041ec4a0a101de",
+   "b": "grp_bb38367f3335be48",
+   "kind": "claim",
+   "pair_id": "pair_1cf886bb3ad3fbe5",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_9bad678086675671",
+   "b": "grp_c18c866bf753659b",
+   "kind": "claim",
+   "pair_id": "pair_63b536c17348fe84",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_a1ff75ec8649a2a4",
+   "b": "grp_e5dcc6df51e3274b",
+   "kind": "claim",
+   "pair_id": "pair_adace0bc7f21d441",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_a597151170921e6c",
+   "b": "grp_aaf76cd70406fce2",
+   "kind": "claim",
+   "pair_id": "pair_d973b1deb6646cdd",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_ba988e6cd31c04ad",
+   "b": "grp_f297416a5186a8ed",
+   "kind": "claim",
+   "pair_id": "pair_2034590f6105081b",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_e4c2f0e42078d4cb",
+   "b": "grp_e91e1798f274062f",
+   "kind": "claim",
+   "pair_id": "pair_ef10a1cbfccd6523",
+   "stratum": "S4",
+   "sub": "claim"
+  },
+  {
+   "a": "grp_00361002b91dc1ef",
+   "b": "grp_fd3f9c335e6c9ced",
+   "kind": "recommendation",
+   "pair_id": "pair_46565f182fd43db8",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_092b47765728e2d1",
+   "b": "grp_a3b2067777d5ba8b",
+   "kind": "recommendation",
+   "pair_id": "pair_4cc007810e46ca37",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_0dae82204eb342ac",
+   "b": "grp_b4639c26e56368c0",
+   "kind": "recommendation",
+   "pair_id": "pair_a95d79aa2e2b7835",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_12220e85c1757ae8",
+   "b": "grp_eb0cf5ef03a12aaf",
+   "kind": "recommendation",
+   "pair_id": "pair_ff0fe5d38565383f",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_156bbd82d0ece15e",
+   "b": "grp_3c15b70e6e762001",
+   "kind": "recommendation",
+   "pair_id": "pair_7d1649a4c3005679",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_156bbd82d0ece15e",
+   "b": "grp_d65bd075ca3a0664",
+   "kind": "recommendation",
+   "pair_id": "pair_c7d6541d481d66d8",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_1b9e7f4fe7cd3360",
+   "b": "grp_32d943791ec734b0",
+   "kind": "recommendation",
+   "pair_id": "pair_094ef902cab5a153",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_2b0fddcae493cbbd",
+   "b": "grp_971eb2950fca6de2",
+   "kind": "recommendation",
+   "pair_id": "pair_7b34bc99818ba77d",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_2d436099e8dc1dfc",
+   "b": "grp_9c8ed5c5b109e0c8",
+   "kind": "recommendation",
+   "pair_id": "pair_4822871a376bb996",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_3115ddce7b01f94e",
+   "b": "grp_503ff23f79c41fe1",
+   "kind": "recommendation",
+   "pair_id": "pair_15867187d6998491",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_311b6481ff54bac6",
+   "b": "grp_331263931ab568f4",
+   "kind": "recommendation",
+   "pair_id": "pair_0e18b104fec88a4e",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_331263931ab568f4",
+   "b": "grp_57b5755812b8b215",
+   "kind": "recommendation",
+   "pair_id": "pair_af675b1497c70818",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_3c15b70e6e762001",
+   "b": "grp_420d1b2be18d4537",
+   "kind": "recommendation",
+   "pair_id": "pair_0857126ceb753d51",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_3c15b70e6e762001",
+   "b": "grp_736ca58ae6a0b57c",
+   "kind": "recommendation",
+   "pair_id": "pair_e8a0eb4c7e8fafa9",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_420d1b2be18d4537",
+   "b": "grp_c6de4f3795a06b24",
+   "kind": "recommendation",
+   "pair_id": "pair_e3e28c9df4e7ca26",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_50c7a730f05cccc6",
+   "b": "grp_6e2701051472c893",
+   "kind": "recommendation",
+   "pair_id": "pair_982aba34ad68ff5d",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_58d9c35d7eb55058",
+   "b": "grp_ea1f544882cf27fc",
+   "kind": "recommendation",
+   "pair_id": "pair_cdcc7b6ddf7dc820",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_6e2701051472c893",
+   "b": "grp_971eb2950fca6de2",
+   "kind": "recommendation",
+   "pair_id": "pair_be4b387cea2360ee",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_6e2701051472c893",
+   "b": "grp_bd9fc41561c4c2e1",
+   "kind": "recommendation",
+   "pair_id": "pair_ea4f38eeca7059f6",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_6e2701051472c893",
+   "b": "grp_e639dae8d0d9c67c",
+   "kind": "recommendation",
+   "pair_id": "pair_b10330f1bc995929",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_736ca58ae6a0b57c",
+   "b": "grp_83b64f1916b17d91",
+   "kind": "recommendation",
+   "pair_id": "pair_be9e1707533683fb",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_965ad94f07894449",
+   "b": "grp_c6de4f3795a06b24",
+   "kind": "recommendation",
+   "pair_id": "pair_2d2656d6513f89ea",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_a3b2067777d5ba8b",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_650ad81de5592e61",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_ca10d6b0ceb25795",
+   "b": "grp_f957dbcc7a7994b5",
+   "kind": "recommendation",
+   "pair_id": "pair_b8b10efed168bfb2",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_d3b30c45709db810",
+   "b": "grp_d943a8bdff31129d",
+   "kind": "recommendation",
+   "pair_id": "pair_de7a3987f7126390",
+   "stratum": "S4",
+   "sub": "recommendation"
+  },
+  {
+   "a": "grp_0569b919a095989a",
+   "b": "grp_18d77d5a68bd26fb",
+   "kind": "claim",
+   "pair_id": "pair_cd3945671f11d3f2",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0604b934d587d1ab",
+   "b": "grp_c90ae8b97f4667f0",
+   "kind": "claim",
+   "pair_id": "pair_ba4b1b20a5ba7528",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0b15ab32a58d50b3",
+   "b": "grp_33461e92addadd72",
+   "kind": "claim",
+   "pair_id": "pair_1f0eb0d2e46da557",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0b15ab32a58d50b3",
+   "b": "grp_ccfb936228cf8994",
+   "kind": "claim",
+   "pair_id": "pair_412e8acbdc0453f8",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0c0a8c54958bd9df",
+   "b": "grp_8946af0a8b156d68",
+   "kind": "claim",
+   "pair_id": "pair_d7d6e2adef2ed5a1",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0d17a1f42ac2c972",
+   "b": "grp_29dfa718ab01bc4b",
+   "kind": "claim",
+   "pair_id": "pair_bcf1615f135b55b6",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_0fead29008c14cbb",
+   "b": "grp_6165c99bba886f6a",
+   "kind": "recommendation",
+   "pair_id": "pair_626ea85f67bb47fb",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_12220e85c1757ae8",
+   "b": "grp_b534a3712e2f8359",
+   "kind": "recommendation",
+   "pair_id": "pair_98ed422113f60ff6",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_123399d7253b6270",
+   "b": "grp_59dc900636e533a4",
+   "kind": "claim",
+   "pair_id": "pair_fb47fb2556b0b382",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_123399d7253b6270",
+   "b": "grp_e5dcc6df51e3274b",
+   "kind": "claim",
+   "pair_id": "pair_910a8ac359554d74",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_13ccbb18c16b4035",
+   "b": "grp_ecf4a6d146a8c3b1",
+   "kind": "claim",
+   "pair_id": "pair_3f324219520965cc",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_156bbd82d0ece15e",
+   "b": "grp_704c042fe8c50292",
+   "kind": "recommendation",
+   "pair_id": "pair_83f40736a15b9259",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_184b159f104a0022",
+   "b": "grp_6eb03d402110577c",
+   "kind": "claim",
+   "pair_id": "pair_b1e873d67fc35382",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_184b159f104a0022",
+   "b": "grp_fdb47a3fe578078e",
+   "kind": "claim",
+   "pair_id": "pair_8b46801fe68ef9f6",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_18d77d5a68bd26fb",
+   "b": "grp_9a53c4162fc840a7",
+   "kind": "claim",
+   "pair_id": "pair_35b0c4b06a3a5353",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_1c34b050fd54ecd8",
+   "b": "grp_3bc7e844ac949613",
+   "kind": "claim",
+   "pair_id": "pair_2d4235101ab19817",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_1c34b050fd54ecd8",
+   "b": "grp_669c2da2865da25c",
+   "kind": "claim",
+   "pair_id": "pair_211b3fc65d608092",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_1e0c31fdfefd963d",
+   "b": "grp_e4c2f0e42078d4cb",
+   "kind": "claim",
+   "pair_id": "pair_905832d1819beb66",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_215975d8c52ccd2a",
+   "b": "grp_fb08687d7f9cd11b",
+   "kind": "claim",
+   "pair_id": "pair_3bfe26880b7d3f36",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_21ef146542ed42ac",
+   "b": "grp_c6d7fd35a111dc00",
+   "kind": "claim",
+   "pair_id": "pair_138862e1f69fc064",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_22aadd88a73ca2c6",
+   "b": "grp_ff7c1f24756df18b",
+   "kind": "claim",
+   "pair_id": "pair_ac9cede75dea9bdf",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_29dfa718ab01bc4b",
+   "b": "grp_e4c2f0e42078d4cb",
+   "kind": "claim",
+   "pair_id": "pair_7e1b965d29dbc3ff",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_2ceeb50a48d0d38a",
+   "b": "grp_372fdcf1dd3fea7a",
+   "kind": "claim",
+   "pair_id": "pair_f78a4c90ddd2e338",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_2e81835e5ca3e55f",
+   "b": "grp_854e7301732b9374",
+   "kind": "claim",
+   "pair_id": "pair_9803f15132ee9a8c",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_31bdb31a9308fae1",
+   "b": "grp_91c73f264428187e",
+   "kind": "claim",
+   "pair_id": "pair_29830e9a0258e88b",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_346c3991be467395",
+   "b": "grp_3dc9ccea96c41205",
+   "kind": "claim",
+   "pair_id": "pair_73b4f333b028a5e6",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_3bc7e844ac949613",
+   "b": "grp_6dc9620546355be1",
+   "kind": "claim",
+   "pair_id": "pair_2213015b6cb36e81",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_3c7efa8a114d0397",
+   "b": "grp_46e191de74d88b95",
+   "kind": "claim",
+   "pair_id": "pair_7e0660742bf6188e",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_3cd2b54ae41adfb9",
+   "b": "grp_4184e91bc879f36c",
+   "kind": "claim",
+   "pair_id": "pair_7d967bff3af3a4b1",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_45c8403f24da4132",
+   "b": "grp_ec3e4fe29c99f64f",
+   "kind": "claim",
+   "pair_id": "pair_32f7a59ef4f0ad42",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_46e191de74d88b95",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_fbb7ec3d1ab4ffc1",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_4971dcb720b9968c",
+   "b": "grp_7449499f53d85710",
+   "kind": "claim",
+   "pair_id": "pair_cbd3647a02d7b832",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_4a013919652f8917",
+   "b": "grp_c11807f948481019",
+   "kind": "claim",
+   "pair_id": "pair_55e766eded78f141",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_4fd196c4f716dfe8",
+   "b": "grp_d7cb3f335d31192c",
+   "kind": "claim",
+   "pair_id": "pair_764cb10ffd1cdc70",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_602ee461d3b4b83f",
+   "b": "grp_78bdc31c4ad6e155",
+   "kind": "claim",
+   "pair_id": "pair_eb28e874bb9069a0",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_64b2bb82e5fa3843",
+   "b": "grp_bf0f8ec675702b32",
+   "kind": "claim",
+   "pair_id": "pair_614338f33d12099b",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_6c9e949f944d8d50",
+   "b": "grp_9ecc784fc005bf8d",
+   "kind": "claim",
+   "pair_id": "pair_ba9c8518a7b795b6",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_7091ed086ef51fd7",
+   "b": "grp_75e2f102fb691e29",
+   "kind": "claim",
+   "pair_id": "pair_f7f99148400dec82",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_741f58c384445ec8",
+   "b": "grp_c90ae8b97f4667f0",
+   "kind": "claim",
+   "pair_id": "pair_a50e00638d950b11",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_78bdc31c4ad6e155",
+   "b": "grp_a27a63e1b530a881",
+   "kind": "claim",
+   "pair_id": "pair_cbca86e0180aaed3",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_7b5dc8fad562e3a2",
+   "b": "grp_880869fd1c909bba",
+   "kind": "claim",
+   "pair_id": "pair_82476f8af15da8fe",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_7f092f19bb37d71d",
+   "b": "grp_d773f0b79f1d818a",
+   "kind": "claim",
+   "pair_id": "pair_503c3485b2f0aa51",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_80d40b08423020f1",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_589c0524db70bbae",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_9c8ed5c5b109e0c8",
+   "b": "grp_b534a3712e2f8359",
+   "kind": "recommendation",
+   "pair_id": "pair_8df2cc0ee84c0c0e",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_a9afdb60151a3f38",
+   "b": "grp_e6b4f81a7dd99ebb",
+   "kind": "claim",
+   "pair_id": "pair_ce34b649a5fd024e",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_b1db6c92aae8a7bd",
+   "b": "grp_cb7c2425d0620957",
+   "kind": "claim",
+   "pair_id": "pair_6393615bd425c6eb",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_bb361feb5b5300fc",
+   "b": "grp_bed3c64f328e53e7",
+   "kind": "claim",
+   "pair_id": "pair_11c2b0f0aeed1505",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_bb361feb5b5300fc",
+   "b": "grp_ce9bb290737906bc",
+   "kind": "claim",
+   "pair_id": "pair_79bbbbf479aeb860",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_c6de4f3795a06b24",
+   "b": "grp_fd3f9c335e6c9ced",
+   "kind": "recommendation",
+   "pair_id": "pair_64bdb0b9f3be0486",
+   "stratum": "S5",
+   "sub": null
+  },
+  {
+   "a": "grp_c9a50cfe0c360d65",
+   "b": "grp_ef0ba3f29875eeb3",
+   "kind": "claim",
+   "pair_id": "pair_449349f7b606cbe0",
+   "stratum": "S5",
+   "sub": null
+  }
+ ],
+ "same_comment_dropped": 10106,
+ "seed": 20261211,
+ "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
+ "step7_sha256": "7c97a20931f4a89504245e4bfb42a607dc1a6bd5c89b77bad830a79edf8ac5e9",
+ "strata": {
+  "S1": {
+   "drawn": 18,
+   "pool": 18,
+   "sub": {}
+  },
+  "S2": {
+   "drawn": 100,
+   "pool": 142,
+   "sub": {
+    "A:conflict": {
+     "drawn": 41,
+     "pool": 59,
+     "sub": {}
+    },
+    "A:merge": {
+     "drawn": 1,
+     "pool": 1,
+     "sub": {}
+    },
+    "B:conflict": {
+     "drawn": 0,
+     "pool": 0,
+     "sub": {}
+    },
+    "B:merge": {
+     "drawn": 0,
+     "pool": 0,
+     "sub": {}
+    },
+    "ablations:conflict": {
+     "drawn": 18,
+     "pool": 18,
+     "sub": {}
+    },
+    "ablations:merge": {
+     "drawn": 40,
+     "pool": 64,
+     "sub": {}
+    }
+   }
+  },
+  "S3": {
+   "drawn": 40,
+   "pool": 5230,
+   "sub": {
+    "rank1-5": {
+     "drawn": 10,
+     "pool": 729,
+     "sub": {}
+    },
+    "rank11-20": {
+     "drawn": 10,
+     "pool": 1208,
+     "sub": {}
+    },
+    "rank21-50": {
+     "drawn": 10,
+     "pool": 2642,
+     "sub": {}
+    },
+    "rank6-10": {
+     "drawn": 10,
+     "pool": 651,
+     "sub": {}
+    }
+   }
+  },
+  "S4": {
+   "drawn": 50,
+   "pool": 4049,
+   "sub": {
+    "claim": {
+     "drawn": 25,
+     "pool": 3539,
+     "sub": {}
+    },
+    "recommendation": {
+     "drawn": 25,
+     "pool": 510,
+     "sub": {}
+    }
+   }
+  },
+  "S5": {
+   "drawn": 50,
+   "pool": 20553,
+   "sub": {}
+  }
+ },
+ "variants": {
+  "A": {
+   "conflicts": 59,
+   "matched_predictions": 294,
+   "merges": 1,
+   "unmatched_predictions": 444
+  },
+  "B-W": {
+   "conflicts": 0,
+   "matched_predictions": 114,
+   "merges": 0,
+   "unmatched_predictions": 85
+  },
+  "C": {
+   "conflicts": 2,
+   "matched_predictions": 114,
+   "merges": 2,
+   "unmatched_predictions": 85
+  },
+  "C-run2": {
+   "conflicts": 10,
+   "matched_predictions": 137,
+   "merges": 2,
+   "unmatched_predictions": 87
+  },
+  "C-run3": {
+   "conflicts": 3,
+   "matched_predictions": 127,
+   "merges": 0,
+   "unmatched_predictions": 99
+  },
+  "ablation-1": {
+   "conflicts": 6,
+   "matched_predictions": 114,
+   "merges": 2,
+   "unmatched_predictions": 85
+  },
+  "ablation-4:openai.gpt-oss-120b-1:0": {
+   "conflicts": 1,
+   "matched_predictions": 65,
+   "merges": 10,
+   "unmatched_predictions": 54
+  },
+  "ablation-4:openai.gpt-oss-20b-1:0": {
+   "conflicts": 12,
+   "matched_predictions": 104,
+   "merges": 56,
+   "unmatched_predictions": 103
+  }
+ }
+}
