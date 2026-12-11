@@ -139,3 +139,20 @@ def test_projection_prints_assumption(ctx: h.HoldoutContext) -> None:
     est = chain.project_c(ctx, ctx.checked.model_id, k=20, m=10)
     assert est.total_usd > 0
     assert "projected" in est.assumptions["projection"]
+
+
+def test_summary_records_once(ctx: h.HoldoutContext) -> None:
+    import typer
+
+    from evidence_mapper.runs import holdout_cli as hc
+
+    res = chain.run_a(ctx=ctx, embedder=HashEmbedder())
+    s = hc.load_summary(ctx.data_dir, ctx)
+    hc.record(ctx.data_dir, s, res, None)
+    again = hc.load_summary(ctx.data_dir, ctx)
+    assert again.entries["A"].chain_sha256 == res.output_sha256
+    assert again.entries["A"].calls == 0
+    with pytest.raises(typer.Exit):
+        hc._once(again, "A")
+    text = hc.summary_path(ctx.data_dir).read_text(encoding="utf-8")
+    assert all(q not in text for q in QUOTES)
