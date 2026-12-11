@@ -1,0 +1,18 @@
+{
+ "adopted_at": null,
+ "attribution_tasks": 181,
+ "fuzzy_predictions": 18,
+ "instructions_sha256": "1dfaf6e9faeefed1e8843062f98054e4f79dbc1ff127b8d3bd375fb3909868d9",
+ "judgments": {},
+ "judgments_sha256": null,
+ "keymap_sha256": "d071a7ab9df1346c1275caffd8aedd50e24508bce92dbc1742c1e63afd8f304e",
+ "reference_sha256": null,
+ "rejected_quotes": 9,
+ "review": {},
+ "review_hours": null,
+ "review_sha256": null,
+ "run": "C",
+ "seed": 20261214,
+ "semantic_tasks": 50,
+ "tasks_sha256": "3ac2d5c8a62b6a3332b08a8f9ee4aa1f1637f722a8e93be4c35667d82e799e24"
+}
