@@ -19,6 +19,8 @@ from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
 from evidence_mapper.split.text import splits_dir
 
+LOCAL_ONLY = not (REPO_ROOT / "data/annotations/dev/challenge/challenge.v1.jsonl").exists()
+
 
 def _git(repo: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
@@ -61,6 +63,7 @@ def test_ac1_changed_frozen_file_refused_no_call(monkeypatch: pytest.MonkeyPatch
     assert adapter.call_count == 0
 
 
+@pytest.mark.skipif(LOCAL_ONLY, reason="needs the gitignored challenge set (local only)")
 def test_real_frozen_configuration_holds() -> None:
     """The committed freeze matches the code as it stands (no drift from spec 008's code)."""
     from evidence_mapper.models.limits import load_limits

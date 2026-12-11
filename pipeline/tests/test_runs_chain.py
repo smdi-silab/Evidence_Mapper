@@ -51,6 +51,8 @@ def responder(request: ModelRequest, turns: list) -> str:
 
 @pytest.fixture
 def ctx(holdout_env: HoldoutEnv, monkeypatch: pytest.MonkeyPatch) -> h.HoldoutContext:
+    if not (REPO_ROOT / "data/annotations/dev/challenge/challenge.v1.jsonl").exists():
+        pytest.skip("needs the gitignored challenge set (local only)")
     env = holdout_env
     assert batch(env, 10).exit_code == 0
     monkeypatch.setattr(h, "dirty_paths", lambda repo: [])
