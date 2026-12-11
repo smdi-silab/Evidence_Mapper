@@ -7,7 +7,7 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 
 ## Build
 - [x] **T1:** `evaluation/gate_inputs.py`: load and hash-check every input; `gate check` (covers FR-1, AC-1)
-- [ ] **T2:** `evaluation/uncertainty.py`: DEFF, n_eff, fallbacks, adjusted Wilson, bootstrap, concentration (covers FR-9, AC-5, AC-6)
+- [x] **T2:** `evaluation/uncertainty.py`: DEFF, n_eff, fallbacks, adjusted Wilson, bootstrap, concentration (covers FR-9, AC-5, AC-6)
 - [ ] **T3:** `evaluation/verdict.py`: §8.1 rows, readings, verdicts, §8.3 outcome (covers FR-10, FR-12, AC-7, AC-8)
 - [ ] **T4:** `evaluation/gate_scores.py`: extraction (both duplicate rules), canonicalization, retrieval, relationships, rarity (covers FR-2 to FR-6, AC-2 to AC-4)
 - [ ] **T5:** `gate_scores.py`: validity, stability, cost, scope, evidence, issue coverage (covers FR-7, FR-8)
