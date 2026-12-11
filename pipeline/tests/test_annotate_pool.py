@@ -74,7 +74,7 @@ def test_ac4_caps_and_seed_reproducible() -> None:
     assert caps["S3_per_band"] == 10 and caps["S4"] == 50 and caps["S2"] == 100
     a, b = _build(_mapped(), seed=3), _build(_mapped(), seed=3)
     assert a == b
-    for name, s in a.strata.items():
+    for s in a.strata.values():
         assert s.drawn <= s.pool
         for sub in s.sub.values():
             assert sub.drawn <= sub.pool
