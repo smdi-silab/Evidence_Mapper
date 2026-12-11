@@ -16,7 +16,7 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 - [ ] **T8:** `evaluation/gate_report.py`: `gate score` (scorecard, detail file), `gate report [--check]` with marker blocks and leak check (covers FR-13 to FR-16, AC-9, AC-10)
 
 ## Run
-- [ ] **T9:** C's P2 on the pool (estimate first; budget $1)
+- [x] **T9:** C's P2 on the pool (estimate first; budget $1) *(done 2026-12-11 ahead of T7 and T8: estimate $0.1867, measured $0.1575, 258 calls)*
 - [ ] **T10:** Judging agent; import; **the lead reviews the "no" judgments**; adopt; log time
 - [ ] **T11:** `gate score`; `gate report`; Claude Code writes the prose, error taxonomy and draft recommendation
 - [ ] **T12:** **The lead decides**; ADR 0028, register entry, report status line
