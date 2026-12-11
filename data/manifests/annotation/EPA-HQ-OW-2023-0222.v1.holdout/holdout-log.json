@@ -59,6 +59,12 @@
     "groups-review.json": "2c9ae904535cab4d8180d60c3f160bdb9c07514fe5d5f806c736b708393caa4a",
     "groups.json": "7a40de0985b1442a6a2a33288ee7a46417fb38e2aa7873406b1f998c28bf3b6f"
   },
+  "pass3_review": {
+    "hours": 0.17,
+    "logged_at": "2026-12-11T20:20:47+00:00",
+    "note": null,
+    "positives": 4
+  },
   "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
   "stops": [
     {
