@@ -1,6 +1,6 @@
 # Spec 008: Holdout variant runs (step 7) and holdout pass 3 (step 8)
 
-- **Status:** Draft
+- **Status:** Approved (lead, 2026-12-10, open questions 1 to 4 as recommended)
 - **Owner:** the lead
 - **Created:** 2026-12-10
 - **Branch:** feat/008-holdout-pass3
@@ -49,12 +49,13 @@ Spec 006 and spec 007 both left these to "their own spec". This is that spec.
   - **Variant B:** E1 extraction, then W whole-list canonicalization.
   - **Variant C:** E1 extraction, then pairwise canonicalization (Q, M and the veto), issue-filtered retrieval, and P2 with the deterministic check. C runs three times (MI-07).
   - **Ablations:** (1) C without scope, P1 with no deterministic check; (2) retrieval, embeddings alone against issue-filtered, at K ∈ {5, 10, 20, 50}; (3) canonicalization, pairwise against whole-list on the same E1 occurrences; (4) model size, C with gpt-oss-20b and gpt-oss-120b, fixed prompts.
-  - B's pair classification depends on the pool (see Open question 1).
+  - **B's pair classification** runs after the pool is built: P1 on every drawn pair (S1 to S5), scored later as conditional classification on labeled pairs. B's pair predictions never enter S2; B's merges from W do (Open question 1, decided).
 - **FR-3: Mapping predictions to the reference.** Predicted occurrences are matched to the adopted pass 1 occurrences with the AM-02 rule (spec 006's matcher). Predicted pairs are mapped to pairs of pass 2 groups. A predicted pair whose two ends fall in one gold group needs no label (design §5.3.2). Unmatched predictions are extraction errors, counted and never pair-labeled.
 - **FR-4: The stratified pool (design §5.3.2, ADR 0022 item 12).**
   - Same-kind group pairs only. Same-comment pairs are dropped. Each pair goes in the first stratum that contains it, S1 to S5.
   - **Draws:** S1 all, S2 up to 100. S3 and S4 are scaled by N / 100 for a stop at N comments (design §5.3.1): at N = 20, S3 is up to 10 per rank band (40) and S4 up to 50. S5 is 50.
   - Seeds, each stratum's pool and draw, and each pair's stratum go in a committed pool manifest (IDs and counts only).
+  - **S1 takes the union** of C's three runs' predicted merges and conflicts (Open question 2, decided).
   - **S1 stop:** if S1 holds more than 400 pairs, the command stops and writes nothing until the lead decides (ADR 0022 item 12).
 - **FR-5: Pair tasks for the labeling agent.** One shuffled file (with a recorded seed) in the gitignored `data/work/`. Each task holds a pair ID with no meaning, the two groups' normalized statements, kinds, issues, scope fields and source passages. It holds no variant, stratum, rank, prediction or score.
   - The 50 seeded pairs for the second reading are drawn from the pool with a recorded seed, and go to a second task file in a different order.
@@ -104,10 +105,10 @@ Spec 006 and spec 007 both left these to "their own spec". This is that spec.
 - **Outputs (committed):** run manifests, the pool manifest (strata, pools, draws, seeds, pair IDs), import and review records (counts, hashes) and the adoption record.
 
 ## Open questions
-- [ ] **1. What variant B classifies.** Design §5.1 says B "classifies the bounded labeled set directly", but the labeled set is the pool, and the pool is built partly from predictions (S2). *Recommendation:* B classifies every drawn pair after the pool is built (S1 to S5), and its predictions are scored as conditional classification on labeled pairs. B's pair predictions then never enter S2: S2 holds A's and the ablations' predictions, and B's merges from W.
-- [ ] **2. C's three runs and S1.** *Recommendation:* S1 takes the union of the three runs' predicted merges and conflicts, so every run's precision has a fully labeled denominator. The S1 stop at 400 applies to the union.
-- [ ] **3. Ablation 4 (model size).** It adds two full C chains on gpt-oss-20b and gpt-oss-120b (assumption: a few dollars). *Recommendation:* run it. It costs little, and it's the only evidence on whether a smaller model would do.
-- [ ] **4. Lead review time.** *Recommendation:* log it with the existing `batch-log` as one batch, so `timing` reports it with passes 1 and 2.
+- [x] **1. What variant B classifies.** Design §5.1 says B "classifies the bounded labeled set directly", but the labeled set is the pool, and the pool is built partly from predictions (S2). *Recommendation:* B classifies every drawn pair after the pool is built (S1 to S5), and its predictions are scored as conditional classification on labeled pairs. B's pair predictions then never enter S2: S2 holds A's and the ablations' predictions, and B's merges from W.
+- [x] **2. C's three runs and S1.** *Recommendation:* S1 takes the union of the three runs' predicted merges and conflicts, so every run's precision has a fully labeled denominator. The S1 stop at 400 applies to the union.
+- [x] **3. Ablation 4 (model size).** It adds two full C chains on gpt-oss-20b and gpt-oss-120b (assumption: a few dollars). *Recommendation:* run it. It costs little, and it's the only evidence on whether a smaller model would do.
+- [x] **4. Lead review time.** *Recommendation:* log it with the existing `batch-log` as one batch, so `timing` reports it with passes 1 and 2.
 
 ## Related
 - ADRs 0022 (pool, strata, weights), 0023 (model), 0024 (reviewed drafts, who reads the holdout), 0025 (stop at 20), 0026 (Claude labels pass 3).
