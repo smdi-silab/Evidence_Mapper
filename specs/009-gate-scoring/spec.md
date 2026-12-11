@@ -45,7 +45,7 @@ The report must say this plainly, so that no reader takes a DIRECTIONAL row for 
 - Reuse the existing evaluation code (`evaluation/`, `annotate/match.py`, `annotate/pool.py`) wherever it fits.
 
 ## Non-goals
-- **No model calls on Bedrock** and no new step 7 run. Everything is computed from committed manifests and the gitignored run outputs. The reviewer judgments are drafted by Claude Code agents, which call no paid API.
+- **No model calls on Bedrock except one approved run** *(amended 2026-12-11, plan decision 4)*: C's P2 on the 258 drawn pool pairs, about $0.16 with a $1 budget, under the step 7 guard. Everything else is computed from committed manifests and the gitignored run outputs. The reviewer judgments are drafted by Claude Code agents, which call no paid API.
 - **No change to the frozen design, the gate targets, minimums, floors, unit labels, DEFF rule, B or the strata** (design §6.3 "Fixed in advance"). Nothing here is tuned after scoring.
 - **No change to the AM-02 matching rule.** If the semantic check comes in under 90% (design §6.1), the report says so; revisiting the rule is dev work for a later spec.
 - **The parity run (ablation 5, MI-06)** is not run. MI-05 is still open; the report lists it as not run.
@@ -160,7 +160,7 @@ The report must say this plainly, so that no reader takes a DIRECTIONAL row for 
 - **AC-11:** Given judgment tasks for the drafting agent, then no task holds a variant, run ID, stratum, score or predicted label.
 
 ## Non-functional requirements
-- **Cost:** no Bedrock calls; $0. The judgment agents run in Claude Code and call no paid API. If a model call turns out to be needed, Claude Code stops and gives an estimate first.
+- **Cost:** one Bedrock run (C's P2 on the pool, about $0.16, budget $1; plan decision 4), otherwise $0. The judgment agents run in Claude Code and call no paid API. If a model call turns out to be needed, Claude Code stops and gives an estimate first.
 - **Reproducibility:** the same inputs and seed give the same scorecard, byte for byte. The scorecard records every input hash, the code commit, the design's version and hash, and ADR 0026 as the amendment in force.
 - **Privacy:** as FR-16. Holdout text goes only to Claude Code agents (ADR 0024 item 7), never to Claude (chat).
 - **Prompt injection (SP-02):** the judgment agent gets comment text inside delimited data blocks, its output is schema-validated, and each judgment is tied to a known task ID.

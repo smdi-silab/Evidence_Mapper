@@ -1,6 +1,6 @@
 # ADR 0027: Step 9 reviewer judgments are Claude-drafted with the lead reviewing negatives; Claude Code drafts the gate report
 
-- **Status:** Proposed
+- **Status:** Accepted (lead, 2026-12-11)
 - **Date:** 2026-12-11
 - **Register:** AM-02, AM-09, AM-12, D-04, MI-04; amends experiment design v1.1 to v1.2 (§4 step 9, §6.1 semantic check, §6.2 source attribution, §8.3 reviews); spec 009 Open questions 2, 3 and 7; related to ADRs 0024, 0025, 0026
 

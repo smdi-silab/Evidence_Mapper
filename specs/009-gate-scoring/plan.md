@@ -1,7 +1,7 @@
 # Plan 009: Gate scoring and the go / narrow / stop report (step 9)
 
 - **Spec:** [spec.md](spec.md) (approved 2026-12-11, open questions 1 to 7 as recommended)
-- **Status:** Draft
+- **Status:** Approved by the lead, 2026-12-11, with decisions 1 to 4 as recommended (ADR 0027 accepted; both duplicate rules; C's P2 on the pool, budget $1)
 
 ## Approach
 Five pieces, in order:
