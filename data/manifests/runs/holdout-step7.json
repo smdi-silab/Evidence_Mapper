@@ -36,6 +36,20 @@
       },
       "variant": "A"
     },
+    "B-P1": {
+      "budget_usd": "1",
+      "calls": 258,
+      "chain_run": "run-20261211T194348Z-pairs-holdout-b-p1",
+      "chain_sha256": "0587eb5423c7d99b1d644f10c69397094087c78f365a03f1dd456a4809383c2b",
+      "complete": true,
+      "finished_at": "2026-12-11T19:46:37.534755+00:00",
+      "measured_usd": "0.1380",
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "run_ids": {
+        "p1": "run-20261211T194348Z-pairs-holdout-b-p1"
+      },
+      "variant": "B-P1"
+    },
     "B-W": {
       "budget_usd": "1",
       "calls": 17,

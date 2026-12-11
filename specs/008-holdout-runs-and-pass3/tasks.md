@@ -16,7 +16,7 @@ Work in order. Tick each when done; commit after each task or small group.
 
 ## Run (Bedrock costs; each step prints its estimate first)
 - [x] **T11:** Step 7 runs: C × 3, B (W), A, ablations 1 to 4 (lead-approved budget)
-- [ ] **T12:** Build the pool; B's P1 on it
+- [x] **T12:** Build the pool; B's P1 on it
 - [ ] **T13:** Labeling agents (pool and second reading); import both
 - [ ] **T14:** Lead reviews positives; apply; adopt; log review time
 - [ ] **T15:** Docs: CLAUDE.md commands, `annotation-setup.md`, register status, contamination log entry for the run
