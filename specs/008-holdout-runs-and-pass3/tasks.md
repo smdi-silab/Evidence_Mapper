@@ -19,4 +19,4 @@ Work in order. Tick each when done; commit after each task or small group.
 - [x] **T12:** Build the pool; B's P1 on it
 - [x] **T13:** Labeling agents (pool and second reading); import both
 - [x] **T14:** Lead reviews positives; apply; adopt; log review time
-- [ ] **T15:** Docs: CLAUDE.md commands, `annotation-setup.md`, register status, contamination log entry for the run
+- [x] **T15:** Docs: CLAUDE.md commands, `annotation-setup.md`, register status, contamination log entry for the run

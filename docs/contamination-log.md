@@ -58,3 +58,12 @@ Departures from the experiment design or a spec's procedure that don't involve t
 - **What changes:** a fresh Claude Code agent labels every holdout pair, blind to variant, stratum, rank and model output. The lead reviews every `DIRECT_CONFLICT`, `PARTIAL_OR_QUALIFIED_CONFLICT` and `EQUIVALENT` label. The 50 seeded pairs are labeled again by a second Claude Code agent. This is experiment design v1.1, recorded in ADR 0026; the design file isn't edited, because `frozen-step5.json` hash-locks it.
 - **Possible effect:** errors in unreviewed negative labels stay in the reference. Relationship recall may read too high, and S1 precision too low. The labeler and the evaluated model are both language models, so agreement may read higher than it would against a person (assumption).
 - **Report:** describe the pass 3 reference as "Claude-labeled; the lead reviewed the N positive labels (Agree / Disagree / Not sure); negative labels unreviewed".
+
+### 2026-12-11: follow-up, holdout pass 3 done (spec 008)
+
+- **Pool:** 258 pairs over 337 groups (seed 20261211), below the design's nominal size because the holdout stopped at 20 comments (ADR 0025).
+- **Labeling:** four fresh Claude Code agents, three for the first reading (slices of 100, 100 and 58) and one for the 50-pair second reading (task seed 20261212). Blindness rested on instructions: the agents could have opened other files, and nothing technically prevented it. Each reported reading only its task file, the rubric and the issue list.
+- **Lead review:** 4 positive labels in 0.17 h: 2 Agree, 1 Disagree, 1 Not sure. 254 negative labels unreviewed.
+- **Second reading:** the same label on 48 of 50 pairs (Claude against Claude, not human agreement).
+- **Effect on the gate:** 3 conflict labels in the adopted reference, against AM-05's minimum of 30. Relationship rates on the holdout are directional only.
+

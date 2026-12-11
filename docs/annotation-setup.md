@@ -101,7 +101,7 @@ From 2026-12-10, Claude Code drafts the holdout and the lead reviews every item 
 **Rules that still apply:**
 - The lead doesn't review dev model output or dev scores, and doesn't suggest or judge prompt changes, until holdout annotation ends (ADR 0022 item 9).
 - Claude Code reads holdout text for drafting only. It never changes a file `frozen-step5.json` lists, and never passes holdout text to Claude (chat).
-- Holdout pairs (pass 3) are labeled by a Claude Code agent, blind to variant and stratum, and the lead reviews the positive labels (ADR 0026, replacing ADR 0022 item 12). The tooling is spec 008.
+- Holdout pairs (pass 3) are labeled by a Claude Code agent, blind to variant and stratum, and the lead reviews the positive labels (ADR 0026, replacing ADR 0022 item 12). The tooling is spec 008; see "Pass 3" below.
 
 ### For the lead: reviewing a batch
 When Claude Code says a batch is ready:
@@ -137,3 +137,17 @@ Once pass 1 reaches the stop:
 3. Claude Code redrafts the changes, and then `annotate groups-review <set-id> --reviewer <lead>`.
 
 **Committed:** `tasks.json`, `annotations.json` (with retired imports), `adoption.json`, `holdout-log.json` (hours and review counts) and `timing.md`. These hold IDs, hashes and counts, never text. Drafts, review files, groups and flags stay local.
+
+### Pass 3 (spec 008, ADR 0026)
+Done once, after step 7. Commands run from `pipeline/`.
+
+**For Claude Code:**
+1. `annotate pool <split-id> --seed N` draws the stratified pool from the step 7 outputs and writes `pool.json` (commit it). Tell the lead only the total size until the review is done (plan 008 §6).
+2. `run holdout b-p1 <split-id> --budget-usd X` runs B's P1 on every pool pair.
+3. `annotate pass3-tasks <split-id> --seed N` writes blind task slices of 100 to `data/work/annotation/<set-id>/pass3/{first,second}/` and the committed `pass3.json`.
+4. Start one fresh agent per slice, and a separate fresh agent for the second reading. Give each only its task file, `docs/pass3-labeling-agent.md`, the rubric and the issue list, and the path of its labels file.
+5. `annotate pass3-import <set-id> --labels <files> --annotator claude-draft` (first reading) and `--annotator claude-draft-2` (second reading).
+
+**For the lead:** `annotate review-pairs <set-id>` opens a local page with only the positive labels. Click Agree, Not sure or "It's actually…" for each; every click is saved. Press Ctrl+C when done and tell Claude Code roughly how long it took.
+
+**Then Claude Code:** `annotate pass3-log <set-id> --hours H` and `annotate pass3-adopt <set-id>` (writes the reference and the committed `pass3-adoption.json`).
