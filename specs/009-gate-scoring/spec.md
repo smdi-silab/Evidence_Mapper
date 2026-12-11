@@ -1,6 +1,6 @@
 # Spec 009: Gate scoring and the go / narrow / stop report (step 9)
 
-- **Status:** Draft
+- **Status:** Approved (lead, 2026-12-11, open questions 1 to 7 as recommended)
 - **Owner:** the lead
 - **Created:** 2026-12-11
 - **Branch:** feat/009-gate-scoring
@@ -188,27 +188,27 @@ The report must say this plainly, so that no reader takes a DIRECTIONAL row for 
 ## Open questions
 Each has a recommendation. Lead time is an estimate (assumption).
 
-- [ ] **1. Which C run fills the gate table?** The design runs C three times but doesn't say which one is gated.
+- [x] **1. Which C run fills the gate table?** The design runs C three times but doesn't say which one is gated.
   - *Recommendation:* **run 1 (`C`)**. Spec 008 already treats it as the main run (B's W and ablations 1 and 3 are built on its E1), and it was named before any score existed. Runs 2 and 3 get the same full table under stability, and the report gives the range of each gate metric across the three runs.
   - *Alternatives:* the worst of the three, which is conservative but chosen by score, or the mean, which no verdict rule is defined for.
-- [ ] **2. Who makes the reviewer judgments (FR-11)?** The design asks a reviewer to confirm the semantic check (50 pairs), source attribution (up to 199 predictions) and the §8.3 review list.
+- [x] **2. Who makes the reviewer judgments (FR-11)?** The design asks a reviewer to confirm the semantic check (50 pairs), source attribution (up to 199 predictions) and the §8.3 review list.
   - *Recommendation:* a fresh Claude Code agent drafts every judgment blind (as in ADR 0026). The lead reviews only the **"no" judgments**: a mismatch, or a span that doesn't express its statement. Those are the errors that could produce a FAILS and so a STOP. "Yes" judgments stand unreviewed, and the report describes them as "Claude-judged; the lead reviewed the N negative judgments".
   - **Lead time:** about 5 to 15 minutes on a review page like pass 3's. This assumes 10 to 40 "no" judgments; the count is known before the review starts.
   - This changes design §6.1 and §6.2's "an annotator / a reviewer confirms" to "Claude Code drafts, the lead reviews negatives". It needs **ADR 0027** (design v1.2) and a deviation-log entry, because it comes after the holdout read.
   - *Alternatives:* (a) the lead judges all of it: about 250 items, 45 to 90 minutes. (b) Claude only, with no lead review: zero minutes, but a FAILS on attribution would rest on Claude's judgment alone, and the report would have to say so.
-- [ ] **3. Who writes the report and the recommendation?** Design §4 step 9 and D-04 say "Claude (chat) + team" analyze results. But Claude (chat) may not see holdout text, and the error taxonomy needs it.
+- [x] **3. Who writes the report and the recommendation?** Design §4 step 9 and D-04 say "Claude (chat) + team" analyze results. But Claude (chat) may not see holdout text, and the error taxonomy needs it.
   - *Recommendation:* Claude Code computes the scorecard and drafts the whole report, including the error taxonomy by ID and the §8.3 outcome. Optionally, the lead pastes the committed report (counts and IDs only) into Claude (chat) for an independent second reading before deciding. Record this in ADR 0027 with item 2.
   - **Lead time:** about 30 minutes to read the report and record a decision, plus 10 minutes if the lead takes up the Claude (chat) reading.
-- [ ] **4. Non-gate §6.2 rows (FR-8): score them, or leave them out?**
+- [x] **4. Non-gate §6.2 rows (FR-8): score them, or leave them out?**
   - *Recommendation:* score scope, evidence links, evidence status, premise links and issue coverage. They need only code, they're in §6.2, and they inform NARROW ("source linking works").
   - Skip the check against EPA's response to comments (-0839, A-06), which needs reading a long agency document and isn't a gate metric. The report lists it as not done.
-- [ ] **5. Include the dev and challenge-set results as separate streams (FR-15)?** ADR 0022 item 9 kept dev scores from the lead until holdout annotation ended. It ended with the pass 3 adoption on 2026-12-11.
+- [x] **5. Include the dev and challenge-set results as separate streams (FR-15)?** ADR 0022 item 9 kept dev scores from the lead until holdout annotation ended. It ended with the pass 3 adoption on 2026-12-11.
   - *Recommendation:* yes, in their own tables labeled "development, not counting", as design §9 asks.
   - If the lead later adds the negative-label review ADR 0026 declined, that would be holdout annotation after seeing dev scores. Log it then.
-- [ ] **6. Where the report lives.**
+- [x] **6. Where the report lives.**
   - *Recommendation:* commit `docs/gate-report.md` and `data/manifests/gate/scorecard.v1.json`. Both hold holdout scores, which is allowed now that annotation has ended, and counts and IDs only.
   - Record the lead's decision in ADR 0028 and a new register entry.
-- [ ] **7. Cost ceiling (AM-12, Open).**
+- [x] **7. Cost ceiling (AM-12, Open).**
   - *Recommendation:* report cost only (AM-12 option (a)) and close AM-12 that way for the spike. A ceiling chosen now, with holdout results in hand, would be post hoc. The report gives measured cost and the projection, and leaves the ceiling to the GO decision's follow-up.
 
 ## Lead time, in total (assumption)
