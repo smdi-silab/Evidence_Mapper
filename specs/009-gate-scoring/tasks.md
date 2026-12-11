@@ -17,8 +17,8 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 
 ## Run
 - [x] **T9:** C's P2 on the pool (estimate first; budget $1) *(done 2026-12-11 ahead of T7 and T8: estimate $0.1867, measured $0.1575, 258 calls)*
-- [ ] **T10:** Judging agent; import; **the lead reviews the "no" judgments**; adopt; log time
-- [ ] **T11:** `gate score`; `gate report`; Claude Code writes the prose, error taxonomy and draft recommendation
+- [x] **T10:** Judging agent; import; **the lead reviews the "no" judgments**; adopt; log time
+- [x] **T11:** `gate score`; `gate report`; Claude Code writes the prose, error taxonomy and draft recommendation
 - [ ] **T12:** **The lead decides**; ADR 0028, register entry, report status line
 - [ ] **T13:** Docs: CLAUDE.md commands, `docs/architecture.md`, spec status
 
