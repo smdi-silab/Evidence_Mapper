@@ -10,8 +10,8 @@ Work in order. Tick each when done; commit after each task or small group.
 - [x] **T5:** `run holdout {estimate,c,b-w,a,ablation-1,ablation-4}` commands and `holdout-step7.json` summary (covers FR-1, FR-2)
 - [x] **T6:** `annotate/pool.py`: AM-02 mapping, strata S1 to S5, caps for N = 20, seeds, S1 stop, `pool.json` (covers FR-3, FR-4, AC-4, AC-5)
 - [x] **T7:** `run holdout b-p1` on the drawn pool (covers FR-2, Open question 1)
-- [ ] **T8:** `annotate pass3-tasks` (blind tasks, keymap, second-reading file) and `docs/pass3-labeling-agent.md` (covers FR-5, AC-6)
-- [ ] **T9:** `annotate pass3-import` (covers FR-6, AC-7)
+- [x] **T8:** `annotate pass3-tasks` (blind tasks, keymap, second-reading file) and `docs/pass3-labeling-agent.md` (covers FR-5, AC-6)
+- [x] **T9:** `annotate pass3-import` (covers FR-6, AC-7)
 - [ ] **T10:** `annotate review --pairs`, `pass3-apply`, `pass3-adopt`, `batch-log --pass3` and `timing` (covers FR-7, FR-8, AC-8, AC-9, Open question 4)
 
 ## Run (Bedrock costs; each step prints its estimate first)

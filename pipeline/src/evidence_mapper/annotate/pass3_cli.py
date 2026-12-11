@@ -3,6 +3,8 @@
 - `annotate pool <split-id> --seed N`: map every step 7 variant to the adopted reference and
   build the stratified pool (T6). Shows only the total number of pairs: per-stratum sizes
   would hint at what the models predicted (plan 008 §6).
+- `annotate pass3-tasks <split-id> --seed N`: blind task slices for both readings (T8).
+- `annotate pass3-import <set-id> --labels F... --annotator A`: the agents' labels (T9).
 """
 
 from __future__ import annotations
@@ -14,14 +16,17 @@ import typer
 
 from evidence_mapper.annotate import adjudicate as adj_mod
 from evidence_mapper.annotate import groups as groups_mod
+from evidence_mapper.annotate import pass3_holdout as p3
 from evidence_mapper.annotate import pool as pool_mod
-from evidence_mapper.annotate.inputs import AnnotateError
+from evidence_mapper.annotate.inputs import AnnotateError, is_holdout, rubric_info
 from evidence_mapper.config import REPO_ROOT, Settings
 from evidence_mapper.evaluation.extraction import ScoredItem
 from evidence_mapper.runs import chain, holdout_cli
 from evidence_mapper.runs import holdout as h
 from evidence_mapper.runs.design import DesignRefusal
 from evidence_mapper.split.text import sha256_file
+
+INSTRUCTIONS_PATH = REPO_ROOT / p3.INSTRUCTIONS
 
 REFUSED = 2
 # Every step 7 variant the pool draws on (spec 008 FR-2, Open questions 2 and 3).
@@ -115,3 +120,99 @@ def register(app: typer.Typer) -> None:
             f"Wrote {path} (commit it). Per-stratum sizes stay out of messages to the lead "
             "until the review is done (plan 008 §6)."
         )
+
+    @app.command("pass3-tasks")
+    def pass3_tasks_command(
+        ctx: typer.Context,
+        split_id: SplitArg,
+        seed: Annotated[int, typer.Option("--seed", help="Recorded seed for order and IDs.")],
+    ) -> None:
+        """Holdout: blind pass 3 tasks for the labeling agents (spec 008 FR-5, AC-6): every
+        pool pair (first reading) and 50 seeded pairs (second reading), in slices, in the
+        gitignored work dir. Writes the committed pass3.json (seeds and hashes)."""
+        settings: Settings = ctx.obj
+        data_dir = settings.data_dir
+        try:
+            hc = h.prepare(data_dir, REPO_ROOT, split_id)
+            set_id = hc.selection.set_id
+            pf = pool_mod.load_pool(data_dir, set_id)
+            if p3.load_record(data_dir, set_id) is not None:
+                raise AnnotateError("Pass 3 tasks exist already (pass3.json)")
+            gf = groups_mod.load_groups(data_dir, set_id)
+            if gf is None:
+                raise AnnotateError("No pass 2 groups for the holdout")
+            groups = {g.group_id or "": g for g in gf.groups}
+            occ = {
+                o.occurrence_id: o for o in adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+            }
+            pages = hc.pages
+            rec = p3.Pass3Record(
+                set_id=set_id,
+                pool_sha256=sha256_file(pool_mod.pool_path(data_dir, set_id)),
+                instructions_sha256=sha256_file(INSTRUCTIONS_PATH),
+            )
+            first_seed = f"{seed}:first"
+            tasks, keymap = p3.build_tasks(pf.pairs, groups, occ, pages, first_seed)
+            rec.tasks["first"] = p3.write_tasks(
+                data_dir, set_id, "first", tasks, keymap, first_seed
+            )
+            second_seed = f"{seed}:second-order"
+            sample = p3.second_sample(pf, seed)
+            tasks2, keymap2 = p3.build_tasks(sample, groups, occ, pages, second_seed)
+            rec.tasks["second"] = p3.write_tasks(
+                data_dir, set_id, "second", tasks2, keymap2, second_seed
+            )
+            path = p3.save_record(data_dir, rec)
+        except (AnnotateError, DesignRefusal) as err:
+            raise _fail(err, REFUSED) from None
+        for reading, tr in rec.tasks.items():
+            typer.echo(
+                f"{reading}: {tr.tasks} tasks in {len(tr.slices)} slices under "
+                f"{p3.tasks_dir(data_dir, set_id, reading)} (local only)"
+            )
+        typer.echo(f"Wrote {path} (commit it)")
+
+    @app.command("pass3-import")
+    def pass3_import_command(
+        ctx: typer.Context,
+        set_id: Annotated[str, typer.Argument(help="The holdout set ID.")],
+        labels: Annotated[list[Path], typer.Option("--labels", help="An agent's labels file.")],
+        annotator: Annotated[
+            str, typer.Option("--annotator", help="claude-draft or claude-draft-2.")
+        ],
+    ) -> None:
+        """Holdout: import the labeling agents' pass 3 labels (spec 008 FR-6, AC-7). Every task
+        of the reading once, every label valid; otherwise nothing is written."""
+        settings: Settings = ctx.obj
+        data_dir = settings.data_dir
+        try:
+            if not is_holdout(set_id):
+                raise AnnotateError(f"{set_id} isn't the holdout set")
+            if annotator not in p3.READINGS:
+                raise AnnotateError(f"--annotator is one of {', '.join(p3.READINGS)}")
+            reading = p3.READINGS[annotator]
+            rec = p3.load_record(data_dir, set_id)
+            if rec is None:
+                raise AnnotateError("No pass 3 tasks: run `annotate pass3-tasks` first")
+            if sha256_file(INSTRUCTIONS_PATH) != rec.instructions_sha256:
+                raise AnnotateError(f"{p3.INSTRUCTIONS} changed since the tasks were built")
+            pf = pool_mod.load_pool(data_dir, set_id)
+            keymap = p3.load_keymap(data_dir, set_id, reading)
+            rubric = rubric_info()
+            records = p3.parse_labels(labels, keymap, pf, annotator, rubric)
+            path, raw_sha = p3.write_labels(data_dir, set_id, annotator, records)
+            rec.imports[annotator] = p3.ImportRecord(
+                annotator=annotator,
+                reading=reading,
+                labels=len(records),
+                labels_sha256=[sha256_file(f) for f in labels],
+                raw_sha256=raw_sha,
+                instructions_sha256=rec.instructions_sha256,
+                rubric_version=rubric.version,
+                rubric_sha256=rubric.sha256,
+            )
+            rp = p3.save_record(data_dir, rec)
+        except AnnotateError as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo(f"{annotator}: {len(records)} labels imported to {path} (local only)")
+        typer.echo(f"Wrote {rp} (commit it)")
