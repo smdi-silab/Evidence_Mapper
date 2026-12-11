@@ -168,13 +168,35 @@ def effective_size(items: Sequence[Item]) -> tuple[float | None, float | None, s
     return deff, n_eff, None, few
 
 
+def draws(
+    units: Sequence[str], unit_strata: Mapping[str, str], b: int, seed: int
+) -> list[dict[str, int]]:
+    """B replicates of draw counts: each stratum's units resampled with replacement."""
+    strata: dict[str, list[str]] = defaultdict(list)
+    for u in sorted(set(units)):
+        strata[unit_strata.get(u, f"own:{u}")].append(u)
+    groups = [strata[s] for s in sorted(strata)]
+    rng = random.Random(seed)
+    out = []
+    for _ in range(b):
+        count: dict[str, int] = defaultdict(int)
+        for members in groups:
+            for _ in members:
+                count[members[rng.randrange(len(members))]] += 1
+        out.append(dict(count))
+    return out
+
+
 def bootstrap(
     items: Sequence[Item],
     unit_strata: Mapping[str, str],
     b: int = BOOTSTRAP_B,
     seed: int = BOOTSTRAP_SEED,
+    shared: list[dict[str, int]] | None = None,
 ) -> tuple[Interval | None, bool]:
-    """Percentile interval over cluster-bootstrap replicates; (None, True) when degenerate."""
+    """Percentile interval over cluster-bootstrap replicates; (None, True) when degenerate.
+    `shared` draws (from `draws` over every unit of the holdout) make all metrics one
+    bootstrap of the same resampled holdouts; without them, draws cover this metric's units."""
     if not items:
         return None, False
     if len({it.y for it in items}) == 1:
@@ -186,18 +208,11 @@ def bootstrap(
         agg[key][0] += it.w * it.y
         agg[key][1] += it.w
     keys = list(agg)
-    units = sorted({u for k in keys for u in k})
-    strata: dict[str, list[str]] = defaultdict(list)
-    for u in units:
-        strata[unit_strata.get(u, f"own:{u}")].append(u)
-    groups = [strata[s] for s in sorted(strata)]
-    rng = random.Random(seed)
     reps: list[float] = []
-    for _ in range(b):
-        count: dict[str, int] = defaultdict(int)
-        for members in groups:
-            for _ in members:
-                count[members[rng.randrange(len(members))]] += 1
+    reps_draws = (
+        shared if shared is not None else draws([u for k in keys for u in k], unit_strata, b, seed)
+    )
+    for count in reps_draws:
         num = den = 0.0
         for k in keys:
             m = 1
@@ -257,6 +272,7 @@ def assess(
     *,
     b: int = BOOTSTRAP_B,
     seed: int = BOOTSTRAP_SEED,
+    shared: list[dict[str, int]] | None = None,
 ) -> Uncertainty:
     """Every §6.3 figure for one metric."""
     n = len(items)
@@ -267,7 +283,9 @@ def assess(
     J = len(set().union(*(it.units for it in items))) if items else 0
     p = swy / sw if sw > 0 else None
     deff, n_eff, fallback, few = effective_size(items)
-    boot, degenerate = bootstrap(items, unit_strata, b, seed)
+    boot, degenerate = bootstrap(items, unit_strata, b, seed, shared)
+    if shared is not None:
+        b = len(shared)
     return Uncertainty(
         x=x,
         n=n,

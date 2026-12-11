@@ -97,6 +97,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
   - an item's weight is w × the product of its comments' draw counts (a single count for a pair inside one comment);
   - percentile interval;
   - `degenerate` when the metric has no errors.
+  - *(Changed during T8, 2026-12-11.)* One set of B draws is shared by every metric (`draws` once, passed as `shared`), so the intervals of different metrics come from the same resampled holdouts.
 
   Pure Python, with `random.Random(seed)` and no new dependency. 10,000 replicates over 20 units runs in seconds.
 - **`concentration(items)`:**
@@ -124,7 +125,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
 - **`gate judge-adopt`:** refuses while a "no" is unreviewed. It writes the gitignored reference and the committed `data/manifests/gate/judgments.json`, which holds counts, the Agree, Disagree and Not sure counts, and hashes.
 - **`gate review-log --hours H`:** the lead's time, recorded beside the holdout log's other entries.
 - **Attribution correctness, for each prediction:** exact (or ambiguous) at its locator, **and** an adopted "yes". The denominator is every C run 1 prediction, rejected ones included.
-  - *(Found during T1, 2026-12-11.)* The chain keeps located predictions only. The rejected quotes are counted in the E1 manifest (`spans_rejected`), but not by comment. Each one is still counted as incorrect, as its own unit and its own bootstrap stratum. The report states this.
+  - *(Found during T1, 2026-12-11.)* The chain keeps located predictions only. The rejected quotes are counted in the E1 manifest (`spans_rejected`), but not by comment. Each one is still counted as incorrect. *(Changed during T8, 2026-12-11.)* Because no comment can be given to them, they share one unit, `unlocated`, which is its own bootstrap stratum. Treating them as one unit is the cautious choice: it counts them as correlated rather than independent. The report states this.
 - **Semantic check:** confirmed ÷ 50. Below 90%, the report says so (spec non-goal: no rule change).
 
 ### 6. Scorecard and report (FR-13 to FR-16, AC-9, AC-10; new `evaluation/gate_report.py`)
@@ -133,6 +134,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
   - a gitignored per-item file, `data/work/gate/detail.json`, with IDs per error type for the taxonomy.
 
   It refuses to overwrite a `scorecard.v1.json` that is already committed. A rerun writes v2, and the report says why.
+  - *(Added during T8, 2026-12-11.)* `--draft` writes `data/work/gate/scorecard.draft.json` instead, marked `provisional`, and may use the judge's answers before the lead's review. Only a non-draft score needs adopted judgments.
 - **`gate report`** regenerates the blocks between `<!-- gate:NAME -->` and `<!-- /gate:NAME -->` markers in `docs/gate-report.md` from the scorecard. The blocks are:
   - the gate table;
   - the uncertainty table;

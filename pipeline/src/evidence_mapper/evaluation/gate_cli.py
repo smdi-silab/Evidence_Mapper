@@ -148,3 +148,92 @@ def review_log_command(
     except jm.JudgeError as err:
         raise _fail(err, REFUSED) from None
     typer.echo(f"logged {hours} h in {jm.record_path(ctx.obj.data_dir)} (commit it)")
+
+
+# Scorecard and report (FR-9, FR-10, FR-12 to FR-16)
+
+REPORT = "docs/gate-report.md"
+
+
+@gate_app.command("score")
+def score_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    false_merges_mislead: Annotated[
+        bool,
+        typer.Option(
+            "--false-merges-mislead/--false-merges-ok",
+            help="Design §8.3: the review of C's false merges (required).",
+        ),
+    ],
+    false_merges_reason: Annotated[
+        str, typer.Option("--false-merges-reason", help="One line, IDs only, for the report.")
+    ],
+    draft: Annotated[
+        bool, typer.Option("--draft", help="Write to data/work/gate/ instead of committing.")
+    ] = False,
+) -> None:
+    """Score every step 7 entry and write the scorecard (counts and IDs only; commit it).
+    Needs the embed extra (Q and P2 call units are rebuilt). No model calls."""
+    from evidence_mapper.evaluation import gate_report as gr
+    from evidence_mapper.evaluation.judgments import JudgeError
+    from evidence_mapper.runs.cli import _embedder
+
+    inp = load_inputs(ctx.obj, split_id)
+    try:
+        card, detail = gr.score(
+            inp,
+            _embedder(ctx.obj),
+            misleading_false_merges=false_merges_mislead,
+            false_merges_reason=false_merges_reason,
+            provisional=draft,
+        )
+        path = gr.write(ctx.obj.data_dir, card, detail, draft)
+    except (gi.GateInputError, JudgeError) as err:
+        raise _fail(err, REFUSED) from None
+    typer.echo(f"scorecard: {len(card['metrics'])} metrics; wrote {path}")
+
+
+@gate_app.command("report")
+def report_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    draft: Annotated[bool, typer.Option("--draft", help="Use the draft scorecard.")] = False,
+    check: Annotated[
+        bool,
+        typer.Option("--check", help="Change nothing; fail if tables are stale or text leaks."),
+    ] = False,
+) -> None:
+    """Regenerate the tables between the gate markers in docs/gate-report.md, then check that
+    no committed gate file shares 30 characters with holdout text, outputs or labels (AC-9)."""
+    import json
+
+    from evidence_mapper.evaluation import gate_report as gr
+
+    data_dir = ctx.obj.data_dir
+    card_path = (
+        gr.work_dir(data_dir) / "scorecard.draft.json"
+        if draft
+        else gr.gate_dir(data_dir) / gr.SCORECARD
+    )
+    report_path = REPO_ROOT / REPORT
+    if not card_path.is_file() or not report_path.is_file():
+        raise _fail(f"needs {card_path} and {report_path}", REFUSED)
+    card = json.loads(card_path.read_text("utf-8"))
+    old = report_path.read_text("utf-8")
+    try:
+        new = gr.render_blocks(old, card)
+    except gi.GateInputError as err:
+        raise _fail(err, REFUSED) from None
+    if check and new != old:
+        raise _fail("report tables are stale: run gate report", 1)
+    if not check:
+        report_path.write_text(new, "utf-8")
+    inp = load_inputs(ctx.obj, split_id)
+    sh = gr.shingles(gr.corpus(inp))
+    committed = [report_path, card_path, *sorted(gr.gate_dir(data_dir).glob("*.json"))]
+    bad = {str(p): len(gr.leaks(p.read_text("utf-8"), sh)) for p in dict.fromkeys(committed)}
+    bad = {p: n for p, n in bad.items() if n}
+    if bad:
+        raise _fail(f"leak check failed (30-character matches): {bad}", 1)
+    typer.echo(f"report {'checked' if check else 'written'}: {report_path}; leak check passed")

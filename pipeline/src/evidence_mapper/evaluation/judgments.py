@@ -439,8 +439,17 @@ def adopt(data_dir: Path) -> Record:
     return rec
 
 
-def load_reference(data_dir: Path) -> tuple[dict[str, Final], dict[str, KeyEntry], Record]:
+def load_reference(
+    data_dir: Path, *, provisional: bool = False
+) -> tuple[dict[str, Final], dict[str, KeyEntry], Record]:
+    """The adopted judgments. `provisional` (draft scorecards only) takes the judge's
+    answers unreviewed when nothing is adopted yet."""
     rec = _need(data_dir)
+    if provisional and not rec.adopted_at:
+        ref = {
+            k: Final(verdict=j.verdict, reviewed=False) for k, j in load_judgments(data_dir).items()
+        }
+        return ref, load_keymap(data_dir), rec
     p = work_dir(data_dir) / "reference.json"
     if not rec.adopted_at or not p.is_file() or sha256_file(p) != rec.reference_sha256:
         raise JudgeError("No adopted judgments (`gate judge-adopt`), or they changed")

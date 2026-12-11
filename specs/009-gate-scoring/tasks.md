@@ -13,7 +13,7 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 - [x] **T5:** `gate_scores.py`: validity, stability, cost, scope, evidence, issue coverage (covers FR-7, FR-8)
 - [x] **T6:** `run holdout c-p2`: C's P2 on the drawn pool, guarded, budget $1 (covers plan decision 4)
 - [x] **T7:** `evaluation/judgments.py` and `docs/gate-judging-agent.md`: `gate judge-tasks`, `judge-import`, `review`, `judge-adopt`, `review-log` (covers FR-11, AC-11)
-- [ ] **T8:** `evaluation/gate_report.py`: `gate score` (scorecard, detail file), `gate report [--check]` with marker blocks and leak check (covers FR-13 to FR-16, AC-9, AC-10)
+- [x] **T8:** `evaluation/gate_report.py`: `gate score` (scorecard, detail file), `gate report [--check]` with marker blocks and leak check (covers FR-13 to FR-16, AC-9, AC-10)
 
 ## Run
 - [x] **T9:** C's P2 on the pool (estimate first; budget $1) *(done 2026-12-11 ahead of T7 and T8: estimate $0.1867, measured $0.1575, 258 calls)*
