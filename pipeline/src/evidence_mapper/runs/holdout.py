@@ -50,12 +50,12 @@ from evidence_mapper.models.prices import (
 from evidence_mapper.models.prompts import Prompt, load_prompt
 from evidence_mapper.models.shortlist import load_shortlist
 from evidence_mapper.runs.design import DesignInfo, check_design
-from evidence_mapper.runs.freeze import FreezeError, FrozenConfig
+from evidence_mapper.runs.freeze import FreezeError, FrozenConfig, frozen_path
 from evidence_mapper.runs.guard import DevSelection
 from evidence_mapper.runs.pilot import check_frozen, check_used_files
 from evidence_mapper.split.lookup import SplitIndex
 from evidence_mapper.split.manifest import split_path
-from evidence_mapper.split.text import Freeze, load_freeze, splits_dir
+from evidence_mapper.split.text import Freeze, load_freeze, sha256_file, splits_dir
 
 PHASE = "holdout"
 SET_NAME = "holdout"
@@ -166,6 +166,7 @@ def dirty_paths(repo: Path) -> list[str]:
 @dataclass
 class Checked:
     frozen: FrozenConfig
+    frozen_sha256: str
     limits: OutputLimits
     prices: PriceFile
     prompts: dict[str, Prompt]  # stage -> frozen prompt
@@ -209,6 +210,7 @@ def check_holdout_run(data_dir: Path, repo: Path) -> Checked:
         raise HoldoutRefusal(f"Refused; no model was called. {err}") from None
     return Checked(
         frozen=frozen,
+        frozen_sha256=sha256_file(frozen_path(data_dir, FROZEN_NAME)),
         limits=limits,
         prices=prices,
         prompts=prompts,
