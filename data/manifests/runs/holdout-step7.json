@@ -22,6 +22,35 @@
     "EPA-HQ-OW-2023-0222-0321"
   ],
   "entries": {
+    "A": {
+      "budget_usd": null,
+      "calls": 0,
+      "chain_run": "run-20261211T172006Z-baseline-holdout-a",
+      "chain_sha256": "9ae854bee37b3ebf1828a32ac98b45785a57dd1d0b2bb5b2153b19c3906b97bf",
+      "complete": true,
+      "finished_at": "2026-12-11T17:20:49.848356+00:00",
+      "measured_usd": "0",
+      "model_id": null,
+      "run_ids": {
+        "baseline": "run-20261211T172006Z-baseline-holdout-a"
+      },
+      "variant": "A"
+    },
+    "B-W": {
+      "budget_usd": "1",
+      "calls": 17,
+      "chain_run": "run-20261211T172052Z-canon-holdout-b-w",
+      "chain_sha256": "9ea01bd22b7f3c060a569cc4b42f10bfe861849c226e0dac740549a0ebaa4f62",
+      "complete": true,
+      "finished_at": "2026-12-11T17:21:04.018715+00:00",
+      "measured_usd": "0.0081",
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "run_ids": {
+        "e1": "run-20261211T152945Z-e1-holdout-c-qwen3-32b-v1-0",
+        "w": "run-20261211T172052Z-canon-holdout-b-w"
+      },
+      "variant": "B-W"
+    },
     "C": {
       "budget_usd": "5",
       "calls": 2286,
@@ -37,6 +66,87 @@
         "q": "run-20261211T154307Z-canon-holdout-c-qwen3-32b-v1-0-q"
       },
       "variant": "C"
+    },
+    "C-run2": {
+      "budget_usd": "5",
+      "calls": 2728,
+      "chain_run": "run-20261211T162021Z-pairs-holdout-c-run2-qwen3-32b-v1-0-p2",
+      "chain_sha256": "4c0cadede65a133a067420afc3d36f13bcf2438bd9e8d4db93dfe2f1a05d8681",
+      "complete": true,
+      "finished_at": "2026-12-11T16:46:46.248260+00:00",
+      "measured_usd": "1.5185",
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "run_ids": {
+        "e1": "run-20261211T160205Z-e1-holdout-c-run2-qwen3-32b-v1-0",
+        "p2": "run-20261211T162021Z-pairs-holdout-c-run2-qwen3-32b-v1-0-p2",
+        "q": "run-20261211T161421Z-canon-holdout-c-run2-qwen3-32b-v1-0-q"
+      },
+      "variant": "C-run2"
+    },
+    "C-run3": {
+      "budget_usd": "5",
+      "calls": 2823,
+      "chain_run": "run-20261211T170527Z-pairs-holdout-c-run3-qwen3-32b-v1-0-p2",
+      "chain_sha256": "d749269391dda714feae2c767f43c7e542ed220a123bead73e1c7b76474cf6dd",
+      "complete": true,
+      "finished_at": "2026-12-11T17:19:58.054708+00:00",
+      "measured_usd": "1.5336",
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "run_ids": {
+        "e1": "run-20261211T164702Z-e1-holdout-c-run3-qwen3-32b-v1-0",
+        "p2": "run-20261211T170527Z-pairs-holdout-c-run3-qwen3-32b-v1-0-p2",
+        "q": "run-20261211T165350Z-canon-holdout-c-run3-qwen3-32b-v1-0-q"
+      },
+      "variant": "C-run3"
+    },
+    "ablation-1": {
+      "budget_usd": "3",
+      "calls": 1446,
+      "chain_run": "run-20261211T172105Z-pairs-holdout-ablation-1-p1",
+      "chain_sha256": "9afe0d732803b245d290b404a717da02b123ef59d0cf2e22db81249ebf4674e4",
+      "complete": true,
+      "finished_at": "2026-12-11T17:33:52.909601+00:00",
+      "measured_usd": "0.7725",
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "run_ids": {
+        "e1": "run-20261211T152945Z-e1-holdout-c-qwen3-32b-v1-0",
+        "p1": "run-20261211T172105Z-pairs-holdout-ablation-1-p1",
+        "p2": "run-20261211T154924Z-pairs-holdout-c-qwen3-32b-v1-0-p2",
+        "q": "run-20261211T154307Z-canon-holdout-c-qwen3-32b-v1-0-q"
+      },
+      "variant": "ablation-1"
+    },
+    "ablation-4:openai.gpt-oss-120b-1:0": {
+      "budget_usd": "6",
+      "calls": 1402,
+      "chain_run": "run-20261211T192133Z-pairs-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0-p2",
+      "chain_sha256": "448491c0b569f5ba2b04e365a0c7d2128eed90feb38964286e5ffed49b3c4684",
+      "complete": true,
+      "finished_at": "2026-12-11T19:43:13.019133+00:00",
+      "measured_usd": "0.9411",
+      "model_id": "openai.gpt-oss-120b-1:0",
+      "run_ids": {
+        "e1": "run-20261211T184937Z-e1-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0",
+        "p2": "run-20261211T192133Z-pairs-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0-p2",
+        "q": "run-20261211T190905Z-canon-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0-q"
+      },
+      "variant": "ablation-4:openai.gpt-oss-120b-1:0"
+    },
+    "ablation-4:openai.gpt-oss-20b-1:0": {
+      "budget_usd": "6",
+      "calls": 2912,
+      "chain_run": "run-20261211T181619Z-pairs-holdout-ablation-4-openai-gpt-oss-20b-1-0-gpt-oss-20b-1-0-p2",
+      "chain_sha256": "b657ee330cdb85d0fd701bf6c5cf2648c224314f7dfb281734aa58b0a71c780d",
+      "complete": true,
+      "finished_at": "2026-12-11T18:49:28.030600+00:00",
+      "measured_usd": "0.7966",
+      "model_id": "openai.gpt-oss-20b-1:0",
+      "run_ids": {
+        "e1": "run-20261211T173400Z-e1-holdout-ablation-4-openai-gpt-oss-20b-1-0-gpt-oss-20b-1-0",
+        "p2": "run-20261211T181619Z-pairs-holdout-ablation-4-openai-gpt-oss-20b-1-0-gpt-oss-20b-1-0-p2",
+        "q": "run-20261211T175429Z-canon-holdout-ablation-4-openai-gpt-oss-20b-1-0-gpt-oss-20b-1-0-q"
+      },
+      "variant": "ablation-4:openai.gpt-oss-20b-1:0"
     }
   },
   "frozen": "step5",

@@ -15,7 +15,7 @@ Work in order. Tick each when done; commit after each task or small group.
 - [x] **T10:** `annotate review-pairs`, `pass3-adopt`, `pass3-log` and `timing` *(changed during T10: see plan §5)* (covers FR-7, FR-8, AC-8, AC-9, Open question 4)
 
 ## Run (Bedrock costs; each step prints its estimate first)
-- [ ] **T11:** Step 7 runs: C × 3, B (W), A, ablations 1 to 4 (lead-approved budget)
+- [x] **T11:** Step 7 runs: C × 3, B (W), A, ablations 1 to 4 (lead-approved budget)
 - [ ] **T12:** Build the pool; B's P1 on it
 - [ ] **T13:** Labeling agents (pool and second reading); import both
 - [ ] **T14:** Lead reviews positives; apply; adopt; log review time

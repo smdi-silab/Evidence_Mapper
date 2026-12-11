@@ -1,0 +1,116 @@
+{
+  "calls": {
+    "attempts": 1448,
+    "calls": 1446,
+    "errors": {},
+    "input_tokens": 4977861,
+    "latency_ms_total": 766410,
+    "output_tokens": 43075,
+    "retries": 2,
+    "schema_valid": 1446
+  },
+  "code": {
+    "commit": "48b2fd6c756294c3e2ab6d5737fb1e23d36c9c94",
+    "tool_version": "0.1.0",
+    "worktree_clean": false
+  },
+  "cost": {
+    "budget_usd": "3",
+    "estimated_usd": "0.9581",
+    "measured_usd": "0.7725",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "failed_calls": 0,
+    "not_called": 0,
+    "pairs": 1446
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0660",
+      "EPA-HQ-OW-2023-0222-0409",
+      "EPA-HQ-OW-2023-0222-0583",
+      "EPA-HQ-OW-2023-0222-0702",
+      "EPA-HQ-OW-2023-0222-0707",
+      "EPA-HQ-OW-2023-0222-0351",
+      "EPA-HQ-OW-2023-0222-0332",
+      "EPA-HQ-OW-2023-0222-0516",
+      "EPA-HQ-OW-2023-0222-0715",
+      "EPA-HQ-OW-2023-0222-0459",
+      "EPA-HQ-OW-2023-0222-0587",
+      "EPA-HQ-OW-2023-0222-0446",
+      "EPA-HQ-OW-2023-0222-0401",
+      "EPA-HQ-OW-2023-0222-0444",
+      "EPA-HQ-OW-2023-0222-0523",
+      "EPA-HQ-OW-2023-0222-0334",
+      "EPA-HQ-OW-2023-0222-0407",
+      "EPA-HQ-OW-2023-0222-0356",
+      "EPA-HQ-OW-2023-0222-0716",
+      "EPA-HQ-OW-2023-0222-0321"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.holdout",
+        "sha256": "b5f83f81898f723d6b2a28c603e0000a1a4694e2630edb2159b1d2851279444a"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": 20,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "Holdout step 7 (spec 008; ADR 0026, design v1.1): Ablation 1: P1, no scope check, on C run 1's pairs at K = 20",
+  "phase": "holdout",
+  "prompts": [
+    {
+      "id": "p1@v1",
+      "sha256": "0e6841ffc4df915b5fd2a299b82ce5810d570e3f9f91df68efe659046704f33c"
+    }
+  ],
+  "reports": {},
+  "run_id": "run-20261211T172105Z-pairs-holdout-ablation-1-p1",
+  "seeds": {},
+  "stage": "p1",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-11T17:33:52.852100+00:00",
+    "started_at": "2026-12-11T17:21:05.532345+00:00",
+    "wall_ms": 767320
+  },
+  "variant": "ablation-1",
+  "versions": {
+    "c_run_1": "run-20261211T154924Z-pairs-holdout-c-qwen3-32b-v1-0-p2",
+    "frozen_config": "step5",
+    "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f"
+  }
+}
