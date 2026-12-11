@@ -50,6 +50,8 @@ def variant_inputs(
         )
     out = []
     for name, e in sorted(summary.entries.items()):
+        if name == "B-P1":  # classifies the pool itself; never a pool source
+            continue
         if not e.complete:
             raise AnnotateError(f"{name} is recorded as incomplete; the lead decides what next")
         path = chain.run_work_dir(data_dir, e.chain_run) / chain.CHAIN_FILE

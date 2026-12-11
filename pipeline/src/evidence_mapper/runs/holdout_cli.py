@@ -352,3 +352,54 @@ def a_command(ctx: typer.Context, split_id: SplitArg) -> None:
     res = chain.run_a(ctx=hc, embedder=_embedder(settings))
     record(data_dir, s, res, None)
     _report(res, s)
+
+
+@holdout_app.command("b-p1")
+def b_p1_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    budget_usd: BudgetOption = None,
+    estimate_only: EstimateOnly = False,
+) -> None:
+    """Variant B's P1 on every drawn pool pair (spec 008 Open question 1). Needs the pool."""
+    from evidence_mapper.annotate import adjudicate as adj_mod
+    from evidence_mapper.annotate import groups as groups_mod
+    from evidence_mapper.annotate import pool as pool_mod
+    from evidence_mapper.split.text import sha256_file
+
+    settings: Settings = ctx.obj
+    data_dir = settings.data_dir
+    hc = _prepare(settings, split_id)
+    set_id = hc.selection.set_id
+    try:
+        s = load_summary(data_dir, hc)
+        _once(s, "B-P1")
+        pf = pool_mod.load_pool(data_dir, set_id)
+        gf = groups_mod.load_groups(data_dir, set_id)
+        if gf is None:
+            raise h.HoldoutRefusal("No pass 2 groups for the holdout")
+        occurrences = adj_mod.load_adjudicated_occurrences(data_dir, set_id)
+    except AnnotateError as err:
+        raise _fail(err, REFUSED) from None
+    items = chain.gold_group_items(hc, gf.groups, occurrences)
+    pairs = chain.b_p1_pairs(pf.pairs, items)
+    model = hc.checked.model_id
+    cap = hc.checked.limits.cap("p1", model)
+    est = cost_mod.estimate(
+        {model: chain.plan_pairs(pairs, model, hc.checked.prompts["p1"], cap)}, hc.checked.prices
+    )
+    if not _gate(data_dir, est, budget_usd, estimate_only):
+        return
+    assert budget_usd is not None
+    try:
+        res = chain.run_b_p1(
+            ctx=hc,
+            adapter=_adapter(settings),
+            pairs=pairs,
+            pool_sha256=sha256_file(pool_mod.pool_path(data_dir, set_id)),
+            spend=Spend(budget_usd=budget_usd, prices=hc.checked.prices),
+        )
+    except chain.ChainRefusal as err:
+        raise _fail(err, REFUSED) from None
+    record(data_dir, s, res, budget_usd)
+    _report(res, s)

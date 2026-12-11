@@ -156,3 +156,17 @@ def test_summary_records_once(ctx: h.HoldoutContext) -> None:
         hc._once(again, "A")
     text = hc.summary_path(ctx.data_dir).read_text(encoding="utf-8")
     assert all(q not in text for q in QUOTES)
+
+
+def test_b_p1_on_pool_pairs(ctx: h.HoldoutContext) -> None:
+    from evidence_mapper.models.items import StatementItem
+
+    def item(i: str) -> StatementItem:
+        return StatementItem(item_id=i, kind="claim", quotes=["q"], statement="s")
+
+    pairs = [chain.pair_prompt.PairInput("pair_1", item("g1"), item("g2"))]
+    adapter = FakeAdapter(responder)
+    spend = Spend(budget_usd=Decimal("1"), prices=ctx.checked.prices)
+    out = chain.run_b_p1(ctx=ctx, adapter=adapter, pairs=pairs, pool_sha256="x", spend=spend).output
+    assert out.labels == {"pair_1": "RELATED_COMPATIBLE"}
+    assert adapter.call_count == 1

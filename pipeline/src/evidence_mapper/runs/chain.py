@@ -940,3 +940,97 @@ def run_a(*, ctx: HoldoutContext, embedder: Embedder, git: GitInfo | None = None
     )
     path, sha = write_chain(ctx.data_dir, run_id, out)
     return ChainResult(out, path, sha, [], [])
+
+
+# B's P1 on the drawn pool (spec 008 Open question 1; T7)
+
+
+def gold_group_items(
+    ctx: HoldoutContext, groups: Sequence[Any], occurrences: Sequence[Any]
+) -> dict[str, StatementItem]:
+    """Each gold group as P1 sees it on dev (`DevGold.group_item`): the first member's
+    fields, every member's quote from the frozen text."""
+    from evidence_mapper.runs.dev_items import SPAN_JOIN, _item
+
+    pages = ctx.pages
+    occ = {o.occurrence_id: o for o in occurrences}
+
+    def quote(o: Any) -> str:
+        return SPAN_JOIN.join(pages[(s.doc_id, s.page)][s.start : s.end] for s in o.spans)
+
+    return {
+        g.group_id: _item(g.group_id, occ[g.members[0]], [quote(occ[m]) for m in g.members])
+        for g in groups
+    }
+
+
+def b_p1_pairs(
+    pool_pairs: Sequence[Any], items: dict[str, StatementItem]
+) -> list[pair_prompt.PairInput]:
+    return [pair_prompt.PairInput(p.pair_id, items[p.a], items[p.b]) for p in pool_pairs]
+
+
+def run_b_p1(
+    *,
+    ctx: HoldoutContext,
+    adapter: ModelAdapter,
+    pairs: Sequence[pair_prompt.PairInput],
+    pool_sha256: str,
+    spend: e1_mod.Spend,
+    git: GitInfo | None = None,
+) -> ChainResult:
+    checked = ctx.checked
+    model_id = checked.model_id
+    prompt = checked.prompts["p1"]
+    cap = checked.limits.cap("p1", model_id)
+    est = cost_mod.estimate({model_id: plan_pairs(pairs, model_id, prompt, cap)}, checked.prices)
+    _gate(est, spend, "p1")
+    git = git or git_info()
+    started, t0 = datetime.now(UTC), time.monotonic()
+    hooks = Hooks(spend, model_id)
+    c = pair_prompt.classify(
+        ModelClient(adapter),
+        pairs,
+        model_id,
+        prompt,
+        cap,
+        apply_scope_check=False,
+        may_call=hooks.may_call,
+        after_call=hooks.after_call,
+    )
+    run_id = make_run_id("pairs", "holdout-b-p1", started)
+    labels = {r.pair_id: (r.raw.label.value if r.raw else None) for r in c.results}
+    _manifest(
+        ctx,
+        run_id=run_id,
+        stage="p1",
+        variant="B",
+        model_id=model_id,
+        adapter=adapter.name,
+        prompt=prompt,
+        records=c.records,
+        counts={"pairs": len(pairs), "failed_calls": c.failed, "not_called": c.not_called},
+        budget_usd=spend.budget_usd,
+        estimated_usd=est.total_usd,
+        started=started,
+        t0=t0,
+        git=git,
+        versions={"pool_sha256": pool_sha256},
+        notes="B: P1 on every drawn pool pair, from the adopted reference's group text",
+    )
+    stage = _stage_run("p1", run_id, c.records, c.not_called, checked.prices)
+    out = ChainOutput(
+        variant="B-P1",
+        model_id=model_id,
+        run_ids={"p1": run_id},
+        complete=stage.complete,
+        occurrences=[],
+        propositions={},
+        kinds={},
+        ranks={},
+        k=None,
+        labels=labels,
+        raw_labels=labels,
+    )
+    path, sha = write_chain(ctx.data_dir, run_id, out)
+    return ChainResult(out, path, sha, [stage], [est])
