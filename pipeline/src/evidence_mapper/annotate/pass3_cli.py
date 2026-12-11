@@ -5,6 +5,9 @@
   would hint at what the models predicted (plan 008 §6).
 - `annotate pass3-tasks <split-id> --seed N`: blind task slices for both readings (T8).
 - `annotate pass3-import <set-id> --labels F... --annotator A`: the agents' labels (T9).
+- `annotate review-pairs <set-id>`: the lead's review page for positive labels (T10).
+- `annotate pass3-log <set-id> --hours H`: the lead's review time (T10).
+- `annotate pass3-adopt <set-id>`: the pass 3 reference (T10).
 """
 
 from __future__ import annotations
@@ -216,3 +219,87 @@ def register(app: typer.Typer) -> None:
             raise _fail(err, REFUSED) from None
         typer.echo(f"{annotator}: {len(records)} labels imported to {path} (local only)")
         typer.echo(f"Wrote {rp} (commit it)")
+
+    @app.command("review-pairs")
+    def review_pairs_command(
+        ctx: typer.Context,
+        set_id: Annotated[str, typer.Argument(help="The holdout set ID.")],
+        port: Annotated[int, typer.Option(help="Local port (0: any free port).")] = 0,
+        no_browser: Annotated[bool, typer.Option("--no-browser")] = False,
+    ) -> None:
+        """Holdout: the lead's review page for the positive pass 3 labels (spec 008 FR-7).
+        Local only; every click is saved."""
+        from evidence_mapper.annotate import pass3_review
+
+        settings: Settings = ctx.obj
+        try:
+            server = pass3_review.pairs_server(settings.data_dir, set_id, port)
+        except AnnotateError as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo("Review page (this machine only). Open this link if no browser opens:")
+        typer.echo(server.url)
+        typer.echo("Every click is saved. Press Ctrl+C here when you're done.")
+        if not no_browser:
+            import webbrowser
+
+            webbrowser.open(server.url)
+        try:
+            server.httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.httpd.server_close()
+        typer.echo("Review page stopped.")
+
+    @app.command("pass3-log")
+    def pass3_log_command(
+        ctx: typer.Context,
+        set_id: Annotated[str, typer.Argument(help="The holdout set ID.")],
+        hours: Annotated[float, typer.Option("--hours", help="The lead's review hours.")],
+        note: Annotated[str | None, typer.Option("--note")] = None,
+    ) -> None:
+        """Holdout: log the lead's pass 3 review time in holdout-log.json (commit it)."""
+        from datetime import UTC, datetime
+
+        from evidence_mapper.annotate import holdout as holdout_mod
+        from evidence_mapper.annotate import pass3_review
+
+        settings: Settings = ctx.obj
+        data_dir = settings.data_dir
+        try:
+            if not is_holdout(set_id):
+                raise AnnotateError(f"{set_id} isn't the holdout set")
+            if hours <= 0:
+                raise AnnotateError("--hours must be more than 0")
+            n = len(pass3_review.positives(p3.load_labels(data_dir, set_id, p3.FIRST)))
+            log = holdout_mod.load_log(data_dir, set_id)
+            log.pass3_review = holdout_mod.Pass3ReviewLog(
+                hours=hours,
+                logged_at=datetime.now(UTC).isoformat(timespec="seconds"),
+                positives=n,
+                note=note,
+            )
+            path = holdout_mod.write_log(data_dir, log)
+        except AnnotateError as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo(f"Logged {hours} h for {n} positive labels. Wrote {path} (commit it)")
+
+    @app.command("pass3-adopt")
+    def pass3_adopt_command(
+        ctx: typer.Context,
+        set_id: Annotated[str, typer.Argument(help="The holdout set ID.")],
+    ) -> None:
+        """Holdout: adopt the pass 3 reference (spec 008 FR-8, AC-9). Refused while any
+        positive label is unreviewed. Writes pass3-adoption.json (commit it): counts only."""
+        from evidence_mapper.annotate import pass3_review
+
+        settings: Settings = ctx.obj
+        try:
+            path, out = pass3_review.adopt(settings.data_dir, set_id)
+        except AnnotateError as err:
+            raise _fail(err, REFUSED) from None
+        typer.echo(
+            f"Adopted {out.pairs} pairs; {out.positives} positives reviewed "
+            f"({out.review['agree']} agree, {out.review['disagree']} disagree, "
+            f"{out.review['not_sure']} not sure). Wrote {path} (commit it)"
+        )

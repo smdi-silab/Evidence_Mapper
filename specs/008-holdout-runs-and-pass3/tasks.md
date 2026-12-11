@@ -12,7 +12,7 @@ Work in order. Tick each when done; commit after each task or small group.
 - [x] **T7:** `run holdout b-p1` on the drawn pool (covers FR-2, Open question 1)
 - [x] **T8:** `annotate pass3-tasks` (blind tasks, keymap, second-reading file) and `docs/pass3-labeling-agent.md` (covers FR-5, AC-6)
 - [x] **T9:** `annotate pass3-import` (covers FR-6, AC-7)
-- [ ] **T10:** `annotate review --pairs`, `pass3-apply`, `pass3-adopt`, `batch-log --pass3` and `timing` (covers FR-7, FR-8, AC-8, AC-9, Open question 4)
+- [x] **T10:** `annotate review-pairs`, `pass3-adopt`, `pass3-log` and `timing` *(changed during T10: see plan §5)* (covers FR-7, FR-8, AC-8, AC-9, Open question 4)
 
 ## Run (Bedrock costs; each step prints its estimate first)
 - [ ] **T11:** Step 7 runs: C × 3, B (W), A, ablations 1 to 4 (lead-approved budget)

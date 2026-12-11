@@ -97,23 +97,23 @@ No scores are computed here. Spec 009 scores.
   - refuses missing, unknown, repeated or invalid entries and writes nothing (AC-7);
   - stores raw labels at `ls_import.raw_path(..., 3, "pair_labels")`.
 
-### 5. Review, apply, adopt, timing (FR-7, FR-8)
-- **`annotate review <set> --pairs`** is a third mode of `ReviewServer`, modeled on `render_groups_page`. It has one card per pair labeled `DIRECT_CONFLICT`, `PARTIAL_OR_QUALIFIED_CONFLICT` or `EQUIVALENT` (AC-8).
-  - Each card shows both groups' members with highlighted passages.
-  - Answers: Agree, Disagree with one of the six labels, or Not sure, with an optional note.
+### 5. Review, adopt, timing (FR-7, FR-8)
+*(Changed during T10, 2026-12-11: a separate command instead of a third mode of `annotate review`, no apply step, and `pass3-log` instead of `batch-log --pass3`, so no existing command changes.)*
+- **`annotate review-pairs <set>`** serves a page on the existing `ReviewServer`, modeled on `render_groups_page`. It has one card per pair labeled `DIRECT_CONFLICT`, `PARTIAL_OR_QUALIFIED_CONFLICT` or `EQUIVALENT` (AC-8).
+  - Each card shows the label and both groups' members: comment ID, highlighted quote and statement.
+  - Answers: Agree, Not sure, or "It's actually" one of `EQUIVALENT`, `DIRECT_CONFLICT`, `PARTIAL_OR_QUALIFIED_CONFLICT`, `RELATED_COMPATIBLE` or `UNRELATED`, with an optional note. `INDETERMINATE` isn't offered, because it needs a reason the page doesn't ask for; Not sure covers that case.
   - Each answer is saved on click to `annotations_dir/review/pairs.json` with the card's content hash.
   - The card shows no stratum, variant or labeler note.
-- **`annotate pass3-apply`:** for a Disagree whose new label is positive and needs a field (dimension or subtype), Claude Code fills the field and the pair goes back on the page. Otherwise the lead's label is final.
+- **No apply step.** No positive label requires a field (dimension and subtype are optional in the schema), so FR-7's "goes back for fields" path never happens. On Disagree, `pass3-adopt` uses the lead's label, keeps a dimension only when both labels are conflicts, and drops the subtype.
 - **`annotate pass3-adopt <set>`:**
-  - refuses while any positive is unreviewed, naming the pair (AC-9);
+  - refuses while any positive is unreviewed, or was answered on different content, naming the pair (AC-9);
   - writes the reference labels in gitignored `data/annotations/`;
   - writes a committed `pass3-adoption.json` with:
     - label counts;
     - Agree, Disagree and Not sure counts;
-    - the hashes of the labels and review files;
-    - the hash of the agents' instructions file;
+    - the hashes of the labels, review, reference and `pass3.json` files (`pass3.json` holds the instructions file's hash);
     - for the second reading, the number of pairs where both readings gave the same label, out of 50, as counts only.
-- **Timing (Open question 4):** `batch-log` gains `--pass3 --hours H`. This writes a pass 3 entry in `holdout-log.json`, because today's entries need pass 1 import times. `timing` lists it with passes 1 and 2.
+- **Timing (Open question 4):** `annotate pass3-log <set> --hours H` writes a `pass3_review` entry in `holdout-log.json`, and `timing` lists it after passes 1 and 2. Logs written before keep their bytes.
 
 ### 6. What the lead sees
 Run IDs, costs, call counts, hashes, and the pool's **total** size. Until the review is done, the lead doesn't see the size of each stratum or what the models predicted, because S1's size would hint at which pairs the models flagged. The review page shows pairs only.
@@ -153,8 +153,8 @@ Tests aren't required for `pipeline/` spike code. These are proposed because a l
 | AC-5 | `::test_ac5_s1_over_400_refused_writes_nothing` | unit |
 | AC-6 | `test_annotate_pass3_holdout.py::test_ac6_tasks_hold_no_source_fields` (checks every key name and value against the pool's stratum and run IDs) | unit |
 | AC-7 | `::test_ac7_import_refuses_missing_unknown_invalid` | unit |
-| AC-8 | `test_annotate_review.py::test_ac8_pairs_page_lists_only_positives` | unit |
-| AC-9 | `::test_ac9_adopt_refuses_unreviewed_positive`, `::test_ac9_adopt_uses_lead_label_on_disagree` | unit |
+| AC-8 | `test_annotate_pass3_review.py::test_ac8_only_positives_are_reviewed` | unit |
+| AC-9 | `test_annotate_pass3_review.py::test_ac9_adopt_refuses_unreviewed_positive`, `::test_ac9_adopt_refuses_changed_content`, `::test_ac9_adopt_uses_lead_label_on_disagree` | unit |
 | (no drift) | `test_runs_holdout.py::test_dev_paths_unchanged`: existing dev stage tests still pass, and `live_draft()` equals the frozen draft | unit |
 
 ## Alternatives considered
