@@ -3,8 +3,13 @@
  "attribution_tasks": 181,
  "fuzzy_predictions": 18,
  "instructions_sha256": "1dfaf6e9faeefed1e8843062f98054e4f79dbc1ff127b8d3bd375fb3909868d9",
- "judgments": {},
- "judgments_sha256": null,
+ "judgments": {
+  "attribution_no": 12,
+  "attribution_yes": 169,
+  "semantic_no": 21,
+  "semantic_yes": 29
+ },
+ "judgments_sha256": "fb543688b150c6ad5a03cc71303a9b2b42e6e55b06011b534db0dcf59c54bfca",
  "keymap_sha256": "d071a7ab9df1346c1275caffd8aedd50e24508bce92dbc1742c1e63afd8f304e",
  "reference_sha256": null,
  "rejected_quotes": 9,
