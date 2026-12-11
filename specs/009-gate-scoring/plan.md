@@ -68,6 +68,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
 - **Validity, from `calls.jsonl`:** `schema_valid` ÷ calls.
   - Each call's comments come from its `data_block_ids` (items map to their comments).
   - **Gate row:** C run 1 pooled over E1, Q and P2, with each stage shown. This choice is set here, before scoring.
+  - *(Added during T5, 2026-12-11.)* The call records of Q and P2 hold only the block IDs "A" and "B". Each call's comments are recovered by rebuilding its request from the stored E1 outputs (Q's candidates with the pinned embedding model) and matching the record's `data_sha256`. A record nothing matches is refused, and nothing is guessed. All 2,286 of C run 1's calls matched. Runs that aren't C-type (A, B) get raw counts only.
 - **Stability:**
   - occurrence-set Jaccard between runs, by AM-02 matching of run against run;
   - pairwise F1 of proposition co-membership over matched occurrences;
