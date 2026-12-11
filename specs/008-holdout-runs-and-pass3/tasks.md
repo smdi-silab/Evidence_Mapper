@@ -3,9 +3,9 @@
 Work in order. Tick each when done; commit after each task or small group.
 
 ## Build
-- [ ] **T1:** `runs/holdout.py`: `HoldoutSelection`, `check_holdout_run` (frozen, used files, design, clean tree), `HoldoutContext` (covers FR-1, AC-1, AC-2)
-- [ ] **T2:** `score` and `phase="holdout"` plumbing in `e1.run_model`, `canon.run_stage`, `pairs.run_prompt`, `baseline._finish`; drift test (covers FR-1)
-- [ ] **T3:** `budget.v2.json` (holdout phase, once approved) and the budget gate for holdout runs (covers FR-1, AC-3)
+- [x] **T1:** `runs/holdout.py`: `HoldoutSelection`, `check_holdout_run` (frozen, used files, design, clean tree), `HoldoutContext` (covers FR-1, AC-1, AC-2)
+- [x] **T2:** ~~plumbing in the dev stage runners~~ *(replaced during T1: the holdout path calls the lower-level functions and changes no dev code; drift test `test_real_frozen_configuration_holds`)* (covers FR-1)
+- [x] **T3:** `budget.v2.json` (holdout phase, once approved) and the budget gate for holdout runs (covers FR-1, AC-3)
 - [ ] **T4:** `runs/chain.py`: E1 → items → Q/merge → propositions → retrieval (both modes, K grid) → P2/P1; W for B; model-size ablation guard (covers FR-2)
 - [ ] **T5:** `run holdout {estimate,c,b-w,a,ablation-1,ablation-4}` commands and `holdout-step7.json` summary (covers FR-1, FR-2)
 - [ ] **T6:** `annotate/pool.py`: AM-02 mapping, strata S1 to S5, caps for N = 20, seeds, S1 stop, `pool.json` (covers FR-3, FR-4, AC-4, AC-5)

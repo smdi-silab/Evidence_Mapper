@@ -34,8 +34,9 @@ No scores are computed here. Spec 009 scores.
   - `check_used_files` on every file actually loaded;
   - `design.check_design`;
   - **new:** `git_info().worktree_clean` must be true, and the error names the dirty paths (AC-1).
-- **`HoldoutContext`** is shaped like `DevContext`, but with `gold=None`. Stages take a `score: bool` flag (false here), so no report is written and gold is never loaded.
-- `e1.run_model`, `canon.run_stage`, `pairs.run_prompt` and `baseline._finish` take `phase="holdout"`. Each phase allow-list gains `holdout`, and only the holdout runner passes it.
+- **`HoldoutContext`** holds the freeze, split, selection, task texts and checked configuration. It has no gold and no scoring.
+- *(Changed during T1, 2026-12-11: no change to dev code.)* The dev stage runners (`e1.run_model`, `canon.run_stage`, `pairs.run_prompt`, `baseline.run_end_to_end`) are tied to dev gold and scoring, so the holdout path doesn't call them. It calls the same lower-level functions they call (`e1.call_chunks`, `e1.locate_outputs`, `whole_list.cluster`, `pairwise.candidates`, `pairwise.judge_and_merge`, `pair_prompt.classify`, `extraction.baseline.extract`, `embed_cluster.cluster`, `rules.label`, `topk.candidates_by_k`), and writes its own manifests with `phase: holdout`. No dev module changes, so dev behaviour can't drift.
+- **Budget:** `budget.v2.json` keeps v1's phases, adds `holdout` $40, and puts $5 more in `reserve` so the phases add up to the approved $75 ceiling (the budget file requires it).
 - **Not changed:** prompts, version constants, parameters, thresholds and K. The runner reads all of them from `frozen-step5.json` and has no options for them.
 - **Manifests:** `RunManifest` with `phase: holdout` and `versions.frozen_config` / `frozen_sha256` (as the pilot does). The notes cite ADR 0026 and design v1.1.
 
@@ -163,7 +164,7 @@ Tests aren't required for `pipeline/` spike code. These are proposed because a l
 - **One agent for the whole pool:** risks context limits and drifting labels late in a long session. Slices go to fresh agents.
 
 ## Risks
-- **Refactor drift.** Adding `score` and `phase` parameters could change behaviour without changing a version constant. Mitigations: the changes are plumbing only, existing tests must pass, and there's the `live_draft()` check.
+- **Drift from dev behaviour.** The holdout path re-assembles the stages from the same lower-level functions, so a wiring mistake could make it behave unlike dev. Mitigations: it uses the same functions and frozen settings, `live_draft()` is checked, and tests run the chain with a fake model.
 - **Candidate count.** Far more propositions than assumed would raise the P2 cost. The estimate prints before any call, and the budget gate refuses.
 - **S1 over 400** stops the build for the lead's decision (ADR 0022 item 12).
 - **Agent blindness rests on instructions, not on a sandbox.** An agent could open other files. Mitigations: task files sit apart from the pool and run outputs, and the instructions file says what not to read. The gate report states this.
