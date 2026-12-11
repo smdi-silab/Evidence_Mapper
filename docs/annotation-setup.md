@@ -101,7 +101,7 @@ From 2026-12-10, Claude Code drafts the holdout and the lead reviews every item 
 **Rules that still apply:**
 - The lead doesn't review dev model output or dev scores, and doesn't suggest or judge prompt changes, until holdout annotation ends (ADR 0022 item 9).
 - Claude Code reads holdout text for drafting only. It never changes a file `frozen-step5.json` lists, and never passes holdout text to Claude (chat).
-- Holdout pairs (pass 3) are labeled by the lead alone (ADR 0022 item 12).
+- Holdout pairs (pass 3) are labeled by a Claude Code agent, blind to variant and stratum, and the lead reviews the positive labels (ADR 0026, replacing ADR 0022 item 12). The tooling is spec 008.
 
 ### For the lead: reviewing a batch
 When Claude Code says a batch is ready:

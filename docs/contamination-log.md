@@ -50,3 +50,11 @@ Departures from the experiment design or a spec's procedure that don't involve t
   - Development: `-0313` (order 29).
   - Holdout: `-0332` (order 7), `-0446` (order 12), `-0334` (order 16).
 - **Affected by the deviation:** among these, `-0334` leaves out its technical appendix (p16 to 21), and `-0446` is a set of separate pages chosen across the letter. `-0332` is the whole letter, and `-0313` is chosen by section. The three most content-driven choices (`-0310`, `-0317`, `-0662`) are not in an annotated prefix.
+
+### 2026-12-10: holdout pass 3 labeled by Claude Code, not the lead (ADR 0026)
+
+- **Rule departed from:** experiment design v1 §4 step 8 and §5.3.2 ("the lead labels the whole pool alone … Claude doesn't label holdout pairs"), and ADR 0022 items 10 and 12. The change is made after the lead's first holdout read, so it is logged here.
+- **Why:** the lead doesn't have the 5 to 10 hours the pool would take. The lead chose option (b) of three put to them on 2026-12-10.
+- **What changes:** a fresh Claude Code agent labels every holdout pair, blind to variant, stratum, rank and model output. The lead reviews every `DIRECT_CONFLICT`, `PARTIAL_OR_QUALIFIED_CONFLICT` and `EQUIVALENT` label. The 50 seeded pairs are labeled again by a second Claude Code agent. This is experiment design v1.1, recorded in ADR 0026; the design file isn't edited, because `frozen-step5.json` hash-locks it.
+- **Possible effect:** errors in unreviewed negative labels stay in the reference. Relationship recall may read too high, and S1 precision too low. The labeler and the evaluated model are both language models, so agreement may read higher than it would against a person (assumption).
+- **Report:** describe the pass 3 reference as "Claude-labeled; the lead reviewed the N positive labels (Agree / Disagree / Not sure); negative labels unreviewed".

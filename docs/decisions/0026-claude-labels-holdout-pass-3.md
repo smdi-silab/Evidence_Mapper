@@ -1,6 +1,6 @@
 # ADR 0026: Claude Code labels holdout pass 3; the lead reviews the positive labels
 
-- **Status:** Proposed
+- **Status:** Accepted (lead, 2026-12-10)
 - **Date:** 2026-12-10
 - **Register:** AM-03, AM-04, AM-05; changes ADR 0022 items 10 and 12 and ADR 0024 item 6; amends experiment design v1 to v1.1 (§4 step 8, §5.3.2 "Who labels", §9); related to ADRs 0012, 0019, 0024, 0025, MI-04, D-04
 
