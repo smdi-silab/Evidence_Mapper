@@ -1,5 +1,32 @@
 {
- "imports": {},
+ "imports": {
+  "claude-draft": {
+   "annotator": "claude-draft",
+   "instructions_sha256": "485efb6fc4c75337e7938307e112bb947a93099b4782f54a6d98e0dac2687db8",
+   "labels": 258,
+   "labels_sha256": [
+    "b908650fd5bd5860edd4b0c868d524978b8aeed2875a3f9f6a249e35ba601013",
+    "c2eb63d22008d5c242d6ab3d91a6a739570f5009c842ff49a3a155972e726b3e",
+    "dacc84a4e107a5c749ec3f9cb1d6c911c1fa721bc8e06fde529d2af10acda616"
+   ],
+   "raw_sha256": "3c707fae5607bad8e4a06aed736a3ec40947a295c9b8ff6d38f0156a1c04db1e",
+   "reading": "first",
+   "rubric_sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+   "rubric_version": "v1.1"
+  },
+  "claude-draft-2": {
+   "annotator": "claude-draft-2",
+   "instructions_sha256": "485efb6fc4c75337e7938307e112bb947a93099b4782f54a6d98e0dac2687db8",
+   "labels": 50,
+   "labels_sha256": [
+    "84ed1e50fb6a78b14bddb12703fb5bd6423c30ec60d32cbda04a4de3acbfa5af"
+   ],
+   "raw_sha256": "45e9069701edb09590c1c63bfc8ee29a816ed6393534931404508484612291a2",
+   "reading": "second",
+   "rubric_sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+   "rubric_version": "v1.1"
+  }
+ },
  "instructions_sha256": "485efb6fc4c75337e7938307e112bb947a93099b4782f54a6d98e0dac2687db8",
  "pool_sha256": "4d1025a575630f438b0150660e95e3eb0c2ebb6957ef5b6fedf6dec186c55673",
  "set_id": "EPA-HQ-OW-2023-0222.v1.holdout",
