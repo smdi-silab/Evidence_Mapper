@@ -48,7 +48,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
 - Pairs with an unmatched end are counted, reported, and left out of the denominator (AC-3).
 - Cluster-level precision, recall over gold equivalent pairs, and the inspection list (up to the 20 largest clusters, by ID).
 
-**Retrieval (FR-5).** This extends `evaluation/recall_k.py` from dev's FR-7 strata to the pool's strata and sub-strata.
+**Retrieval (FR-5).** *(Fixed during T4, before scoring: the gate row counts labeled **group pairs** with both groups extracted, the design's denominator; per-occurrence-pair figures are reported beside it.)* This extends `evaluation/recall_k.py` from dev's FR-7 strata to the pool's strata and sub-strata.
 - Weight: N_h ÷ n_h from `pool.json`. Pass 2 within-group pairs have weight 1. S5 is kept out.
 - A relevant pair is found when its ends share a predicted cluster or have rank ≤ K in the variant's `ranks`.
 - **The gate row is C run 1 at the frozen K = 20, `issue_filtered` mode.** Other K values and the `embeddings` mode (ablation 2) are reported beside it.
