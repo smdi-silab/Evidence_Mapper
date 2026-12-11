@@ -1,7 +1,7 @@
 # Plan 008: Holdout variant runs (step 7) and holdout pass 3 (step 8)
 
 - **Spec:** [spec.md](spec.md) (approved 2026-12-10, open questions 1 to 4 as recommended)
-- **Status:** Draft
+- **Status:** Approved by the lead, 2026-12-11, with decisions 1 and 2 (holdout Bedrock budget $40; ceiling $75 across `budget.v1.json` and `budget.v2.json`)
 
 ## Approach
 Four pieces, in order:
