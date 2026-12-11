@@ -979,12 +979,72 @@ def run_b_p1(
     spend: e1_mod.Spend,
     git: GitInfo | None = None,
 ) -> ChainResult:
+    return run_pool_pairs(
+        ctx=ctx,
+        adapter=adapter,
+        pairs=pairs,
+        pool_sha256=pool_sha256,
+        spend=spend,
+        git=git,
+        entry="B-P1",
+        variant="B",
+        stage="p1",
+        scope_check=False,
+        notes="B: P1 on every drawn pool pair, from the adopted reference's group text",
+    )
+
+
+def run_c_p2(
+    *,
+    ctx: HoldoutContext,
+    adapter: ModelAdapter,
+    pairs: Sequence[pair_prompt.PairInput],
+    pool_sha256: str,
+    spend: e1_mod.Spend,
+    git: GitInfo | None = None,
+) -> ChainResult:
+    """Spec 009 plan decision 4: C's classifier (P2 with the deterministic scope check) on
+    every drawn pool pair, gold text in, for conditional classification (design §6.2)."""
+    return run_pool_pairs(
+        ctx=ctx,
+        adapter=adapter,
+        pairs=pairs,
+        pool_sha256=pool_sha256,
+        spend=spend,
+        git=git,
+        entry="C-P2",
+        variant="C",
+        stage="p2",
+        scope_check=True,
+        notes=(
+            "C: P2 with the scope check on every drawn pool pair, from the adopted reference's "
+            "group text (spec 009, plan decision 4)"
+        ),
+    )
+
+
+def run_pool_pairs(
+    *,
+    ctx: HoldoutContext,
+    adapter: ModelAdapter,
+    pairs: Sequence[pair_prompt.PairInput],
+    pool_sha256: str,
+    spend: e1_mod.Spend,
+    git: GitInfo | None,
+    entry: str,
+    variant: str,
+    stage: str,
+    scope_check: bool,
+    notes: str,
+) -> ChainResult:
+    """A frozen pair prompt on every drawn pool pair (B's P1; C's P2). Labels are after any
+    scope check; with no check they equal the raw labels."""
     checked = ctx.checked
     model_id = checked.model_id
-    prompt = checked.prompts["p1"]
-    cap = checked.limits.cap("p1", model_id)
+    prompt = checked.prompts[stage]
+    cap = checked.limits.cap(stage, model_id)
     est = cost_mod.estimate({model_id: plan_pairs(pairs, model_id, prompt, cap)}, checked.prices)
-    _gate(est, spend, "p1")
+    _gate(est, spend, stage)
     git = git or git_info()
     started, t0 = datetime.now(UTC), time.monotonic()
     hooks = Hooks(spend, model_id)
@@ -994,43 +1054,49 @@ def run_b_p1(
         model_id,
         prompt,
         cap,
-        apply_scope_check=False,
+        apply_scope_check=scope_check,
         may_call=hooks.may_call,
         after_call=hooks.after_call,
     )
-    run_id = make_run_id("pairs", "holdout-b-p1", started)
-    labels = {r.pair_id: (r.raw.label.value if r.raw else None) for r in c.results}
+    run_id = make_run_id("pairs", f"holdout-{entry.lower()}", started)
+    labels = {r.pair_id: (r.checked.label.value if r.checked else None) for r in c.results}
+    raw = {r.pair_id: (r.raw.label.value if r.raw else None) for r in c.results}
     _manifest(
         ctx,
         run_id=run_id,
-        stage="p1",
-        variant="B",
+        stage=stage,
+        variant=variant,
         model_id=model_id,
         adapter=adapter.name,
         prompt=prompt,
         records=c.records,
-        counts={"pairs": len(pairs), "failed_calls": c.failed, "not_called": c.not_called},
+        counts={
+            "pairs": len(pairs),
+            "failed_calls": c.failed,
+            "not_called": c.not_called,
+            **({"downgraded": c.downgraded} if scope_check else {}),
+        },
         budget_usd=spend.budget_usd,
         estimated_usd=est.total_usd,
         started=started,
         t0=t0,
         git=git,
         versions={"pool_sha256": pool_sha256},
-        notes="B: P1 on every drawn pool pair, from the adopted reference's group text",
+        notes=notes,
     )
-    stage = _stage_run("p1", run_id, c.records, c.not_called, checked.prices)
+    st = _stage_run(stage, run_id, c.records, c.not_called, checked.prices)
     out = ChainOutput(
-        variant="B-P1",
+        variant=entry,
         model_id=model_id,
-        run_ids={"p1": run_id},
-        complete=stage.complete,
+        run_ids={stage: run_id},
+        complete=st.complete,
         occurrences=[],
         propositions={},
         kinds={},
         ranks={},
         k=None,
         labels=labels,
-        raw_labels=labels,
+        raw_labels=raw,
     )
     path, sha = write_chain(ctx.data_dir, run_id, out)
-    return ChainResult(out, path, sha, [stage], [est])
+    return ChainResult(out, path, sha, [st], [est])

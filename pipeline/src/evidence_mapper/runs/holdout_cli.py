@@ -12,6 +12,7 @@ The terminal shows run IDs, call counts, tokens and cost; never model output or 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -362,6 +363,30 @@ def b_p1_command(
     estimate_only: EstimateOnly = False,
 ) -> None:
     """Variant B's P1 on every drawn pool pair (spec 008 Open question 1). Needs the pool."""
+    _pool_pairs(ctx, split_id, budget_usd, estimate_only, "B-P1", "p1", chain.run_b_p1)
+
+
+@holdout_app.command("c-p2")
+def c_p2_command(
+    ctx: typer.Context,
+    split_id: SplitArg,
+    budget_usd: BudgetOption = None,
+    estimate_only: EstimateOnly = False,
+) -> None:
+    """C's P2, with the scope check, on every drawn pool pair, gold text in (spec 009 plan
+    decision 4: conditional classification). Needs the pool. Runs once."""
+    _pool_pairs(ctx, split_id, budget_usd, estimate_only, "C-P2", "p2", chain.run_c_p2)
+
+
+def _pool_pairs(
+    ctx: typer.Context,
+    split_id: str,
+    budget_usd: Decimal | None,
+    estimate_only: bool,
+    entry: str,
+    stage: str,
+    runner: Callable[..., chain.ChainResult],
+) -> None:
     from evidence_mapper.annotate import adjudicate as adj_mod
     from evidence_mapper.annotate import groups as groups_mod
     from evidence_mapper.annotate import pool as pool_mod
@@ -373,7 +398,7 @@ def b_p1_command(
     set_id = hc.selection.set_id
     try:
         s = load_summary(data_dir, hc)
-        _once(s, "B-P1")
+        _once(s, entry)
         pf = pool_mod.load_pool(data_dir, set_id)
         gf = groups_mod.load_groups(data_dir, set_id)
         if gf is None:
@@ -384,15 +409,15 @@ def b_p1_command(
     items = chain.gold_group_items(hc, gf.groups, occurrences)
     pairs = chain.b_p1_pairs(pf.pairs, items)
     model = hc.checked.model_id
-    cap = hc.checked.limits.cap("p1", model)
+    cap = hc.checked.limits.cap(stage, model)
     est = cost_mod.estimate(
-        {model: chain.plan_pairs(pairs, model, hc.checked.prompts["p1"], cap)}, hc.checked.prices
+        {model: chain.plan_pairs(pairs, model, hc.checked.prompts[stage], cap)}, hc.checked.prices
     )
     if not _gate(data_dir, est, budget_usd, estimate_only):
         return
     assert budget_usd is not None
     try:
-        res = chain.run_b_p1(
+        res = runner(
             ctx=hc,
             adapter=_adapter(settings),
             pairs=pairs,

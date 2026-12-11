@@ -11,7 +11,7 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 - [x] **T3:** `evaluation/verdict.py`: §8.1 rows, readings, verdicts, §8.3 outcome (covers FR-10, FR-12, AC-7, AC-8)
 - [x] **T4:** `evaluation/gate_scores.py`: extraction (both duplicate rules), canonicalization, retrieval, relationships, rarity (covers FR-2 to FR-6, AC-2 to AC-4)
 - [x] **T5:** `gate_scores.py`: validity, stability, cost, scope, evidence, issue coverage (covers FR-7, FR-8)
-- [ ] **T6:** `run holdout c-p2`: C's P2 on the drawn pool, guarded, budget $1 (covers plan decision 4)
+- [x] **T6:** `run holdout c-p2`: C's P2 on the drawn pool, guarded, budget $1 (covers plan decision 4)
 - [ ] **T7:** `evaluation/judgments.py` and `docs/gate-judging-agent.md`: `gate judge-tasks`, `judge-import`, `review`, `judge-adopt`, `review-log` (covers FR-11, AC-11)
 - [ ] **T8:** `evaluation/gate_report.py`: `gate score` (scorecard, detail file), `gate report [--check]` with marker blocks and leak check (covers FR-13 to FR-16, AC-9, AC-10)
 
