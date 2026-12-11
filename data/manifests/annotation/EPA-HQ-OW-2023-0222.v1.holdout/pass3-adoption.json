@@ -1,0 +1,25 @@
+{
+ "adopted_at": "2026-12-11T20:20:48+00:00",
+ "labels": {
+  "DIRECT_CONFLICT": 2,
+  "EQUIVALENT": 0,
+  "INDETERMINATE": 6,
+  "PARTIAL_OR_QUALIFIED_CONFLICT": 1,
+  "RELATED_COMPATIBLE": 72,
+  "UNRELATED": 177
+ },
+ "labels_sha256": "3c707fae5607bad8e4a06aed736a3ec40947a295c9b8ff6d38f0156a1c04db1e",
+ "pairs": 258,
+ "pass3_record_sha256": "bb9753b0b869995a0fcaa2105a08e5f076690592603d76be5dbf145f179b5506",
+ "positives": 4,
+ "reference_sha256": "0d1d575a91ea22cea872a8fb5c6d55e8f8b7a1f21a853d7036c66b303314fec8",
+ "review": {
+  "agree": 2,
+  "disagree": 1,
+  "not_sure": 1
+ },
+ "review_sha256": "e11ae2ea19030688ad38532f091438c5fdd3f86f261b4b7071606e72525a4bad",
+ "second_reading_pairs": 50,
+ "second_reading_same_label": 48,
+ "set_id": "EPA-HQ-OW-2023-0222.v1.holdout"
+}

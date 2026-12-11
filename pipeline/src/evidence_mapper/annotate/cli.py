@@ -1099,3 +1099,13 @@ def review_apply_command(ctx: typer.Context, set_id: SetArg) -> None:
     typer.echo(f"Redraft list: {len(outcome.redraft)} entries")
     for p in paths:
         typer.echo(f"Wrote {p} (local only)")
+
+
+def _register_pass3() -> None:
+    """Spec 008: holdout pass 3 commands, in their own module."""
+    from evidence_mapper.annotate import pass3_cli
+
+    pass3_cli.register(annotate_app)
+
+
+_register_pass3()

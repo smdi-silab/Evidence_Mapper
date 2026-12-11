@@ -1031,3 +1031,13 @@ def pilot_check_command(
     sha = hashlib.sha256(out.read_bytes()).hexdigest()
     typer.echo(f"wrote {out} sha256 {sha[:12]}; complete: {summary.complete}")
     typer.echo(f"measured total: ${summary.measured_usd} of ${budget_usd} approved")
+
+
+def _register_holdout() -> None:
+    """Spec 008: `run holdout ...` (step 7), in its own module."""
+    from evidence_mapper.runs.holdout_cli import holdout_app
+
+    run_app.add_typer(holdout_app, name="holdout")
+
+
+_register_holdout()

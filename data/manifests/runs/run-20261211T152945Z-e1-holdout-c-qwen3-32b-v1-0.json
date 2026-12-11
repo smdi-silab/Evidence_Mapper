@@ -1,0 +1,123 @@
+{
+  "calls": {
+    "attempts": 93,
+    "calls": 64,
+    "errors": {
+      "schema_invalid": 11
+    },
+    "input_tokens": 480912,
+    "latency_ms_total": 789622,
+    "output_tokens": 117813,
+    "retries": 29,
+    "schema_valid": 53
+  },
+  "code": {
+    "commit": "5861c045d03c47fa41edcb1ce17ff50fd17fac66",
+    "tool_version": "0.1.0",
+    "worktree_clean": true
+  },
+  "cost": {
+    "budget_usd": "5",
+    "estimated_usd": "0.2142",
+    "measured_usd": "0.1428",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "chunks": 64,
+    "chunks_not_called": 0,
+    "predictions": 199,
+    "spans_ambiguous": 1,
+    "spans_exact": 180,
+    "spans_fuzzy": 18,
+    "spans_rejected": 9
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0660",
+      "EPA-HQ-OW-2023-0222-0409",
+      "EPA-HQ-OW-2023-0222-0583",
+      "EPA-HQ-OW-2023-0222-0702",
+      "EPA-HQ-OW-2023-0222-0707",
+      "EPA-HQ-OW-2023-0222-0351",
+      "EPA-HQ-OW-2023-0222-0332",
+      "EPA-HQ-OW-2023-0222-0516",
+      "EPA-HQ-OW-2023-0222-0715",
+      "EPA-HQ-OW-2023-0222-0459",
+      "EPA-HQ-OW-2023-0222-0587",
+      "EPA-HQ-OW-2023-0222-0446",
+      "EPA-HQ-OW-2023-0222-0401",
+      "EPA-HQ-OW-2023-0222-0444",
+      "EPA-HQ-OW-2023-0222-0523",
+      "EPA-HQ-OW-2023-0222-0334",
+      "EPA-HQ-OW-2023-0222-0407",
+      "EPA-HQ-OW-2023-0222-0356",
+      "EPA-HQ-OW-2023-0222-0716",
+      "EPA-HQ-OW-2023-0222-0321"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.holdout",
+        "sha256": "b5f83f81898f723d6b2a28c603e0000a1a4694e2630edb2159b1d2851279444a"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 8000,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "Holdout step 7 (spec 008; ADR 0026, design v1.1): E1, variant C, model qwen.qwen3-32b-v1:0",
+  "phase": "holdout",
+  "prompts": [
+    {
+      "id": "e1@v1",
+      "sha256": "e23cd5febc1871890c00caf6f1179f9554f0a2b96e84093be8fb85d055948e9c"
+    }
+  ],
+  "reports": {},
+  "run_id": "run-20261211T152945Z-e1-holdout-c-qwen3-32b-v1-0",
+  "seeds": {},
+  "stage": "e1",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-11T15:42:55.798209+00:00",
+    "started_at": "2026-12-11T15:29:45.467591+00:00",
+    "wall_ms": 790330
+  },
+  "variant": "C",
+  "versions": {
+    "chunker": "v1",
+    "frozen_config": "step5",
+    "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f",
+    "span_verifier": "v1"
+  }
+}

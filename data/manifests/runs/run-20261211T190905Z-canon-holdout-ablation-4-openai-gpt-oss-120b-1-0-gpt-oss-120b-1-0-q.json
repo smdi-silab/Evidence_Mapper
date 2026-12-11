@@ -1,0 +1,120 @@
+{
+  "calls": {
+    "attempts": 543,
+    "calls": 543,
+    "errors": {},
+    "input_tokens": 942883,
+    "latency_ms_total": 747524,
+    "output_tokens": 46701,
+    "retries": 0,
+    "schema_valid": 543
+  },
+  "code": {
+    "commit": "48b2fd6c756294c3e2ab6d5737fb1e23d36c9c94",
+    "tool_version": "0.1.0",
+    "worktree_clean": false
+  },
+  "cost": {
+    "budget_usd": "6",
+    "estimated_usd": "0.1892",
+    "measured_usd": "0.1695",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "candidates": 601,
+    "failed_calls": 0,
+    "items": 119,
+    "not_called": 0,
+    "unions": 5,
+    "vetoed": 58
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0660",
+      "EPA-HQ-OW-2023-0222-0409",
+      "EPA-HQ-OW-2023-0222-0583",
+      "EPA-HQ-OW-2023-0222-0702",
+      "EPA-HQ-OW-2023-0222-0707",
+      "EPA-HQ-OW-2023-0222-0351",
+      "EPA-HQ-OW-2023-0222-0332",
+      "EPA-HQ-OW-2023-0222-0516",
+      "EPA-HQ-OW-2023-0222-0715",
+      "EPA-HQ-OW-2023-0222-0459",
+      "EPA-HQ-OW-2023-0222-0587",
+      "EPA-HQ-OW-2023-0222-0446",
+      "EPA-HQ-OW-2023-0222-0401",
+      "EPA-HQ-OW-2023-0222-0444",
+      "EPA-HQ-OW-2023-0222-0523",
+      "EPA-HQ-OW-2023-0222-0334",
+      "EPA-HQ-OW-2023-0222-0407",
+      "EPA-HQ-OW-2023-0222-0356",
+      "EPA-HQ-OW-2023-0222-0716",
+      "EPA-HQ-OW-2023-0222-0321"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1",
+      "version": "v1"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.holdout",
+        "sha256": "b5f83f81898f723d6b2a28c603e0000a1a4694e2630edb2159b1d2851279444a"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "openai.gpt-oss-120b-1:0",
+    "parameters": {
+      "max_output_tokens": 1024,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "Holdout step 7 (spec 008; ADR 0026, design v1.1): Q and merge on E1 run-20261211T184937Z-e1-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0, M = 10",
+  "phase": "holdout",
+  "prompts": [
+    {
+      "id": "q@v2",
+      "sha256": "f555de40afe6034eb80042b24f1269d8a1d03924fee304a916981c2099859aec"
+    }
+  ],
+  "reports": {},
+  "run_id": "run-20261211T190905Z-canon-holdout-ablation-4-openai-gpt-oss-120b-1-0-gpt-oss-120b-1-0-q",
+  "seeds": {},
+  "stage": "q",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-11T19:21:33.088605+00:00",
+    "started_at": "2026-12-11T19:09:05.185455+00:00",
+    "wall_ms": 747903
+  },
+  "variant": "ablation-4:openai.gpt-oss-120b-1:0",
+  "versions": {
+    "embed_text": "span text (multi-span quotes joined), as variant A",
+    "embedder": "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "frozen_config": "step5",
+    "frozen_sha256": "3efb135e8c99027b06ba6fbd9880d332e6fb95e0c45d7d8d511042a08a9e9b7f"
+  }
+}

@@ -91,11 +91,28 @@ class StopRecord(BaseModel):
         return data
 
 
+class Pass3ReviewLog(BaseModel):
+    """Spec 008 Open question 4: the lead's pass 3 review time, logged like a batch's."""
+
+    hours: float
+    logged_at: str
+    positives: int
+    note: str | None = None
+
+
 class HoldoutLog(BaseModel):
     set_id: str
     batches: list[BatchLog] = []
     stops: list[StopRecord] = []
     files: dict[str, str] = {}
+    pass3_review: Pass3ReviewLog | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("pass3_review") is None:
+            data.pop("pass3_review", None)  # earlier logs keep their bytes
+        return data
 
     def current_stop(self) -> int | None:
         return self.stops[-1].clusters if self.stops else None
@@ -401,6 +418,15 @@ def render_timing(
     for name, clusters in STOPS.items():
         left, pe = remaining[name]
         lines.append(f"| {name} | {clusters} | {left} | {_f(pe)} |")
+    if log.pass3_review is not None:
+        r = log.pass3_review
+        lines += [
+            "",
+            "## Pass 3 review (spec 008, ADR 0026)",
+            "",
+            f"The lead reviewed {r.positives} positive labels in {_f(r.hours)} hours "
+            f"(logged {r.logged_at}).",
+        ]
     return "\n".join(lines) + "\n"
 
 
