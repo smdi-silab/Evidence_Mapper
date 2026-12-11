@@ -31,6 +31,9 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
   - the frozen page text.
 - **On a mismatch:** exit non-zero, name the file, and write nothing.
 - **The pool's `step7_sha256` and `groups_sha256`** must match too, so the scoring sees the pool exactly as it was drawn.
+  - *(Changed during T1, 2026-12-11.)* `holdout-step7.json` grew after the pool was drawn: B's P1 was added, and C's P2 will be. So the check is that some committed version of the file has the pool's hash (it is `a929b5f`), and that today's file keeps every entry of that version unchanged.
+  - The re-mapping must reproduce `pool.json`'s per-variant counts (merges and conflicts over eligible pairs, as `build_pool` counts them). `gate check` runs this check on the real data.
+  - `runs.holdout.prepare` gains `require_clean=False` for scoring, which makes no call. Holdout runs keep the clean-tree check.
 
 ### 2. Scoring (FR-2 to FR-8; new `evaluation/gate_scores.py`)
 **Mapping is the pool's.** Predictions are mapped to gold with `annotate.pool.map_variant`, the same call that built the pool. Every pair the scorer meets is then one the pool knew about, and S1 stays exhaustive for C by construction. A test checks that re-mapping reproduces `pool.json`'s per-variant counts.
@@ -120,6 +123,7 @@ Every step is offline. A run of C's P2 on the drawn pool is the only exception, 
 - **`gate judge-adopt`:** refuses while a "no" is unreviewed. It writes the gitignored reference and the committed `data/manifests/gate/judgments.json`, which holds counts, the Agree, Disagree and Not sure counts, and hashes.
 - **`gate review-log --hours H`:** the lead's time, recorded beside the holdout log's other entries.
 - **Attribution correctness, for each prediction:** exact (or ambiguous) at its locator, **and** an adopted "yes". The denominator is every C run 1 prediction, rejected ones included.
+  - *(Found during T1, 2026-12-11.)* The chain keeps located predictions only. The rejected quotes are counted in the E1 manifest (`spans_rejected`), but not by comment. Each one is still counted as incorrect, as its own unit and its own bootstrap stratum. The report states this.
 - **Semantic check:** confirmed ÷ 50. Below 90%, the report says so (spec non-goal: no rule change).
 
 ### 6. Scorecard and report (FR-13 to FR-16, AC-9, AC-10; new `evaluation/gate_report.py`)

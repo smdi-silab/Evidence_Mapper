@@ -55,6 +55,16 @@ app.add_typer(models_app, name="models")
 app.add_typer(run_app, name="run")
 
 
+def _register_gate() -> None:
+    """Spec 009: `gate ...` (step 9), in its own module."""
+    from evidence_mapper.evaluation.gate_cli import gate_app
+
+    app.add_typer(gate_app, name="gate")
+
+
+_register_gate()
+
+
 def _print_version(value: bool) -> None:
     if value:
         typer.echo(f"evidence-mapper {__version__}")
