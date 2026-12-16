@@ -34,6 +34,7 @@ specs/009-gate-scoring/   last pre-OpenSpec spec; moves to the archive after its
 scripts/             repo checks (check_gate_archive.py)
 docs/
   Regulatory_Evidence_Mapper_SiLab_Spec.md   project baseline ("SiLab §n")
+  roadmap.md         what comes next, in what order, and the result of each finished item
   architecture.md    current system architecture (keep up to date)
   decision-register.md  living register of spike decisions and their status
   decisions/         Architecture Decision Records (ADRs)
@@ -49,6 +50,10 @@ frontend/            after the gate: React app and frontend tests
 We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.1 (ADR 0029). A change lives in `openspec/changes/<name>/`. Capability specs in `openspec/specs/` describe how the system behaves now. Project context and rules are in `openspec/config.yaml`. In Claude Code the workflow steps are skills: `/openspec-explore`, `/openspec-new-change`, `/openspec-continue-change`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-verify-change`, `/openspec-update-change`, `/openspec-sync-specs` and `/openspec-archive-change`.
 
 **Flow:** explore → new change → proposal → (gate) → specs → design → tasks → review → apply → results → archive.
+
+**Roadmap:** [`docs/roadmap.md`](docs/roadmap.md) holds the work that hasn't started, its order and dependencies, and the result of each finished item. OpenSpec holds the rest.
+- **Before proposing** a change (`/openspec-propose`, `/openspec-new-change`): read `docs/roadmap.md`. Propose the first item in Now whose dependencies are Done, unless the lead names a different one. If the request isn't on the roadmap, say so and offer to add it.
+- **When archiving** (`/openspec-archive-change`): in the same commit, move the item to Done with a one-line result (for a gate, the decision recorded in `results.md`), then update every item that depended on it. If a gate failed and took its fallback, rewrite the affected Next items and flag the change to the lead.
 
 **Schemas:** gates use the default `gate` schema (proposal → gate → specs → design → tasks → results). Non-gate changes (tooling, docs, imports, training code) are created with `--schema spec-driven` (proposal → specs → design → tasks).
 
