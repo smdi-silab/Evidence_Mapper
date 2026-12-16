@@ -7,17 +7,23 @@ IDs, counts, hashes and costs only (SP-01).
 from __future__ import annotations
 
 import hashlib
+import os
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from pydantic import BaseModel
 
-from evidence_mapper.annotate.inputs import AnnotateError, is_holdout
-from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest
+from evidence_mapper.annotate.inputs import AnnotateError, is_holdout, rubric_info
+from evidence_mapper.annotate.ls_import import issue_list_for
+from evidence_mapper.annotate.review import LabelComment, labels_comment_result
+from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest, page_texts
 from evidence_mapper.config import Settings
 from evidence_mapper.evaluation.g0 import grid as g
+from evidence_mapper.evaluation.g0 import reads as r
 from evidence_mapper.evaluation.g0 import tasks as t
 from evidence_mapper.evaluation.g0.guard import G0Refusal, check_set
 from evidence_mapper.runs.guard import DevSelection
@@ -185,3 +191,148 @@ def tasks_cmd(
         typer.echo(f"{n_units} units, from {path.name} (sha256 {sha256_file(path)})")
     if escaped:
         typer.echo(f"{escaped} comments had a data tag escaped in their text")
+
+
+def reads_path(root: Path) -> Path:
+    return g0_dir(root) / "reads.json"
+
+
+def stored_labels_path(root: Path, set_id: str, unit: t.Unit, reader: r.Reader, sha: str) -> Path:
+    """The kept copy of an imported labels file (gitignored: it holds statements and quotes)."""
+    return root / "work" / "g0" / set_id / "reads" / str(unit) / str(reader) / f"{sha[:16]}.json"
+
+
+def load_reads(root: Path) -> r.ReadsFile:
+    path = reads_path(root)
+    if not path.is_file():
+        return r.ReadsFile()
+    return r.ReadsFile.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def _u1_converter(
+    root: Path, s: G0Set, reader: r.Reader
+) -> tuple[Callable[[LabelComment], r.KindCounts], str]:
+    """U1: quotes located in the rebuilt task texts and run through the pass 1 import."""
+    by_id = {b.record.comment_id: b for b in load_texts(root, s)}
+    freeze = load_freeze(root, s.index.manifest.freeze_id)
+    try:
+        issues = issue_list_for(root, load_task_manifest(root, s.set_id))
+        rubric = rubric_info().version
+    except AnnotateError as err:
+        raise fail(err) from None
+
+    def convert(lc: LabelComment) -> r.KindCounts:
+        b = by_id[lc.comment_id]
+        out = labels_comment_result(
+            lc,
+            b.record,
+            b.text,
+            page_texts(freeze, lc.comment_id),
+            annotator=f"g0-u1-{reader}",
+            rubric_version=rubric,
+            issues=issues,
+            quotes_only=True,
+        )
+        counts = r.KindCounts()
+        for o in out.occurrences:
+            counts.add(o.kind)
+        return counts
+
+    return convert, rubric
+
+
+@g0_app.command("import")
+def import_cmd(
+    set_id: SetArg,
+    unit: Annotated[t.Unit, typer.Option("--unit", help="u1, u2, u3 or u4.")],
+    reader: Annotated[r.Reader, typer.Option("--reader", help="a (opus) or b (sonnet).")],
+    model_id: Annotated[
+        str, typer.Option("--model-id", help="The reader's model ID, as its session reports it.")
+    ],
+    labels: Annotated[Path, typer.Option("--labels", help="The reader's labels file.")],
+) -> None:
+    """Check one reader's labels file against its unit's schema and grid (U1: its quotes),
+    record the result in data/manifests/g0/reads.json and keep a copy in data/work/g0/.
+    Failing comments are listed by ID, to be re-read once by a fresh reader."""
+    root = data_dir()
+    s = load_set(root, set_id)
+    try:
+        r.check_model_id(model_id)
+        body = labels.read_text(encoding="utf-8")
+    except r.ReadError as err:
+        raise fail(f"Refused: {err}") from None
+    except OSError as err:
+        raise fail(f"Can't read the labels file ({type(err).__name__})") from None
+    sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    grids_sha: str | None = None
+    grids: dict[str, g.CommentGrid] | None = None
+    convert = None
+    rubric: str | None = None
+    if unit == t.Unit.u1:
+        convert, rubric = _u1_converter(root, s, reader)
+    else:
+        path = grids_path(root, s.set_id)
+        if not path.is_file():
+            raise fail(f"No grids file at {path}: run `g0 grid {s.set_id}` first")
+        gf = g.GridsFile.model_validate_json(path.read_text(encoding="utf-8"))
+        grids = {c.comment_id: c for c in gf.comments}
+        grids_sha = sha256_file(path)
+    try:
+        parsed = r.parse(body, unit, s.set_id)
+    except r.ReadError as err:
+        raise fail(f"Refused, nothing recorded: {err}") from None
+    valid, failed = r.check_comments(parsed, set(s.comment_ids), grids, convert)
+    total = r.KindCounts()
+    for k in valid.values():
+        total.claim += k.claim
+        total.recommendation += k.recommendation
+    stored = stored_labels_path(root, s.set_id, unit, reader, sha)
+    new = r.ReadImport(
+        set_id=s.set_id,
+        unit=unit,
+        reader=reader,
+        model_id=model_id,
+        labels_sha256=sha,
+        stored=stored.relative_to(root).as_posix(),
+        grids_sha256=grids_sha,
+        rubric_version=rubric,
+        imported_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        comments_in_file=len(parsed.comments) + len(parsed.failed),
+        valid=sorted(valid),
+        failed=[r.FailedComment(comment_id=c, problems=p) for c, p in sorted(failed.items())],
+        positives=total,
+    )
+    reads = load_reads(root)
+    try:
+        added = r.add_import(reads, new)
+    except r.ReadError as err:
+        raise fail(f"Refused, nothing recorded: {err}") from None
+    if not added:
+        typer.echo(f"Unchanged: this file (sha256 {sha}) is already imported for {unit}/{reader}")
+    else:
+        stored.parent.mkdir(parents=True, exist_ok=True)
+        if not stored.exists():
+            stored.write_text(body, encoding="utf-8")
+        _write_atomic(reads_path(root), reads.model_dump_json(indent=2) + "\n")
+        typer.echo(
+            f"{unit}/{reader}: {new.comments_in_file} comments, {len(new.valid)} valid, "
+            f"{len(new.failed)} failed; positives claim {total.claim}, "
+            f"recommendation {total.recommendation}; sha256 {sha}"
+        )
+        for f in new.failed:
+            typer.echo(f"  failed {f.comment_id}: {'; '.join(f.problems)}")
+    cov = r.coverage(reads, s.set_id, unit, reader, s.comment_ids)
+    typer.echo(
+        f"{unit}/{reader} so far: {len(cov.valid)}/{len(s.comment_ids)} valid, "
+        f"{len(cov.failing)} failing, {len(cov.missing)} not read"
+    )
+    again = cov.failed_after_reread()
+    if again:
+        typer.echo(f"Failed after a re-read (stop criterion 2): {', '.join(again)}")
+
+
+def _write_atomic(path: Path, body: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(body, encoding="utf-8")
+    os.replace(tmp, path)

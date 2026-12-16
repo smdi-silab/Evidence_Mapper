@@ -24,12 +24,15 @@ validation error's input could be comment text.
 from __future__ import annotations
 
 import json
+import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from evidence_mapper.annotate.inputs import AnnotateError
 from evidence_mapper.annotate.models import Kind
 from evidence_mapper.annotate.review import LabelComment
 from evidence_mapper.evaluation.g0.grid import CommentGrid
@@ -111,10 +114,21 @@ def _pairs(pairs: list[tuple[str, Any]]) -> _Keys:
     return out
 
 
+SAFE_TOKEN = re.compile(r"[A-Za-z0-9_.:#-]{1,80}")
+
+
+def safe(token: object) -> str:
+    """A reader-chosen string (an ID, key or choice) as it may appear in a message: echoed
+    only when it is a short token with no spaces, so no comment text can pass (SP-01)."""
+    s = str(token)
+    return s if SAFE_TOKEN.fullmatch(s) else "(not an ID)"
+
+
 def _errors(err: ValidationError) -> str:
-    """Field paths and error types only: never the input values."""
+    """Field paths and error types only: never the input values. Path parts can be dict
+    keys the reader chose, so they pass through `safe`."""
     return "; ".join(
-        f"{'.'.join(str(x) for x in e['loc']) or '(top)'}: {e['type']}" for e in err.errors()
+        f"{'.'.join(safe(x) for x in e['loc']) or '(top)'}: {e['type']}" for e in err.errors()
     )
 
 
@@ -142,7 +156,8 @@ def parse(body: str, unit: Unit, set_id: str) -> Parsed:
     if not isinstance(raw, dict):
         raise ReadError("not a JSON object")
     if raw.repeated:
-        raise ReadError(f"repeated top-level keys: {', '.join(sorted(set(raw.repeated)))}")
+        keys = ", ".join(sorted({safe(k) for k in raw.repeated}))
+        raise ReadError(f"repeated top-level keys: {keys}")
     try:
         env = Envelope.model_validate(raw)
     except ValidationError as err:
@@ -151,7 +166,7 @@ def parse(body: str, unit: Unit, set_id: str) -> Parsed:
     if env.unit != want_unit:
         raise ReadError(f"the file's unit is {env.unit or '(none)'}, not {unit}")
     if env.set_id != set_id:
-        raise ReadError(f"the file is for set {env.set_id}, not {set_id}")
+        raise ReadError(f"the file is for set {safe(env.set_id)}, not {set_id}")
     model: type[BaseModel] = {
         Unit.u1: LabelComment,
         Unit.u2: U2Comment,
@@ -161,7 +176,7 @@ def parse(body: str, unit: Unit, set_id: str) -> Parsed:
     out = Parsed(set_id=set_id, unit=unit)
     for i, c in enumerate(raw["comments"]):  # the raw objects keep their repeated keys
         cid = c.get("comment_id") if isinstance(c, dict) else None
-        name = cid if isinstance(cid, str) and cid else f"#{i}"
+        name = cid if isinstance(cid, str) and SAFE_TOKEN.fullmatch(cid) else f"#{i}"
         problems: list[str] = []
         if name in out.comments or name in out.failed:
             out.failed.setdefault(name, []).append("the comment appears more than once")
@@ -170,10 +185,12 @@ def parse(body: str, unit: Unit, set_id: str) -> Parsed:
         if not isinstance(c, dict):
             out.failed[name] = ["not a JSON object"]
             continue
-        problems += [f"repeated key {k}" for k in sorted(set(c.repeated))]
+        problems += [f"repeated key {k}" for k in sorted({safe(k) for k in c.repeated})]
         inner = c.get("labels") if unit in (Unit.u3, Unit.u4) else c.get("units")
         if isinstance(inner, _Keys):
-            problems += [f"{k}: repeated unit ID" for k in sorted(set(inner.repeated))]
+            problems += [
+                f"{k}: repeated unit ID" for k in sorted({safe(k) for k in inner.repeated})
+            ]
         try:
             read = model.model_validate(c)
         except ValidationError as err:
@@ -203,7 +220,7 @@ def grid_problems(read: CommentRead, grid: CommentGrid, unit: Unit) -> list[str]
     known = unit_ids(grid, unit)
     known_set, given_set = set(known), set(given)
     problems = [
-        f"{u}: not a unit of this comment's {unit} grid" for u in given if u not in known_set
+        f"{safe(u)}: not a unit of this comment's {unit} grid" for u in given if u not in known_set
     ]
     if unit in (Unit.u3, Unit.u4):
         missing = [u for u in known if u not in given_set]
@@ -230,3 +247,152 @@ def positives(read: CommentRead, unit: Unit) -> dict[tuple[str, Kind], int]:
     else:
         raise TypeError("positives() is for U2 to U4")
     return out
+
+
+def u1_token_problems(lc: LabelComment) -> list[str]:
+    """U1 strings the pass 1 import may echo (region keys, relation targets and labels, field
+    names and choice values) must be ID-like, or the comment fails without echoing them.
+    Offsets aren't allowed: readers give quotes (`docs/g0/reader-u1.md`)."""
+    bad = False
+    for r in lc.regions:
+        tokens = [r.key, *r.fields]
+        tokens += [x for rel in r.relations for x in (rel.to, rel.label)]
+        tokens += [x for v in r.fields.values() if isinstance(v, list) for x in v]
+        bad |= any(not SAFE_TOKEN.fullmatch(t) for t in tokens) or r.region_id is not None
+    return ["a region key, relation, field name or choice is not an ID-like token"] if bad else []
+
+
+# --- the import record (task 4.3) ---
+
+
+class KindCounts(BaseModel):
+    claim: int = 0
+    recommendation: int = 0
+
+    def add(self, kind: Kind, n: int = 1) -> None:
+        setattr(self, kind.value, getattr(self, kind.value) + n)
+
+
+class FailedComment(BaseModel):
+    comment_id: str  # or `#<index>` when the file gave none usable
+    problems: list[str]  # IDs, field paths and error types only
+
+
+class ReadImport(BaseModel):
+    """One labels file: what it held and what passed. Counts and hashes only (SP-01)."""
+
+    set_id: str
+    unit: Unit
+    reader: Reader
+    model_id: str
+    labels_sha256: str
+    stored: str  # the kept copy, relative to the data directory (gitignored)
+    grids_sha256: str | None  # U2 to U4
+    rubric_version: str | None  # U1
+    imported_at: str
+    comments_in_file: int
+    valid: list[str]
+    failed: list[FailedComment]
+    positives: KindCounts  # over valid comments: U1 occurrences, U2 propositions,
+    # U3 and U4 positive (unit, kind)
+
+
+class ReadsFile(BaseModel):
+    version: str = "v1"
+    imports: list[ReadImport] = []
+
+
+MODEL_ID = re.compile(r"[A-Za-z0-9_.:/@\[\]-]{1,100}")
+
+
+def check_model_id(model_id: str) -> None:
+    if not MODEL_ID.fullmatch(model_id):
+        raise ReadError("the model ID must be the session's model ID, with no spaces")
+
+
+def check_comments(
+    parsed: Parsed,
+    set_comments: set[str],
+    grids: dict[str, CommentGrid] | None,
+    u1_positives: Callable[[LabelComment], KindCounts] | None = None,
+) -> tuple[dict[str, KindCounts], dict[str, list[str]]]:
+    """Each parsed comment against the set and its grid (U2 to U4) or its quotes (U1,
+    through `u1_positives`, which raises `AnnotateError` on a problem). Returns the valid
+    comments with their positive counts, and every failed comment with its problems."""
+    valid: dict[str, KindCounts] = {}
+    failed = {k: list(v) for k, v in parsed.failed.items()}
+    for cid, read in parsed.comments.items():
+        if cid not in set_comments:
+            failed[cid] = ["not a comment of this set"]
+            continue
+        try:
+            if isinstance(read, LabelComment):
+                assert u1_positives is not None
+                problems = u1_token_problems(read)
+                if not problems:
+                    valid[cid] = u1_positives(read)
+            else:
+                assert grids is not None
+                problems = grid_problems(read, grids[cid], parsed.unit)
+                if not problems:
+                    counts = KindCounts()
+                    for (_, kind), n in positives(read, parsed.unit).items():
+                        counts.add(kind, n)
+                    valid[cid] = counts
+        except AnnotateError as err:
+            problems = [str(err)]
+        if problems:
+            failed[cid] = problems
+    return valid, failed
+
+
+@dataclass
+class Coverage:
+    """One (set, unit, reader): which comments have a valid read, and which still fail."""
+
+    valid: dict[str, str]  # comment ID -> labels file SHA-256
+    failing: dict[str, int]  # comment ID -> failed attempts, for comments with no valid read
+    missing: list[str]  # set comments never read
+
+    def failed_after_reread(self) -> list[str]:
+        """Comments that failed again after their one re-read (stop criterion 2)."""
+        return sorted(c for c, n in self.failing.items() if n >= 2)
+
+
+def coverage(
+    reads: ReadsFile, set_id: str, unit: Unit, reader: Reader, set_comments: list[str]
+) -> Coverage:
+    valid: dict[str, str] = {}
+    attempts: dict[str, int] = {}
+    for imp in reads.imports:
+        if (imp.set_id, imp.unit, imp.reader) != (set_id, unit, reader):
+            continue
+        for cid in imp.valid:
+            valid[cid] = imp.labels_sha256
+        for f in imp.failed:
+            attempts[f.comment_id] = attempts.get(f.comment_id, 0) + 1
+    failing = {c: n for c, n in attempts.items() if c not in valid and c in set(set_comments)}
+    missing = [c for c in set_comments if c not in valid and c not in failing]
+    return Coverage(valid, failing, missing)
+
+
+def add_import(reads: ReadsFile, new: ReadImport) -> bool:
+    """Append `new`. False (nothing changed) if the same file was already imported for the
+    same set, unit and reader. Raises `ReadError` if it holds a comment that already has a
+    valid read: a comment is re-read only after it failed."""
+    same = [
+        i
+        for i in reads.imports
+        if (i.set_id, i.unit, i.reader) == (new.set_id, new.unit, new.reader)
+    ]
+    if any(i.labels_sha256 == new.labels_sha256 for i in same):
+        return False
+    done = {c for i in same for c in i.valid}
+    again = sorted(done & ({*new.valid} | {f.comment_id for f in new.failed}))
+    if again:
+        raise ReadError(
+            f"already read validly for {new.unit}/{new.reader}: {', '.join(again)} "
+            "(only a failed comment is re-read)"
+        )
+    reads.imports.append(new)
+    return True

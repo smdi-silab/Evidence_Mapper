@@ -54,7 +54,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
   Grid checks: unknown and duplicate IDs, and U3 and U4 completeness. Verify: tests for each schema's valid case and each refusal.
 - [x] 4.2 U1 conversion: generalize the quote location used by `build_draft` (`annotate/review.py`) so a dev set's labels become `Occurrence`s. `annotate draft` keeps its holdout-only check. Verify: a test locates exact and `nth` quotes and refuses a missing one, and the existing `annotate` tests still pass.
-- [ ] 4.3 `g0 import <set-id> --unit U --reader R --model-id M` validates a labels file and lists the comments that fail. It records the hash, counts, model ID and failed comments in `data/manifests/g0/reads.json`, and keeps labels in `data/work/g0/`. Verify: a test imports a fixture labels file, and a failing comment is reported by ID with no text.
+- [x] 4.3 `g0 import <set-id> --unit U --reader R --model-id M` validates a labels file and lists the comments that fail. It records the hash, counts, model ID and failed comments in `data/manifests/g0/reads.json`, and keeps labels in `data/work/g0/`. Verify: a test imports a fixture labels file, and a failing comment is reported by ID with no text.
 
 ## 5. Validity runs, smoke tests and the freeze
 
