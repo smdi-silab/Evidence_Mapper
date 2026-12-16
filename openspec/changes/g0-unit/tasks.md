@@ -78,7 +78,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   - "+ claim" and "+ recommendation" buttons, an optional statement, and removal;
   - every click saved to `data/work/g0/anchor/lead.json`;
   - the time open recorded;
-  - `--replace <comment-id>` takes the next comment in the anchor order and logs the replacement;
+  - `--replace <comment-id>` takes the next comment in the anchor order and logs the replacement. It refuses a third replacement, and a replacement that would bring the anchor above 360 grid sentences (`gate.md` stop criterion 3); either way the anchor stops;
   - it refuses to start if a G0 scorecard exists.
 
   Verify: tests of the save and load round trip and of the replacement log, and a manual check that the page opens on 127.0.0.1 with the session token.

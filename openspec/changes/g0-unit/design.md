@@ -111,7 +111,7 @@ Commands, in the order they run:
   - The command refuses to start if any G0 scorecard exists.
   - `g0 score` refuses until the anchor is complete.
   - The lead is asked not to open `data/work/g0/` until scoring.
-  - A comment the lead reports as seen is replaced from the anchor order (stop criterion 3) with `g0 anchor --replace <comment-id>`, which logs the replacement.
+  - A comment the lead reports as seen is replaced from the anchor order (stop criterion 3) with `g0 anchor --replace <comment-id>`, which logs the replacement. It refuses a third replacement, or one that would bring the anchor above 360 grid sentences (`gate.md` stop criterion 3, time cap), and records that the anchor stopped.
 - **Time:** the page records time with each comment open, and `g0 anchor` prints the total, as the review page does.
 
 ### 5. Validity runs (Qwen3 32B on Bedrock)

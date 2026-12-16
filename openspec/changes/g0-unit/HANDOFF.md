@@ -4,10 +4,23 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
 
 ## Where things stand
 
-- **Branch:** `feat/g0-unit` (from `main` at 1baca2f). Nothing committed yet.
-- **Change:** `openspec/changes/g0-unit/`, schema `gate`. Only `.openspec.yaml` and this file exist.
-- **Next artifact:** `proposal.md` (ready). Run `/openspec-continue-change g0-unit`. Write **one artifact at a time**; the lead reviews each before the next (CLAUDE.md, OpenSpec rule 1).
-- **Order after that:** `gate.md`, then `design.md`, then `tasks.md` (specs are skipped, see below), then stop for review. No scored run before `gate.md` is approved.
+**Updated 2026-12-16, in apply:**
+- **Branch:** `feat/g0-unit`. Planning is complete and approved (proposal, gate, design, tasks; specs skipped).
+- **Done (6/30):** 1.1 contamination-log entry; 1.2 architecture G0 section; 2.1 `g0` CLI group and `evaluation/g0/guard.py`; 2.2 `grid.py`; 2.3 dev30 grids committed (30 comments, 622 sentences, 168 passages; `data/manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json`, SHA-256 `a34775eb…77b0`); 2.4 anchor order committed (`data/manifests/g0/anchor.json`, SHA-256 `874ea66c…3b53`: 8 comments, 97 sentences; 11 eligible, 19 under 5 sentences; spares of 38, 180, 255 sentences).
+- **Added by the lead after 2.4 (before any scored run):** `gate.md` stop criterion 3 now has a time cap: no replacement may bring the anchor above 360 grid sentences. Task 6.1 and design Decision 4 enforce it in `g0 anchor --replace`.
+- **Choices made in apply:**
+  - The guard lives in `guard.py` (not in design's module table).
+  - The fresh set = the first 10 dev clusters in split order not in dev30 or task10 a to d (orders 32, 34, 36, 37, 39, 40, 41, 42, 43, 45).
+  - Set arguments are full set IDs (`EPA-HQ-OW-2023-0222.v1.dev30`).
+  - `g0 grid` refuses the pilot sets (design: pilot comments for `validity --smoke` only), so smoke runs build pilot grids in memory.
+  - Manifests are written once: an identical rerun is left alone, and a different one is refused.
+- **Next:** 3.1, the reader instruction files in `docs/g0/`. The lead reads them before the freeze (5.5).
+- **Tooling notes:** `uv` and `openspec` are in `~/.local/bin` (add it to `PATH`). Tests are in `pipeline/tests/g0/` and use the `ann_env` fixture.
+
+*The original handoff from the explore session follows.*
+
+- **Branch:** `feat/g0-unit` (from `main` at 1baca2f).
+- **Next artifact (then):** `proposal.md`. All planning artifacts now exist.
 
 ## The G0 question (decided by the lead)
 
