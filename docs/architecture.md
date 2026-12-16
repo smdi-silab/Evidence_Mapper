@@ -3,7 +3,7 @@
 > Keep this document current. Update it whenever a spec changes the shape of the system.
 
 ## Overview
-Regulatory Evidence Mapper turns the public comments on a regulatory docket into source-linked claims, recommendations, evidence links, and proposed relationships. See the SiLab spec ([`specs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](../specs/Regulatory_Evidence_Mapper_SiLab_Spec.md)) §1 and §4.
+Regulatory Evidence Mapper turns the public comments on a regulatory docket into source-linked claims, recommendations, evidence links, and proposed relationships. See the SiLab spec ([`docs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](Regulatory_Evidence_Mapper_SiLab_Spec.md)) §1 and §4.
 
 The project is in its **feasibility spike** ([ADR 0002](decisions/0002-feasibility-spike-first.md)). The system is currently a command-line pipeline that reads and writes files. The web application described under "After the gate" is built only if the spike ends in a "go".
 

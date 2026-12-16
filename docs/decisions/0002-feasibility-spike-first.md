@@ -4,7 +4,7 @@
 - **Date:** 2026-11-24
 
 ## Context
-The SiLab spec ([`specs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](../../specs/Regulatory_Evidence_Mapper_SiLab_Spec.md)) sets this governing principle: before building an application, show that a small, reproducible analytical pipeline can reliably extract claims and recommendations, keep their sources, find equivalent propositions, and detect relationships (§1, §7.6, §10). The spike ends with a go, narrow, or stop decision (§7.10). Ingestion, persistence, and UI come only after a "go" (§3.1, §8).
+The SiLab spec ([`docs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](../Regulatory_Evidence_Mapper_SiLab_Spec.md)) sets this governing principle: before building an application, show that a small, reproducible analytical pipeline can reliably extract claims and recommendations, keep their sources, find equivalent propositions, and detect relationships (§1, §7.6, §10). The spike ends with a go, narrow, or stop decision (§7.10). Ingestion, persistence, and UI come only after a "go" (§3.1, §8).
 
 The original project scaffolding (ADR 0001, spec 001) instead started with a web-app skeleton: FastAPI, PostgreSQL, React, and Docker Compose.
 

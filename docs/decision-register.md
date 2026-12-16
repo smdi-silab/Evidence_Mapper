@@ -2,7 +2,7 @@
 
 Nov 24, 2026 · @Tony
 
-> **Repository note (2026-11-24):** Moved from the repository root to `docs/decision-register.md`. The baseline spec referred to below is in the repo at [`specs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](../specs/Regulatory_Evidence_Mapper_SiLab_Spec.md). A **Captured in** column now shows where each entry is recorded: ADRs in [`decisions/`](decisions/), `CLAUDE.md`, `architecture.md`, or spec 001. ADRs for Decided entries are *Accepted*; ADRs for Recommended entries are *Proposed* and become Accepted when the entry is marked Decided. Update both together. "Register (evaluation method)" entries will move into the annotation rubric and experiment design (tasks 8–9) when those are written. Section references such as "spec §4.6" point to the SiLab spec.
+> **Repository note (2026-11-24):** Moved from the repository root to `docs/decision-register.md`. The baseline spec referred to below is in the repo at [`docs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](Regulatory_Evidence_Mapper_SiLab_Spec.md) (moved from `specs/` on 2026-12-16). A **Captured in** column now shows where each entry is recorded: ADRs in [`decisions/`](decisions/), `CLAUDE.md`, `architecture.md`, or spec 001. ADRs for Decided entries are *Accepted*; ADRs for Recommended entries are *Proposed* and become Accepted when the entry is marked Decided. Update both together. "Register (evaluation method)" entries will move into the annotation rubric and experiment design (tasks 8–9) when those are written. Section references such as "spec §4.6" point to the SiLab spec.
 
 ## How to use this register
 

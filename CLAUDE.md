@@ -6,7 +6,7 @@ Regulatory Evidence Mapper is an AI-assisted accelerator being built on spec for
 **Current phase:** the Argument Relationship Feasibility Spike ([ADR 0002](docs/decisions/0002-feasibility-spike-first.md)). This is a small, reproducible pipeline evaluated against team-created annotations, ending in a go, narrow, or stop decision. The web application comes only after a "go".
 
 **Baseline documents:**
-- [`specs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](specs/Regulatory_Evidence_Mapper_SiLab_Spec.md): the SiLab spec, the project baseline. "SiLab §n" refers to its sections.
+- [`docs/Regulatory_Evidence_Mapper_SiLab_Spec.md`](docs/Regulatory_Evidence_Mapper_SiLab_Spec.md): the SiLab spec, the project baseline. "SiLab §n" refers to its sections.
 - [`docs/decision-register.md`](docs/decision-register.md): decisions to settle before and during the spike, with their status.
 
 ## Stack
