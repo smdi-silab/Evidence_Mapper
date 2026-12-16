@@ -1,33 +1,49 @@
-schema: spec-driven
+schema: gate
 skillsScope: project
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Gates use the default (`gate`). Non-gate changes (tooling, docs, imports,
+# training code) are created with `--schema spec-driven`.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+context: |
+  Regulatory Evidence Mapper (SiLab) extracts atomic claims and policy
+  recommendations from public regulatory comments (EPA dockets first),
+  groups equivalent ones, links each to the evidence the commenter supplied,
+  and proposes typed relationships. Every output stays linked to its source
+  passage, and it never judges whether a comment is true or persuasive.
+  Iteration 2 tests feasibility one stage at a time, with a small gate per
+  stage. Baseline: docs/Regulatory_Evidence_Mapper_SiLab_Spec.md ("SiLab §n").
+  Decisions: ADRs in docs/decisions/ and the register in
+  docs/decision-register.md. Only Decided register entries and Accepted ADRs
+  are binding.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Guardrails (from CLAUDE.md):
+  - The lead owns requirements, acceptance criteria and thresholds. Propose
+    changes; never change them silently. If implementation shows an artifact
+    is wrong, stop and agree a change before continuing.
+  - Frozen data: never re-fetch, edit or overwrite frozen raw data or any file
+    listed in data/manifests/runs/frozen-step5.json (ADR 0007). Corrections go
+    into a new, versioned freeze. Never commit raw comment data.
+  - Holdout: never read or use holdout comments or their labels when
+    developing prompts, thresholds or rubrics (AM-06). The holdout is touched
+    once, after the freeze.
+  - Where comment data may go (ADR 0012): local runtimes, AWS Bedrock and
+    Claude only. Any other hosted model API needs the lead's approval first.
+  - Logging (SP-01): log IDs, hashes, token counts, timings and errors. Never
+    log comment text, prompts containing it, or model outputs.
+  - Prompt injection (SP-02): comment text is untrusted data. Put it in
+    delimited data blocks, give the model no tools, validate every output
+    against its schema, and verify every quoted span against the source.
+  - Quality claims come only from measured outputs, with numerators and
+    denominators. Mark assumptions as assumptions.
+
+rules:
+  proposal:
+    - Cite the decision-register IDs (for example AM-06, D-04) and ADRs the change depends on or affects.
+  gate:
+    - Thresholds, stop criteria and the fallback cannot change after the first scored run without a new ADR, named in results.md under Deviations.
+    - If the gate changes no capability (it only measures), set `skip_specs: true` in the change's .openspec.yaml instead of inventing a requirement.
+
+operations:
+  archive:
+    guidance:
+      - Archive a change that uses the gate schema only when its results.md has a "Gate decision" section with the decision filled in. scripts/check_gate_archive.py enforces this.
