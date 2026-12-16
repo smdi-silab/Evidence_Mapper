@@ -1,5 +1,7 @@
 # Spec 002: run the pipeline's tests, lint and format checks on every PR to main
 # and every push to main. Read-only token, no secrets, actions pinned by SHA.
+# ADR 0029: also validate OpenSpec changes and specs, and check that every archived
+# gate change has a gate decision.
 name: pipeline
 
 on:
@@ -44,3 +46,21 @@ jobs:
 
       - name: Tests
         run: uv run pytest
+
+      - name: Lint repo scripts
+        run: uv run ruff check ../scripts && uv run ruff format --check ../scripts
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.20.0" # OpenSpec 2.4.1 needs Node >= 22.20.0
+
+      - name: Install OpenSpec
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: OpenSpec validate
+        working-directory: .
+        run: openspec validate --all --strict --no-interactive
+
+      - name: Gate archive check
+        working-directory: .
+        run: python3 scripts/check_gate_archive.py

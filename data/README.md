@@ -1,6 +1,6 @@
 # Spike data
 
-This layout is for the feasibility spike only ([spec 001](../specs/001-spike-foundation/plan.md)). After the gate, data moves to PostgreSQL and object storage, designed in its own spec.
+This layout is for the feasibility spike only ([spec 001](../openspec/changes/archive/2026-11-25-001-spike-foundation/plan.md)). After the gate, data moves to PostgreSQL and object storage, designed in its own spec.
 
 Everything here is gitignored except this README and `manifests/`. Comment text, attachments, annotations and model outputs are never committed (ADR 0007, ADR 0011).
 
