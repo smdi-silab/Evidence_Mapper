@@ -90,6 +90,15 @@ Model development on dev (spec 007, experiment design step 5). Every model comma
 
   Step 7 runs the variants on the holdout from this file unchanged.
 
+Holdout runs and gate scoring (specs 008 and 009, experiment design steps 7 and 9):
+- `runs/holdout.py` and `holdout_cli.py`: `run holdout ...` runs each frozen variant and ablation once on the adopted holdout comments. Each run refuses a changed frozen configuration, a dirty tree or a comment that isn't adopted, and is recorded in `data/manifests/runs/holdout-step7.json`. `c-p2` (spec 009) runs C's P2 on the drawn pass 3 pool.
+- `evaluation/gate_inputs.py`: `gate check` loads every scoring input and checks it against its committed hash (FR-1).
+- `evaluation/gate_scores.py` and `gate_engineering.py`: holdout scores for extraction, canonicalization, retrieval, relationships and rarity, plus validity, stability, cost and coverage rows. Every figure carries its numerator and denominator.
+- `evaluation/uncertainty.py`: dependence-adjusted Wilson intervals (DEFF, n_eff and the fallbacks), the bootstrap and concentration.
+- `evaluation/verdict.py`: the experiment design §8.1 rows, readings and verdicts, and the §8.3 outcome.
+- `evaluation/judgments.py`: blind judgment tasks for the judging agent (`docs/gate-judging-agent.md`), import, the lead's local review page for the "no" answers, and adoption (ADR 0027).
+- `evaluation/gate_report.py` and `gate_cli.py`: `gate score` writes the committed `data/manifests/gate/scorecard.v1.json` (counts, intervals and hashes; never overwritten, so a rerun writes v2). `gate report` regenerates the marker blocks in `docs/gate-report.md`, and `--check` fails on any run of 30 characters shared with holdout text, outputs or labels (AC-9). No model calls.
+
 Ingestion (ADR 0014): every source (a manual download, the API, later an agency ETL or data-lake feed) goes through an adapter that produces one normalized docket record. A shared freeze step hashes the files and writes the manifest, recording the source. Downstream stages read only frozen data. Spec 004 builds the local-import adapter first.
 
 ```text

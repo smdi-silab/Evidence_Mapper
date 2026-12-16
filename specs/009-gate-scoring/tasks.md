@@ -1,7 +1,7 @@
 # Tasks 009: Gate scoring and the go / narrow / stop report
 
 - **Spec:** [spec.md](spec.md) · **Plan:** [plan.md](plan.md)
-- **Status:** In progress
+- **Status:** Implemented; T12 (the lead's decision) pending
 
 Work top to bottom, one task at a time. Tick each when done; commit after each task or small group.
 
@@ -20,10 +20,10 @@ Work top to bottom, one task at a time. Tick each when done; commit after each t
 - [x] **T10:** Judging agent; import; **the lead reviews the "no" judgments**; adopt; log time
 - [x] **T11:** `gate score`; `gate report`; Claude Code writes the prose, error taxonomy and draft recommendation
 - [ ] **T12:** **The lead decides**; ADR 0028, register entry, report status line
-- [ ] **T13:** Docs: CLAUDE.md commands, `docs/architecture.md`, spec status
+- [x] **T13:** Docs: CLAUDE.md commands, `docs/architecture.md`, spec status
 
 ## Definition of done
-- [ ] AC-1 to AC-11 have passing tests
-- [ ] `ruff check`, `ruff format --check` and `pytest` pass
+- [x] AC-1 to AC-11 have passing tests
+- [x] `ruff check`, `ruff format --check` and `pytest` pass
 - [ ] ADR 0027 accepted (done 2026-12-11); ADR 0028 records the decision
-- [ ] Spec status set to Implemented
+- [x] Spec status set to Implemented
