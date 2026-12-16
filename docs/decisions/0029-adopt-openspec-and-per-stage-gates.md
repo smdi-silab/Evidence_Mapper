@@ -1,6 +1,6 @@
 # ADR 0029: Adopt OpenSpec and per-stage gates
 
-- **Status:** Proposed
+- **Status:** Accepted (lead, 2026-12-16)
 - **Date:** 2026-12-16
 - **Register:** no register row covers the development process. Related: ADR 0002 (spike first, with one go / narrow / stop decision at the end), whose single end-of-spike gate this replaces for iteration 2; D-04 (work split), unchanged.
 
