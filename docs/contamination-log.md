@@ -67,3 +67,10 @@ Departures from the experiment design or a spec's procedure that don't involve t
 - **Second reading:** the same label on 48 of 50 pairs (Claude against Claude, not human agreement).
 - **Effect on the gate:** 3 conflict labels in the adopted reference, against AM-05's minimum of 30. Relationship rates on the holdout are directional only.
 
+### 2026-12-11: step 9 judgments drafted by Claude Code; Claude Code drafts the gate report (ADR 0027)
+
+- **Rules departed from:** experiment design v1 §6.1 ("an annotator confirms meaning on 50 random matched pairs"), §6.2 source attribution ("a reviewer confirms"), §4 step 9 ("Claude (chat) + team") and D-04 for step 9. The change is made after the lead's first holdout read, so it is logged here. The lead approved it before any holdout score was computed. The committed step 7 and pool manifests already held some counts (per-variant matched and unmatched predictions, schema-valid calls), and the lead was told this when approving spec 009.
+- **What changes (design v1.2, ADR 0027):** a fresh Claude Code agent drafts the semantic-check and attribution judgments, blind to variant, run, stratum and score. The lead reviews every "no" judgment; "yes" judgments stand unreviewed. Claude Code drafts the gate report and its recommendation; the lead decides.
+- **Also decided (plan 009, decision 3):** extraction precision excludes both exact repeat predictions (spec 007's scorer, which built the pool) and predictions matching a gold restatement span (design §6.1), with each rule alone reported as a sensitivity line.
+- **Possible effect:** wrong "yes" judgments stay, so attribution correctness and the semantic check can read too high. The judge and the evaluated system are both language models (assumption).
+- **Report:** describe these judgments as "Claude-judged; the lead reviewed the N negative judgments (Agree / Disagree / Not sure); positive judgments unreviewed".

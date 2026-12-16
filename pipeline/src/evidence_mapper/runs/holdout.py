@@ -176,9 +176,10 @@ class Checked:
     model_id: str
 
 
-def check_holdout_run(data_dir: Path, repo: Path) -> Checked:
-    """AC-1: refuse, naming each problem, before any comment is read or any call made."""
-    dirty = dirty_paths(repo)
+def check_holdout_run(data_dir: Path, repo: Path, *, require_clean: bool = True) -> Checked:
+    """AC-1: refuse, naming each problem, before any comment is read or any call made.
+    `require_clean=False` is for spec 009's scoring, which makes no call."""
+    dirty = dirty_paths(repo) if require_clean else []
     if dirty:
         raise HoldoutRefusal(
             "Refused; no model was called. Uncommitted changes:\n"
@@ -253,11 +254,16 @@ class HoldoutContext:
 
 
 def prepare(
-    data_dir: Path, repo: Path, split_id: str, comment_ids: list[str] | None = None
+    data_dir: Path,
+    repo: Path,
+    split_id: str,
+    comment_ids: list[str] | None = None,
+    *,
+    require_clean: bool = True,
 ) -> HoldoutContext:
     """Checks first (AC-1), then the comments (AC-2), then the task texts, rebuilt and
     checked against the holdout task manifest's hashes."""
-    checked = check_holdout_run(data_dir, repo)
+    checked = check_holdout_run(data_dir, repo, require_clean=require_clean)
     index = SplitIndex.load(split_path(splits_dir(data_dir), split_id))
     freeze_id = index.manifest.freeze_id
     selection = select(data_dir, index, freeze_id, comment_ids)

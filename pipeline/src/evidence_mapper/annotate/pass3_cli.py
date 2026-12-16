@@ -58,7 +58,7 @@ def variant_inputs(
         )
     out = []
     for name, e in sorted(summary.entries.items()):
-        if name == "B-P1":  # classifies the pool itself; never a pool source
+        if name in ("B-P1", "C-P2"):  # classify the pool itself; never pool sources
             continue
         if not e.complete:
             raise AnnotateError(f"{name} is recorded as incomplete; the lead decides what next")
