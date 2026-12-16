@@ -47,7 +47,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 4. Reader import
 
-- [ ] 4.1 `reads.py` output schemas:
+- [x] 4.1 `reads.py` output schemas:
   - U1: the existing `LabelsFile`;
   - U2: `{unit_id: [{kind, statement}]}`;
   - U3 and U4: one label per unit, from none, claim, recommendation or both.
