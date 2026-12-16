@@ -16,7 +16,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   - the reason.
 
   IDs and counts only. Verify: the entry's counts match `gate.md` (Data), and `grep -c` shows no comment text was added.
-- [ ] 1.2 Add a short G0 section to `docs/architecture.md` (the `evaluation/g0/` package, its commands and its data paths, from design Decision 1). Verify: every path named exists in the design's table.
+- [x] 1.2 Add a short G0 section to `docs/architecture.md` (the `evaluation/g0/` package, its commands and its data paths, from design Decision 1). Verify: every path named exists in the design's table.
 
 ## 2. Package scaffold and grids
 
