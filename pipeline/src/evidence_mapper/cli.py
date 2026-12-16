@@ -65,6 +65,16 @@ def _register_gate() -> None:
 _register_gate()
 
 
+def _register_g0() -> None:
+    """Change g0-unit: `g0 ...` (the unit gate), in its own package."""
+    from evidence_mapper.evaluation.g0.cli import g0_app
+
+    app.add_typer(g0_app, name="g0")
+
+
+_register_g0()
+
+
 def _print_version(value: bool) -> None:
     if value:
         typer.echo(f"evidence-mapper {__version__}")
