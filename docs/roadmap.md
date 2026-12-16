@@ -7,7 +7,7 @@
 ## Now
 | Item | Kind | Change | Depends on | Status |
 |---|---|---|---|---|
-| G0 Unit: which unit (atomic, sentence, passage) do two readers agree on, and does output stay schema-valid? | gate | g0-unit | Spike 1 decision (ADR 0028) | not started |
+| G0 Unit: which unit (atomic, sentence, passage) do two readers agree on, and does output stay schema-valid? | gate | g0-unit | Spike 1 decision (ADR 0028): Done | not started |
 
 ## Next
 | Item | Kind | Depends on | Note |
@@ -32,5 +32,5 @@
 | Item | Change (archive folder) | Result |
 |---|---|---|
 | Spike 1, specs 001 to 008 | `openspec/changes/archive/`: `2026-11-25-001-spike-foundation`, `2026-11-25-002-ci`, `2026-12-01-003-docket-shortlist`, `2026-12-01-004-import-and-freeze`, `2026-12-03-005-cluster-and-split`, `2026-12-10-006-annotation-agreement`, `2026-12-10-007-model-development`, `2026-12-11-008-holdout-runs-and-pass3` | Built and ran the single-gate spike |
-| Spike 1 gate scoring, spec 009 | (archived after T12) | Rule outcome STOP / REFRAME: extraction recall 114/348 = 32.8% (docs/gate-report.md); lead's decision in ADR 0028 |
+| Spike 1 gate scoring, spec 009 | `openspec/changes/archive/2026-12-16-009-gate-scoring` | Rule outcome STOP / REFRAME: extraction recall 114/348 = 32.8% (docs/gate-report.md); lead's decision NARROW (ADR 0028): no web app or conflict edges for now, continue with iteration 2's gates |
 | OpenSpec adoption | feat/openspec-adoption | OpenSpec 2.4.1, gate schema (ADR 0029) |

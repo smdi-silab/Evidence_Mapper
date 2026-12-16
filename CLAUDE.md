@@ -28,8 +28,7 @@ openspec/            OpenSpec (ADR 0029)
   schemas/gate/      the gate schema and its templates
   specs/             capability specs: how the system behaves now (created by the first change that touches each)
   changes/           changes in flight, one folder each
-    archive/         finished changes; specs 001 to 008 in the pre-OpenSpec spec/plan/tasks format
-specs/009-gate-scoring/   last pre-OpenSpec spec; moves to the archive after its T12 decision
+    archive/         finished changes; specs 001 to 009 in the pre-OpenSpec spec/plan/tasks format
 .agents/skills/      OpenSpec skills for Claude Code (.claude/skills/ links to them); refresh with `openspec update`
 scripts/             repo checks (check_gate_archive.py)
 docs/
@@ -69,7 +68,7 @@ We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.1 (ADR 0029). A ch
 10. **Record significant decisions** as ADRs in `docs/decisions/` (copy `_template.md`, next number). If the decision comes from the register, update the register's status and "Captured in" column in the same change.
 11. **Test the acceptance criteria** (each requirement's scenarios). See [Testing policy](#testing-policy).
 
-Specs 001 to 008 are archived in `openspec/changes/archive/` in their old spec/plan/tasks format. Their history is kept, and they are read, never edited.
+Specs 001 to 009 are archived in `openspec/changes/archive/` in their old spec/plan/tasks format. Their history is kept, and they are read, never edited.
 
 ## Testing policy
 **Spikes** are exploratory code written to answer one specific question.
