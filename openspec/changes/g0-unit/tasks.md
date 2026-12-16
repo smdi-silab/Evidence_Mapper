@@ -21,7 +21,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 ## 2. Package scaffold and grids
 
 - [x] 2.1 Create `evaluation/g0/` with `cli.py`, registered as `evidence-mapper g0`, and a guard shared by every command. The guard refuses any comment outside dev30, the 23 pilot comments (smoke only) and the fallback-2 fresh set, checked against the split index. Verify: `uv run evidence-mapper g0 --help` lists the group, and a test shows a holdout comment ID is refused.
-- [ ] 2.2 `grid.py`:
+- [x] 2.2 `grid.py`:
   - U2 and U3 sentence grids from `sentences()` over each `BuiltTask` segment, with no filters;
   - the U4 window: greedy packing up to 800 characters, never across a segment, with an over-long sentence as a passage by itself;
   - unit IDs `#s<nnnn>` and `#p<nnnn>`.
