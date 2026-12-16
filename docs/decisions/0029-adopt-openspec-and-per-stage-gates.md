@@ -24,7 +24,7 @@ The lead decided to:
 6. **Keep ADRs and the decision register in `docs/`.** The SiLab spec stays the project baseline and moves to `docs/Regulatory_Evidence_Mapper_SiLab_Spec.md`.
 
 ## Consequences
-- **Gates are pre-registered by construction.** OpenSpec won't build `specs` or `tasks` before `gate.md` exists, and `results.md` comes after `tasks`.
+- **The artifact order puts pre-registration first.** Until `gate.md` exists, `openspec status` shows `specs` and `tasks` as blocked, and `results.md` comes after `tasks`. The CLI warns rather than refuses when an artifact is written out of order, so review still enforces the order.
 - **The rules carry over:** the lead owns requirements and thresholds, and implementation stops when reality disagrees with the docs. They are now in CLAUDE.md's OpenSpec section and in the `context` and `rules` of `openspec/config.yaml`, which OpenSpec gives to every artifact.
 - **A gate that only measures, with no behavior change, sets `skip_specs: true`.** Otherwise strict validation rejects a change with no spec deltas.
 - **The process depends on an outside tool.** OpenSpec's schema commands are marked experimental, and their behavior may change between versions. Upgrades are deliberate: install a pinned version, run `openspec update` and `openspec schema validate gate`, then review the diff to the skills.

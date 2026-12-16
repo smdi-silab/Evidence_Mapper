@@ -41,7 +41,7 @@ rules:
     - Cite the decision-register IDs (for example AM-06, D-04) and ADRs the change depends on or affects.
   gate:
     - Thresholds, stop criteria and the fallback cannot change after the first scored run without a new ADR, named in results.md under Deviations.
-    - If the gate changes no capability (it only measures), set `skip_specs: true` in the change's .openspec.yaml instead of inventing a requirement.
+    - "If the gate changes no capability (it only measures), set `skip_specs: true` in the change's .openspec.yaml instead of inventing a requirement."
 
 operations:
   archive:
