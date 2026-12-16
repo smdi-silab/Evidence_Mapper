@@ -28,7 +28,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
   Verify: tests on hand-made texts cover sentence coverage, the 800-character cap, the segment boundary, the over-long sentence, and that every passage is a union of whole sentences.
 - [x] 2.3 `g0 grid <set-id>` writes `data/manifests/g0/<set-id>.grids.json` (offsets, counts, splitter version, no text). Verify: run it on dev30 and commit the file. A `grep` of the file for a sample of the task text finds nothing.
-- [ ] 2.4 `g0 anchor-order dev30` writes `data/manifests/g0/anchor.json`, ranked by sentence count:
+- [x] 2.4 `g0 anchor-order dev30` writes `data/manifests/g0/anchor.json`, ranked by sentence count:
   - skip comments under 5 sentences;
   - take 8, or more until they total at least 60 sentences, up to 12.
 
