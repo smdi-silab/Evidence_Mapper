@@ -18,6 +18,7 @@ from evidence_mapper.annotate.inputs import AnnotateError, is_holdout
 from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest
 from evidence_mapper.config import Settings
 from evidence_mapper.evaluation.g0 import grid as g
+from evidence_mapper.evaluation.g0 import tasks as t
 from evidence_mapper.evaluation.g0.guard import G0Refusal, check_set
 from evidence_mapper.runs.guard import DevSelection
 from evidence_mapper.runs.inputs import dev_tasks
@@ -158,3 +159,29 @@ def anchor_order_cmd(set_id: SetArg) -> None:
         f"{len(out.order)} ranked, {len(out.skipped)} skipped (under {out.rule.min_sentences})"
     )
     typer.echo(f"sha256 {digest}")
+
+
+@g0_app.command("tasks")
+def tasks_cmd(
+    set_id: SetArg,
+    unit: Annotated[t.Unit, typer.Option("--unit", help="u1, u2, u3 or u4.")],
+) -> None:
+    """Write the reader task files for one unit (gitignored data/work/g0/; text stays local).
+    U2 to U4 use the committed grids file, checked against the rebuilt text first."""
+    root = data_dir()
+    s = load_set(root, set_id)
+    path = grids_path(root, s.set_id)
+    if not path.is_file():
+        raise fail(f"No grids file at {path}: run `g0 grid {s.set_id}` first")
+    grids = g.GridsFile.model_validate_json(path.read_text(encoding="utf-8"))
+    built = load_texts(root, s)
+    try:
+        paths, escaped = t.write_tasks(root, s.set_id, unit, built, grids)
+    except t.TaskFileError as err:
+        raise fail(err) from None
+    n_units = sum(len(t.unit_ids(grids.comment(b.record.comment_id), unit)) for b in built)
+    typer.echo(f"{unit}: {len(paths)} task files in {t.tasks_dir(root, s.set_id, unit)}")
+    if unit != t.Unit.u1:
+        typer.echo(f"{n_units} units, from {path.name} (sha256 {sha256_file(path)})")
+    if escaped:
+        typer.echo(f"{escaped} comments had a data tag escaped in their text")

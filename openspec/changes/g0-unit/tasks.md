@@ -43,7 +43,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   - `lead-u2.md` explains the anchor page, and that statements are optional.
 
   Verify: the lead reads the files, since they are frozen in 5.5.
-- [ ] 3.2 `g0 tasks <set-id> --unit U` writes `data/work/g0/<set-id>/tasks/<unit>/<comment-id>.md`. Each file has the instructions path, then the text in a delimited data block, with `[<unit-id>]` before each unit for U2 to U4 and plain task text for U1. Verify: run it for dev30, all four units. The file count is 30 per unit, and the unit IDs in each file equal the grid's.
+- [x] 3.2 `g0 tasks <set-id> --unit U` writes `data/work/g0/<set-id>/tasks/<unit>/<comment-id>.md`. Each file has the instructions path, then the text in a delimited data block, with `[<unit-id>]` before each unit for U2 to U4 and plain task text for U1. Verify: run it for dev30, all four units. The file count is 30 per unit, and the unit IDs in each file equal the grid's.
 
 ## 4. Reader import
 

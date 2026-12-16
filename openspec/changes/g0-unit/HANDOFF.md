@@ -6,7 +6,7 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
 
 **Updated 2026-12-16, in apply:**
 - **Branch:** `feat/g0-unit`. Planning is complete and approved (proposal, gate, design, tasks; specs skipped).
-- **Done (6/30):** 1.1 contamination-log entry; 1.2 architecture G0 section; 2.1 `g0` CLI group and `evaluation/g0/guard.py`; 2.2 `grid.py`; 2.3 dev30 grids committed (30 comments, 622 sentences, 168 passages; `data/manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json`, SHA-256 `a34775eb…77b0`); 2.4 anchor order committed (`data/manifests/g0/anchor.json`, SHA-256 `874ea66c…3b53`: 8 comments, 97 sentences; 11 eligible, 19 under 5 sentences; spares of 38, 180, 255 sentences).
+- **Done (8/30):** 1.1 contamination-log entry; 1.2 architecture G0 section; 2.1 `g0` CLI group and `evaluation/g0/guard.py`; 2.2 `grid.py`; 2.3 dev30 grids committed (30 comments, 622 sentences, 168 passages; `data/manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json`, SHA-256 `a34775eb…77b0`); 2.4 anchor order committed (`data/manifests/g0/anchor.json`, SHA-256 `874ea66c…3b53`: 8 comments, 97 sentences; 11 eligible, 19 under 5 sentences; spares of 38, 180, 255 sentences); 3.1 reader instructions `docs/g0/reader-u1.md` to `reader-u4.md` and `lead-u2.md`; 3.2 `g0 tasks` and `evaluation/g0/tasks.py` (dev30 task files written for all four units: 30 each, 622 sentence units for U2 and U3, 168 passage units for U4; gitignored).
 - **Added by the lead after 2.4 (before any scored run):** `gate.md` stop criterion 3 now has a time cap: no replacement may bring the anchor above 360 grid sentences. Task 6.1 and design Decision 4 enforce it in `g0 anchor --replace`.
 - **Choices made in apply:**
   - The guard lives in `guard.py` (not in design's module table).
@@ -14,7 +14,11 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
   - Set arguments are full set IDs (`EPA-HQ-OW-2023-0222.v1.dev30`).
   - `g0 grid` refuses the pilot sets (design: pilot comments for `validity --smoke` only), so smoke runs build pilot grids in memory.
   - Manifests are written once: an identical rerun is left alone, and a different one is refused.
-- **Next:** 3.1, the reader instruction files in `docs/g0/`. The lead reads them before the freeze (5.5).
+  - Task files wrap the text in `<comment_data id="<comment-id>">` blocks, the model client's data tag, escaped the same way (SP-02). U2 to U4 show each segment's header line, then one `[<unit-id>] text` line per unit, whitespace collapsed. `g0 tasks` refuses unless the rebuilt text and grid equal the committed grids file.
+  - U1 readers write the existing `LabelsFile` (`annotate/review.py`): full pass 1 regions and fields by Label Studio control name, spans as exact quotes, `nth` counted from 0.
+  - U2 to U4 output JSON as given in `docs/g0/reader-u2.md` to `reader-u4.md`: `{set_id, unit, comments: [{comment_id, units | labels}]}`. Task 4.1's schemas follow it.
+  - U3 and U4 labels follow U2's assignment rules (the sentence stating the assertion; restatements once, at the fuller mention), so a U3 label equals "holds a U2 proposition of that kind", which is what gate.md's anchor projection assumes.
+- **Next:** 4.1, the reader output schemas in `reads.py`. The lead reads `docs/g0/` before the freeze (5.5).
 - **Tooling notes:** `uv` and `openspec` are in `~/.local/bin` (add it to `PATH`). Tests are in `pipeline/tests/g0/` and use the `ann_env` fixture.
 
 *The original handoff from the explore session follows.*
