@@ -1,0 +1,92 @@
+# Handoff: g0-unit (G0, unit gate)
+
+Written 2026-12-16 at the end of the explore session that scoped G0. Read this first, then re-read the files it cites from disk. This file holds counts and IDs only, no comment text (SP-01). Delete it, or fold it into `proposal.md` and `gate.md`, before the change is archived.
+
+## Where things stand
+
+- **Branch:** `feat/g0-unit` (from `main` at 1baca2f). Nothing committed yet.
+- **Change:** `openspec/changes/g0-unit/`, schema `gate`. Only `.openspec.yaml` and this file exist.
+- **Next artifact:** `proposal.md` (ready). Run `/openspec-continue-change g0-unit`. Write **one artifact at a time**; the lead reviews each before the next (CLAUDE.md, OpenSpec rule 1).
+- **Order after that:** `gate.md`, then `design.md`, then `tasks.md` (specs are skipped, see below), then stop for review. No scored run before `gate.md` is approved.
+
+## The G0 question (decided by the lead)
+
+The roadmap's wording ("which unit do two readers agree on, and does output stay schema-valid") is replaced by:
+
+> **Which is the finest unit that readers agree on, that a person agrees with, and that the pipeline model (Qwen3 32B on Bedrock, ADR 0023) can output validly?**
+
+Why it was reworded: dev30 already shows Claude-against-Claude atomic agreement at span F1 578/694 = 0.833, above the 0.70 bar (`data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.dev30/agreement.md`). Most disagreement is in two long letters: of the 98 occurrences only reader A found, 59 are in -0313 and 22 in -0338. Spike 1 failed on the model's output, not on reader agreement: extraction recall was 114/348 = 32.8%, and 11 of 64 holdout E1 calls were schema-invalid, all in long letters (`docs/gate-report.md` §3). The unmeasured parts are agreement between a person and Claude (gate report §2, limit 3) and model validity per unit.
+
+## Decisions (all confirmed by the lead in the explore session)
+
+1. **Candidate units, finest to coarsest:**
+   - **U1 atomic:** AM-01 and rubric v1.1 as they stand. The reader draws spans.
+   - **U2 sentence-anchored atomic:** boundaries are fixed sentences from the existing splitter (`sentences()` in `pipeline/src/evidence_mapper/extraction/baseline.py`). For each sentence the reader lists 0 to n propositions, each with a kind (claim or recommendation, SiLab §4.4) and a normalized statement. No span drawing. Keeps §4.4 and AM-01 semantics; would change rubric §2.4 (spans) and AM-02 (matching).
+   - **U3 sentence:** one label per sentence (none, claim, recommendation, both). Breaks AM-01 (for example rubric A3, A5, A7).
+   - **U4 passage:** paragraph or section; contains a claim, a recommendation or neither. Can't carry equivalence or conflict, so G3 and G5 would need redesigning.
+2. **Readers:**
+   - **Claude pair:** two Claude agents on different models (Opus and Sonnet, as in ADR 0020) read every unit on every G0 comment.
+   - **Human anchor:** the lead labels **8 short dev30 comments, blind, at U2 only**. U2 is fixed in advance, not chosen after the Claude results. The lead must not see any Claude or model output for those comments before labeling.
+   - **Qwen3 32B is not a reader.** It is used only for the validity measure.
+3. **Data:** dev30 (`EPA-HQ-OW-2023-0222.v1.dev30`, 30 comments, listed in its `agreement.md`).
+   - Reuse its U1 Claude agreement and its adjudicated occurrences (362). Rerun the U1 arm if the Claude reader model versions differ from those used on 2026-12-08. **That check is still to do.**
+   - Exclude the 23 pilot comments (task10 a to d, mixed rubric versions v0.x).
+   - Keep the roughly 91 never-annotated dev clusters for the fallback re-measure and for G1.
+   - **Known bias:** the E1 prompt was tuned on dev30, which flatters U1 validity a little. Record it as a known limit.
+4. **Metric (three axes):**
+   - **Agreement:** F1 between the two Claude readers on positive units, kinds must match. Each unit is scored on its own grid: AM-02 matching for U1, segment identity for U2 to U4.
+     - Report it minus a shuffle baseline (one reader's labels permuted within each comment), plus κ for U3 and U4.
+     - Use comment-clustered bootstrap intervals, as in spec 009.
+     - Report long letters (DS-03) separately as a breakdown, but the bar uses all 30 comments.
+   - **Resolution lost:** no new reading. Project dev30's adjudicated atomic occurrences onto each grid and report:
+     - the share of positive units holding 2 or more occurrences;
+     - the share mixing a claim with a recommendation;
+     - the share of occurrences crossing a unit boundary.
+   - **Validity:** schema-valid Qwen3 32B calls ÷ all calls, per unit.
+5. **Thresholds (accepted by the lead; they go in `gate.md`):**
+   - **Agreement:** the lower bound of the comment-clustered 95% interval is at least **0.70**, on all 30 dev30 comments, long letters included. The lead accepted the strict version knowingly: U1's lower bound may fall below 0.70 because of the long letters.
+   - **Validity:** at least **99%** of calls schema-valid, all runs pooled.
+   - **Anchor gap:** the lead's F1 against Claude must be at least the Claude-against-Claude F1 minus **0.10**.
+     - Both are point estimates on the same 8 comments, averaged over the two Claude readers.
+     - Report them with their counts. No interval: 8 comments is too few.
+6. **Decision rule:** choose the finest unit, in the order U1 < U2 < U3 < U4, that clears all three bars.
+7. **Fallback (accepted by the lead):**
+   - **Validity fails but agreement passes:** one build fix to the output (smaller calls, constrained output, or new output limits), then re-measure validity once. If it fails again, that unit is out.
+   - **Agreement fails for U1, U2 and U3:** one rubric revision based on the dev disagreements, re-measured on 10 of the fresh dev clusters. If it still fails, pick U4 and narrow the product to an issue-tagged passage map with no propositions. That needs an ADR amending AM-01, and G3 and G5 are rewritten.
+   - **Anchor gap fails:** STOP. Claude-made references can't be G1's gold. The other way forward is for the lead to label G1's reference themselves, priced first, as a new proposal, not inside G0.
+8. **Holdout (`EPA-HQ-OW-2023-0222.v1.split1`, 217 holdout clusters):**
+   - **Orders 1 to 20 are retired as a holdout.** They were scored once, and their aggregate diagnostics shaped iteration 2 (ADR 0028, gate report §9). They stay a regression set, always reported separately and never gate-counting.
+   - **Orders 21 to 30 are retired.** Claude Code drafted them and they were withdrawn unreviewed.
+   - **Orders 31 to 100 and the 117 unmarked clusters (187 in all) remain a valid holdout.**
+   - **G0 itself never touches the holdout.**
+   - **A `docs/contamination-log.md` entry records the retirement and its reason.** This becomes a task in this change.
+
+## Proposed but not yet confirmed (ask the lead)
+
+- **`skip_specs: true`** in `.openspec.yaml`. G0 only measures. Set it when writing `gate.md` if the lead agrees.
+- **Bedrock budget of $5** for validity runs.
+  - Basis: E1 over dev30 cost $0.0957 measured (353,467 input and 71,145 output tokens; `data/manifests/runs/run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1.json`).
+  - **Assumption:** per-sentence calls resend 2 to 3 times the context; 4 units × 3 runs.
+  - Point out the cost before running (CLAUDE.md AWS rules).
+- **Claude reader cost:** roughly 3 to 4 million input tokens (an estimate) for 2 readers × 3 new units (× 4 if U1 is rerun). It has no dollar figure yet. Price it with current rates if the readers run on the API.
+- **Lead time:** about 2 to 2.5 h in total:
+  - the anchor, 45 to 60 min (assumption: 5 to 10 seconds per sentence);
+  - reviewing the artifacts, about 1 h;
+  - reading the results, about 15 min.
+- **`docs/roadmap.md`:** set G0's status to "in progress" in the commit with the proposal.
+
+## Flags for later gates (not G0's to decide; mention in the proposal's consequences)
+
+- G1 and G6 each plan a holdout check. Split the 187 remaining clusters into slices, one per gate, before G1, so repeated looks don't wear the holdout down.
+- The docket has 3 conflict labels in 258 pairs (gate report Appendix A). G5 can't be tested on this holdout whatever G0 decides.
+- If G0 picks anything other than U1, the roadmap's "Unit implementation" item needs an ADR. U3 and U4 amend AM-01. U2 amends AM-02 and the rubric's span rule (§2.4).
+
+## What to cite in the proposal
+
+- **Register:** AM-01, AM-02, AM-03, AM-06, D-04, D-07, MI-04, SP-01, SP-02, DS-03.
+- **ADRs:** 0010 (pair labels, unchanged), 0012 (Claude permitted), 0018, 0019, 0020 (Claude readers), 0023 (Qwen3 32B), 0025 (holdout stopped at 20), 0028 (NARROW), 0029 (per-stage gates).
+- **Baseline:** SiLab §4.4 (claims versus recommendations), §7.5 (atomicity, agreement).
+
+## Files to read before writing
+
+`docs/roadmap.md`, `docs/decisions/0028-spike-1-decision-narrow.md`, `docs/decisions/0029-adopt-openspec-and-per-stage-gates.md`, `docs/gate-report.md` (§2, §3, §9), `docs/annotation-rubric.md` (§1 to §2.5, §5), `docs/Regulatory_Evidence_Mapper_SiLab_Spec.md` §4.4 and §7.5, `data/manifests/annotation/EPA-HQ-OW-2023-0222.v1.dev30/agreement.md`, `openspec/config.yaml`.

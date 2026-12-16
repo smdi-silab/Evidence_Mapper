@@ -7,7 +7,7 @@
 ## Now
 | Item | Kind | Change | Depends on | Status |
 |---|---|---|---|---|
-| G0 Unit: which unit (atomic, sentence, passage) do two readers agree on, and does output stay schema-valid? | gate | g0-unit | Spike 1 decision (ADR 0028): Done | not started |
+| G0 Unit: the finest unit (atomic, sentence-anchored atomic, sentence, passage) that readers agree on, that a person agrees with, and that Qwen3 32B outputs validly | gate | g0-unit | Spike 1 decision (ADR 0028): Done | in progress |
 
 ## Next
 | Item | Kind | Depends on | Note |
