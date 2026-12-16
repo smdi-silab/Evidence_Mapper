@@ -23,10 +23,17 @@ Regulatory Evidence Mapper is an AI-assisted accelerator being built on spec for
 ## Repo layout
 ```
 CLAUDE.md            this file
-specs/               one folder per feature: spec.md, plan.md, tasks.md
-  _templates/        templates for new specs
-  Regulatory_Evidence_Mapper_SiLab_Spec.md   project baseline (not a numbered spec)
+openspec/            OpenSpec (ADR 0029)
+  config.yaml        default schema (gate), project context, rules, archive guidance
+  schemas/gate/      the gate schema and its templates
+  specs/             capability specs: how the system behaves now (created by the first change that touches each)
+  changes/           changes in flight, one folder each
+    archive/         finished changes; specs 001 to 008 in the pre-OpenSpec spec/plan/tasks format
+specs/009-gate-scoring/   last pre-OpenSpec spec; moves to the archive after its T12 decision
+.agents/skills/      OpenSpec skills for Claude Code (.claude/skills/ links to them); refresh with `openspec update`
+scripts/             repo checks (check_gate_archive.py)
 docs/
+  Regulatory_Evidence_Mapper_SiLab_Spec.md   project baseline ("SiLab §n")
   architecture.md    current system architecture (keep up to date)
   decision-register.md  living register of spike decisions and their status
   decisions/         Architecture Decision Records (ADRs)
@@ -38,15 +45,26 @@ backend/             after the gate: FastAPI app, Alembic migrations, backend te
 frontend/            after the gate: React app and frontend tests
 ```
 
-## How we work: spec-driven development
-1. **No code without a spec** (except exploratory spikes in `spikes/`; see [Testing policy](#testing-policy)). Every feature lives in `specs/NNN-short-name/` with `spec.md`, `plan.md`, and `tasks.md`, created from `specs/_templates/`.
-2. **Read before you write.** Before changing code, read the relevant `spec.md` and `plan.md`. If a request isn't covered by a spec, say so and offer to draft or update the spec first.
-3. **`spec.md` is the what and why, and the human owns it.** Do not change requirements or acceptance criteria without asking. Propose changes instead.
-4. **`plan.md` is the how.** Draft it from the spec, then stop and wait for approval before implementing.
-5. **`tasks.md` is the checklist.** Work through tasks in order, one at a time. Mark each `[x]` when done. Commit after each task or small logical group.
-6. **If reality disagrees with the docs, stop.** When implementation shows the spec or plan is wrong or incomplete, flag it and agree on a change before continuing, then update the docs.
-7. **Record significant decisions** as ADRs in `docs/decisions/` (copy `_template.md`, next number). If the decision comes from the register, update the register's status and "Captured in" column in the same change.
-8. **Test the acceptance criteria.** See [Testing policy](#testing-policy).
+## How we work: OpenSpec
+We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.1 (ADR 0029). A change lives in `openspec/changes/<name>/`. Capability specs in `openspec/specs/` describe how the system behaves now. Project context and rules are in `openspec/config.yaml`. In Claude Code the workflow steps are skills: `/openspec-explore`, `/openspec-new-change`, `/openspec-continue-change`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-verify-change`, `/openspec-update-change`, `/openspec-sync-specs` and `/openspec-archive-change`.
+
+**Flow:** explore → new change → proposal → (gate) → specs → design → tasks → review → apply → results → archive.
+
+**Schemas:** gates use the default `gate` schema (proposal → gate → specs → design → tasks → results). Non-gate changes (tooling, docs, imports, training code) are created with `--schema spec-driven` (proposal → specs → design → tasks).
+
+1. **No code without a change** (except exploratory spikes in `spikes/`; see [Testing policy](#testing-policy)). Use `/openspec-explore` while the question is still open; it writes no artifacts. Then `/openspec-new-change` (or `openspec new change <name>`), and `/openspec-continue-change` to write **one artifact at a time**, so the lead reviews each before the next. Use `/openspec-propose`, which writes them all at once, only when the lead asks.
+2. **Read before you write.** Before changing code, read the change's artifacts and the capability specs it touches (`openspec show <name>`). If a request isn't covered by a change, say so and offer to start one or update one.
+3. **The proposal and the specs are the what and why, and the lead owns them.** Do not change requirements, scenarios, thresholds or acceptance criteria without asking. Propose changes instead. The proposal cites the register IDs and ADRs it depends on.
+4. **`gate.md` is written before any scored run** (gate changes). Its thresholds, stop criteria and fallback are the lead's to set. After the first scored run they change only through a new ADR. A gate that only measures sets `skip_specs: true` in its `.openspec.yaml` instead of inventing a requirement.
+5. **`design.md` is the how and `tasks.md` is the checklist.** Draft them, then stop for review: the lead reads the change, and `openspec status --change <name>` and `openspec validate <name> --strict` pass. Implement only after approval.
+6. **Apply** (`/openspec-apply-change`): work through `tasks.md` in order, one task at a time. Mark each `[x]` when done. Commit after each task or small logical group.
+7. **If reality disagrees with the docs, stop.** When implementation shows an artifact is wrong or incomplete, flag it and agree on a change before continuing, then update the artifacts (`/openspec-update-change`).
+8. **`results.md` comes after the runs** (gate changes): run IDs, manifest hashes, cost, measured counts with numerators and denominators, a verdict per metric (experiment design §8.2), and the gate decision. Never holdout text.
+9. **Verify, then archive** (`/openspec-verify-change`, `/openspec-archive-change`). Archiving merges the change's delta specs into `openspec/specs/`. A gate change is archived only when `results.md` has a gate decision; CI enforces this with `scripts/check_gate_archive.py`.
+10. **Record significant decisions** as ADRs in `docs/decisions/` (copy `_template.md`, next number). If the decision comes from the register, update the register's status and "Captured in" column in the same change.
+11. **Test the acceptance criteria** (each requirement's scenarios). See [Testing policy](#testing-policy).
+
+Specs 001 to 008 are archived in `openspec/changes/archive/` in their old spec/plan/tasks format. Their history is kept, and they are read, never edited.
 
 ## Testing policy
 **Spikes** are exploratory code written to answer one specific question.
@@ -102,6 +120,8 @@ frontend/            after the gate: React app and frontend tests
 - **After the gate:** FastAPI routers grouped by domain under `backend/app/api/`, with API routes versioned under `/api/v1`. Database schema changes go only through Alembic migrations, never by hand. Frontend API calls go in a dedicated client module, not scattered through components.
 
 ## Commands
+- OpenSpec (standalone binary in `~/.local/bin`, no Node needed; install with `curl -fsSL https://openspec.dev/cli/install.sh | sh`, or `npm install -g @fission-ai/openspec` with Node 22.20.0 or later): `openspec new change <name>` (gate) or `openspec new change <name> --schema spec-driven` (build), `openspec status --change <name>`, `openspec instructions <artifact> --change <name>`, `openspec show <name>`, `openspec list` (`--specs` for capabilities), `openspec validate --all --strict`, `openspec schema validate gate`, `openspec archive <name>`. `openspec update` refreshes the skills after an upgrade.
+- Gate archive check: `python3 scripts/check_gate_archive.py`
 - Pipeline setup: `cd pipeline && uv sync`
 - Pipeline tests: `cd pipeline && uv run pytest`
 - Pipeline lint: `cd pipeline && uv run ruff check .`
