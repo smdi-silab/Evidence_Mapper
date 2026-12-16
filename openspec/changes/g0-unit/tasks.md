@@ -9,7 +9,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 1. Holdout bookkeeping and docs
 
-- [ ] 1.1 Add the holdout-retirement entry to `docs/contamination-log.md`:
+- [x] 1.1 Add the holdout-retirement entry to `docs/contamination-log.md`:
   - orders 1 to 20 retired as holdout and kept as a regression set (always reported separately, never gate-counting);
   - orders 21 to 30 retired;
   - 187 clusters remain;
