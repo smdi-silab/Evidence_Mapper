@@ -74,3 +74,9 @@ Departures from the experiment design or a spec's procedure that don't involve t
 - **Also decided (plan 009, decision 3):** extraction precision excludes both exact repeat predictions (spec 007's scorer, which built the pool) and predictions matching a gold restatement span (design §6.1), with each rule alone reported as a sensitivity line.
 - **Possible effect:** wrong "yes" judgments stay, so attribution correctness and the semantic check can read too high. The judge and the evaluated system are both language models (assumption).
 - **Report:** describe these judgments as "Claude-judged; the lead reviewed the N negative judgments (Agree / Disagree / Not sure); positive judgments unreviewed".
+
+### 2026-12-16: lead's decision NARROW departs from the §8.3 rule outcome (ADR 0028)
+
+- **Rule departed from:** experiment design v1 §8.3, "agreed in advance (2026-12-01): the rules above decide the outcome". Three rows FAIL (extraction recall 114/348, source attribution 178/208, canonical equivalence precision 3/5), which gives STOP / REFRAME. §8.3's NARROW needs extraction, canonicalization, attribution and retrieval to MEET; none did.
+- **What was decided:** the lead decided NARROW after reading the gate report. The reason: the measured failure is in a stage (extraction), not in the whole idea. NARROW here means no web application and no conflict edges for now, with the work continuing as iteration 2's per-stage gates (ADR 0029, `docs/roadmap.md`). It is not §8.3's NARROW.
+- **Possible effect:** none on the measured figures. The scorecard and the report's tables are unchanged, and the report states the rule outcome and the decision side by side.

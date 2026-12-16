@@ -1,6 +1,6 @@
 # Spec 009: Gate scoring and the go / narrow / stop report (step 9)
 
-- **Status:** Implemented (2026-12-16); the lead's decision (T12, ADR 0028) pending. Approved by the lead 2026-12-11, open questions 1 to 7 as recommended.
+- **Status:** Implemented (2026-12-16); the lead decided NARROW (T12, ADR 0028). Approved by the lead 2026-12-11, open questions 1 to 7 as recommended.
 - **Owner:** the lead
 - **Created:** 2026-12-11
 - **Branch:** feat/009-gate-scoring

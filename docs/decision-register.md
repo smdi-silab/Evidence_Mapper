@@ -19,7 +19,7 @@ Claude Code should treat only Decided entries as binding. Recommended entries be
 
 ## Decisions already made
 
-Six decisions are settled; D-05 (Bedrock access) was settled on 2026-12-02.
+Seven decisions are settled; D-05 (Bedrock access) was settled on 2026-12-02 and D-07 (the spike 1 outcome) on 2026-12-16.
 
 | ID | Decision | Rationale | Spec impact | Status | Captured in |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ Six decisions are settled; D-05 (Bedrock access) was settled on 2026-12-02.
 | D-04 | Work split: Claude (chat) produces design artifacts and analyzes results; Claude Code builds the repo, acquires data and runs models. **Step 9 exception (2026-12-11, lead; ADR 0027):** Claude Code drafts the gate report, because it needs holdout text that Claude (chat) may not see; the lead may give the committed report to Claude (chat) for an independent reading. | The chat sandbox cannot reach api.regulations.gov or Bedrock. | None. | Decided | CLAUDE.md (spike guardrails); ADR 0027 (step 9) |
 | D-05 | Bedrock account access for development. | Access request pending. | Gates any Bedrock run; see MI-04 for interim work. **Granted (2026-12-02):** the lead confirmed access; AWS profile `silab`, region us-east-1. A read-only `aws bedrock list-foundation-models` lists on-demand open-weight families including gpt-oss (20B, 120B), Llama 3 (8B, 70B), Qwen3 (32B, Next 80B), Mistral, Gemma 3 and others. A first model invocation has not been run yet. | Decided | architecture.md |
 | D-06 | Dockets are ingested through source adapters: local import of manually downloaded files first, the Regulations.gov API as one source among several, agency ETL or data-lake feeds after the gate. One shared freeze step; downstream stages read only frozen data. (Decided 2026-12-01.) | An agency deployment would likely receive comments through its own feeds, not the public API; the lead can download spike dockets directly. | None to semantics. §7.4's fetch step may use a manual download; DS-01 still governs docket choice. | Decided | ADR 0014; architecture.md |
+| D-07 | Spike 1 outcome: **NARROW** (lead, 2026-12-16). No web application and no conflict edges for now; the work continues as iteration 2's per-stage gates in `docs/roadmap.md`, starting with G0. The product scope is decided from G6. | The measured failure is in a stage, not the whole idea: extraction recall FAILS (114/348 = 32.8%) and every later stage inherits it. This departs from the experiment design §8.3 rule outcome, STOP / REFRAME (three rows FAIL). | §7.10 decision recorded; §8 (web app) not started. | Decided | ADR 0028; `docs/gate-report.md`; `docs/roadmap.md` |
 
 ## Data acquisition and sampling
 
