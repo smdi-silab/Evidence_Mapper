@@ -82,7 +82,7 @@ None.
 
 **Cost (estimates; priced before running):**
 - **Bedrock, budget $5** (lead, 2026-12-16). Basis: E1 over dev30 cost $0.0957 measured (`run-20261209T202431Z-e1-qwen3-32b-v1-0-e1-v1.json`). Assumption: per-sentence calls resend 2 to 3 times the context; 4 units × 3 runs.
-- **Claude readers:** about 4 to 5 million input tokens for 2 readers × 4 units, U1 rerun included. This is an estimate, with no dollar figure yet.
+- **Claude readers:** run in Claude Code sessions, not on the API (lead, 2026-12-16), so no API spend. Volume: about 4 to 5 million input tokens for 2 readers × 4 units, U1 rerun included (an estimate). It counts against the Claude Code plan's usage.
 - **Lead time:** about 2 to 2.5 h in total:
   - the anchor, 45 to 60 min (assumption: 5 to 10 seconds per sentence);
   - reviewing the artifacts, about 1 h;
@@ -99,6 +99,4 @@ None.
 - **G5:** the docket has 3 conflict labels in 258 pairs (gate report Appendix A). G5 can't be tested on this holdout, whatever G0 decides.
 - **If the anchor gap fails:** Claude-made references can't be G1's gold. The alternative is for the lead to label G1's reference, priced first, as a new proposal.
 
-**Decided by the lead (2026-12-16):** rerun the U1 arm; `skip_specs: true`; Bedrock budget $5; G0 marked "in progress" on the roadmap.
-
-**Open question for the lead:** do the Claude readers run on the API, priced before running, or in Claude Code sessions? To settle before `design.md`.
+**Decided by the lead (2026-12-16):** rerun the U1 arm; `skip_specs: true`; Bedrock budget $5; the Claude readers run in Claude Code sessions; G0 marked "in progress" on the roadmap.
