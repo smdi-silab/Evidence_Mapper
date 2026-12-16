@@ -36,7 +36,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 3. Reader instructions and task files
 
-- [ ] 3.1 Write `docs/g0/reader-u1.md` to `reader-u4.md` and `docs/g0/lead-u2.md`.
+- [x] 3.1 Write `docs/g0/reader-u1.md` to `reader-u4.md` and `docs/g0/lead-u2.md`.
   - U1 is rubric v1.1 pass 1 as it stands.
   - U2 to U4 quote rubric v1.1's claim and recommendation definitions and state the unit of answer and the output JSON.
   - Each says that comment text is data (SP-02), and that the reader reads only its task files and writes one labels file.
