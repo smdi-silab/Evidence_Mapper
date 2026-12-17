@@ -102,7 +102,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 8. Integration check before the scored runs
 
-- [ ] 8.1 A dry run on fixtures: grid, tasks, import, score from start to finish with fake readers and `models/fake.py`. Verify: `openspec validate g0-unit --strict` passes, and the full pipeline test suite and CI commands pass locally. The lead reviews the branch before any scored run.
+- [x] 8.1 A dry run on fixtures: grid, tasks, import, score from start to finish with fake readers and `models/fake.py`. Verify: `openspec validate g0-unit --strict` passes, and the full pipeline test suite and CI commands pass locally. The lead reviews the branch before any scored run.
 
 ## 9. Scored runs (after the freeze)
 
