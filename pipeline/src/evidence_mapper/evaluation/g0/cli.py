@@ -11,6 +11,7 @@ import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
 
@@ -25,7 +26,13 @@ from evidence_mapper.config import Settings
 from evidence_mapper.evaluation.g0 import grid as g
 from evidence_mapper.evaluation.g0 import reads as r
 from evidence_mapper.evaluation.g0 import tasks as t
-from evidence_mapper.evaluation.g0.guard import G0Refusal, check_set
+from evidence_mapper.evaluation.g0 import validity as v
+from evidence_mapper.evaluation.g0.guard import PILOT_SETS, G0Refusal, check_set
+from evidence_mapper.models import cost as cost_mod
+from evidence_mapper.models.client import ModelAdapter
+from evidence_mapper.models.limits import LIMITS_FILE, LimitsError, load_limits
+from evidence_mapper.models.prices import PRICE_FILE, PriceError, load_prices, runs_manifest_dir
+from evidence_mapper.models.prompts import PromptError, load_prompt
 from evidence_mapper.runs.guard import DevSelection
 from evidence_mapper.runs.inputs import dev_tasks
 from evidence_mapper.split.lookup import SplitIndex
@@ -336,3 +343,188 @@ def _write_atomic(path: Path, body: str) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(body, encoding="utf-8")
     os.replace(tmp, path)
+
+
+# --- validity runs (task 5.2, 5.3) ---
+
+PILOT_NAME = "pilot"  # `<freeze-id>.pilot`: the four pilot sets together, smoke runs only
+
+
+def frozen_path(root: Path) -> Path:
+    return g0_dir(root) / "frozen.json"
+
+
+def _adapter(settings: Settings) -> ModelAdapter:
+    """The Bedrock adapter, refused before any call when no AWS credentials resolve. Tests
+    replace this function."""
+    from evidence_mapper.runs.cli import CredentialsRefusal, _model_adapter
+
+    try:
+        return _model_adapter(settings)
+    except CredentialsRefusal as err:
+        raise fail(err, REFUSED) from None
+
+
+def check_frozen(root: Path) -> None:
+    """Scored commands run only after the freeze (task 5.5)."""
+    if not frozen_path(root).is_file():
+        raise fail(
+            f"Refused: no G0 freeze at {frozen_path(root)}; scored runs come after `g0 freeze` "
+            "(smoke runs and --estimate-only don't need it)",
+            REFUSED,
+        )
+
+
+def validity_inputs(root: Path, set_id: str, unit: t.Unit, smoke: bool) -> v.RunInputs:
+    """Guard, texts and grids for a validity run. Smoke runs take `<freeze-id>.pilot` (the
+    23 pilot comments, grids built in memory); scored runs take a set with a committed grids
+    file, checked against the rebuilt texts."""
+    from evidence_mapper.runs.design import DesignRefusal, check_design
+
+    freeze_id, _, name = set_id.rpartition(".")
+    if smoke != (name == PILOT_NAME):
+        raise fail(
+            f"Refused: smoke runs take {freeze_id}.{PILOT_NAME} (the pilot comments), and only "
+            "smoke runs do",
+            REFUSED,
+        )
+    if smoke:
+        sets = [load_set(root, f"{freeze_id}.{n}", smoke=True) for n in PILOT_SETS]
+        ids = list(dict.fromkeys(c for s in sets for c in s.comment_ids))
+        s = G0Set(sets[0].set_id, sets[0].index, ids)
+        set_ids = tuple(x.set_id for x in sets)
+    else:
+        s = load_set(root, set_id)
+        set_ids = (s.set_id,)
+    try:
+        freeze = load_freeze(root, s.index.manifest.freeze_id)
+        selection = DevSelection(s.index.split_id, set_ids, tuple(s.comment_ids))
+        tasks = dev_tasks(root, freeze, s.index, selection)
+        design = check_design()
+        issues = issue_list_for(root, load_task_manifest(root, s.set_id))
+    except (AnnotateError, SplitInputError) as err:
+        raise fail(err) from None
+    except DesignRefusal as err:
+        raise fail(err, REFUSED) from None
+    grids_sha: str | None = None
+    if smoke or unit == t.Unit.u1:
+        grids = {b.record.comment_id: g.comment_grid(b) for b in tasks}
+    else:
+        path = grids_path(root, s.set_id)
+        if not path.is_file():
+            raise fail(f"No grids file at {path}: run `g0 grid {s.set_id}` first")
+        gf = g.GridsFile.model_validate_json(path.read_text(encoding="utf-8"))
+        problems = t.check_grids(tasks, gf)
+        if problems:
+            raise fail("Refused:\n  " + "\n  ".join(problems))
+        grids = {c.comment_id: c for c in gf.comments}
+        grids_sha = sha256_file(path)
+    return v.RunInputs(
+        data_dir=root,
+        freeze=freeze,
+        index=s.index,
+        set_ids=set_ids,
+        tasks=tasks,
+        grids=grids,
+        grids_sha256=grids_sha,
+        rubric=rubric_info(),
+        issues=issues,
+        design=design,
+    )
+
+
+@g0_app.command("validity")
+def validity_cmd(
+    set_id: Annotated[
+        str,
+        typer.Argument(
+            help="dev30's set ID for scored runs; <freeze-id>.pilot for smoke runs (--smoke)."
+        ),
+    ],
+    unit: Annotated[t.Unit, typer.Option("--unit", help="u1, u2, u3 or u4.")],
+    run: Annotated[
+        int | None, typer.Option("--run", min=1, max=v.RUNS, help="Scored run number, 1 to 3.")
+    ] = None,
+    smoke: Annotated[
+        bool, typer.Option("--smoke", help="Smoke-test a U2 to U4 prompt on the pilot comments.")
+    ] = False,
+    budget_usd: Annotated[
+        Decimal | None,
+        typer.Option("--budget-usd", help="Approved budget for this run (no default)."),
+    ] = None,
+    estimate_only: Annotated[
+        bool, typer.Option("--estimate-only", help="Run every check and print the estimate only.")
+    ] = False,
+) -> None:
+    """Qwen3 32B validity for one unit (gate.md V). Calls Bedrock unless --estimate-only.
+
+    Prints the estimate first; refuses over --budget-usd, over what is left of G0's $5 or
+    1,200 attempts, a repeated scored run, and scored runs before the freeze. Output stays in
+    data/work/runs/; the terminal shows IDs, counts, tokens and cost."""
+    root = data_dir()
+    if smoke and unit == t.Unit.u1:
+        raise fail("Refused: U1 has no smoke run (E1 is frozen as it is)", REFUSED)
+    inputs = validity_inputs(root, set_id, unit, smoke)
+    try:
+        prompt = load_prompt(v.PROMPTS[unit])
+        prices = load_prices(runs_manifest_dir(root) / PRICE_FILE)
+        cap = load_limits(runs_manifest_dir(root) / LIMITS_FILE).cap(v.CAP_STAGE, v.MODEL_ID)
+    except (PromptError, PriceError, LimitsError) as err:
+        raise fail(err) from None
+    planned = v.plan_calls(unit, inputs.tasks, inputs.grids, prompt, cap)
+    est = cost_mod.estimate({v.MODEL_ID: planned}, prices, v.assumptions(unit))
+    led = v.ledger(root)
+    kind = "smoke (not scored)" if smoke else f"scored, run {run or '?'} of {v.RUNS}"
+    typer.echo(
+        f"{unit} {kind}: {len(inputs.tasks)} comments, prompt {prompt.prompt_id} "
+        f"({prompt.sha256[:12]}), max output tokens {cap}"
+    )
+    typer.echo(cost_mod.format_estimate(est))
+    typer.echo(f"worst case: {v.worst_case_attempts(planned)} attempts (every call retried twice)")
+    if not smoke:
+        typer.echo(f"{v.RUNS} runs: {v.RUNS * len(planned)} calls, est ${v.RUNS * est.total_usd}")
+    typer.echo(
+        f"G0 so far: ${cost_mod.usd(led.spent_usd)} of ${v.BUDGET_USD}, "
+        f"{led.attempts} of {v.ATTEMPT_CEILING} attempts, {len(led.runs)} runs"
+    )
+    if estimate_only:
+        typer.echo("estimate only: no call was made")
+        return
+    if not smoke:
+        check_frozen(root)
+        if run is None:
+            raise fail("A scored run needs --run (1 to 3)")
+    if budget_usd is None:
+        raise fail(
+            "Refused: a run needs --budget-usd (approved by the lead); no call was made", REFUSED
+        )
+    try:
+        if not smoke:
+            assert run is not None
+            v.check_not_run(root, inputs.set_ids[0], unit, run)
+        v.check_ceilings(root, est.total_usd, budget_usd)
+    except v.ValidityRefusal as err:
+        raise fail(f"Refused: {err}", REFUSED) from None
+    adapter = _adapter(Settings())
+    from evidence_mapper.split.manifest import git_info
+
+    result = v.run_validity(
+        inputs=inputs,
+        unit=unit,
+        run=None if smoke else run,
+        adapter=adapter,
+        prompt=prompt,
+        cap=cap,
+        prices=prices,
+        spend=v.g0_spend(root, budget_usd, prices),
+        estimated_usd=est.total_usd,
+        git=git_info(),
+    )
+    tl = result.tally
+    typer.echo(
+        f"{result.run_id}: calls {tl.made}/{tl.planned} made, valid {tl.valid}/{tl.denominator}, "
+        f"infrastructure errors {tl.infrastructure_errors}, invalid {tl.invalid_by or 0}, "
+        f"cost ${result.measured_usd}"
+    )
+    if not tl.complete:
+        typer.echo("INCOMPLETE: see the manifest's notes")

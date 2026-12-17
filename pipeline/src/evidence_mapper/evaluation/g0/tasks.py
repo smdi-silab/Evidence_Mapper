@@ -48,7 +48,7 @@ def tasks_dir(data_dir: Path, set_id: str, unit: Unit) -> Path:
     return data_dir / "work" / "g0" / set_id / "tasks" / str(unit)
 
 
-def _header(text: str, task_start: int) -> str:
+def header_line(text: str, task_start: int) -> str:
     """The segment's header line: the line just before the page text."""
     end = task_start - 1  # the newline after the header
     line = text[text.rfind("\n", 0, end) + 1 : end]
@@ -57,7 +57,7 @@ def _header(text: str, task_start: int) -> str:
     return line
 
 
-def _one_line(piece: str) -> str:
+def one_line(piece: str) -> str:
     return " ".join(piece.split())
 
 
@@ -66,10 +66,10 @@ def unit_lines(task: BuiltTask, grid: CommentGrid, unit: Unit) -> list[str]:
     units = grid.sentences if unit in (Unit.u2, Unit.u3) else grid.passages
     lines: list[str] = []
     for i, seg in enumerate(task.record.segments):
-        lines.append(_header(task.text, seg.task_start))
+        lines.append(header_line(task.text, seg.task_start))
         for u in units:
             if u.segment == i:
-                lines.append(f"[{u.unit_id}] {_one_line(task.text[u.start : u.end])}")
+                lines.append(f"[{u.unit_id}] {one_line(task.text[u.start : u.end])}")
     return lines
 
 
