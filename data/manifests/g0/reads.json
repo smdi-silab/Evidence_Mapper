@@ -1179,6 +1179,30 @@
         "EPA-HQ-OW-2023-0222-0313"
       ],
       "supersede_reason": "lead-2026-12-17-0313-named-sections"
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "8cc930bd79de280058df99021f09e36361df51533717d54ecc4c03ff3daab9b9",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/8cc930bd79de2800.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T20:01:35+00:00",
+      "comments_in_file": 1,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0313"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 274,
+        "recommendation": 1
+      },
+      "supersedes": [
+        "EPA-HQ-OW-2023-0222-0313"
+      ],
+      "supersede_reason": "lead-2026-12-17-0313-named-sections"
     }
   ]
 }
