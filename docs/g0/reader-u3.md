@@ -31,6 +31,7 @@ Don't open any other file, directory or folder under `data/`, and don't search t
 - **claim:** it asserts, predicts, assumes or describes something about the world. This includes scientific, economic and legal assertions, and predictions.
 - **recommendation:** it urges an action by EPA or another actor about the rule. This includes support or opposition ("I support the proposed rule" = EPA should finalize the proposed rule).
 - **The test:** does the statement ask someone to do something? A claim that implies a recommendation is still only a claim. Statements about what an actor may or must do ("EPA cannot keep delaying …") are recommendations; statements about what is possible in the world are claims (§2.2, obligation or possibility).
+- **Rhetorical questions:** a question that asks for an action is a recommendation ("Why not phase the upgrades in over a decade?" = EPA should phase the upgrades in over a decade; §2.4, question frames). A question that asserts a fact is a claim ("Why would EPA ignore twenty years of river monitoring data?" asserts that EPA ignored the data; §2.2).
 
 Also follow the rubric on what not to annotate (§2.1), attitude and reporting frames, other actors and wishes, claims inside an "if", endorsing other comments, presuppositions, cover text and duplicate text (§1.1).
 

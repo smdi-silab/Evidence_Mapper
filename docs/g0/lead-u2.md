@@ -28,6 +28,7 @@ For each sentence, press **+ claim** or **+ recommendation** once for each propo
   - A **claim** asserts, predicts or describes something about the world.
   - A **recommendation** asks EPA or someone else to do something about the rule. Support and opposition count ("I support the rule" = EPA should finalize it).
   - **Test:** does it ask someone to do something? A claim that implies a request stays a claim. "EPA cannot keep delaying …" is a recommendation; "the criteria cannot be met" is a claim (§2.2).
+  - **Rhetorical questions:** one that asks for an action is a recommendation ("Why not phase the upgrades in over a decade?"; §2.4, question frames). One that asserts a fact is a claim ("Why would EPA ignore twenty years of monitoring data?"; §2.2).
 - **One proposition per independently assessable part** (§2.3). Split "X and Y" when each could be true, or adopted, on its own. Keep qualifiers, conditions, units and timeframes with what they modify. "Because X, EPA should Y" is one claim and one recommendation.
 - **Not propositions** (§2.1): greetings, thanks, who the commenter is (unless it's offered as evidence), pure feelings, neutral descriptions of the proposal or the record, text quoted without endorsing it, claims that appear only inside an "if". In "We are concerned that X", the proposition is X.
 - **Which sentence:**
