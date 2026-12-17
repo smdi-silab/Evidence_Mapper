@@ -115,7 +115,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   Verify: one labels file per (unit, reader, batch) in `data/work/g0/`.
 - [x] 9.3 Run `g0 import` for every labels file. A failing comment is re-read once by a fresh agent. If more than 2 comments fail in a unit, stop criterion 2 applies. Verify: `reads.json` shows 30 comments per unit per reader, and the commit holds counts and model IDs only.
 - [x] 9.4 **(Bedrock; the lead approves the budget first)** Run `g0 validity` for U1 to U4, 3 runs each, on dev30. Stop at $5 or 1,200 attempts. Verify: 12 run manifests are committed, and the measured total cost is reported to the lead.
-- [ ] 9.5 Run `g0 score dev30` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the unit chosen (or none) follows from them.
+- [x] 9.5 Run `g0 score dev30` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the unit chosen (or none) follows from them.
 - [ ] 9.6 **(Only if triggered)** Apply `gate.md`'s fallbacks:
   - fallback 1: one build fix, then re-measure V once;
   - fallback 2: one rubric revision, then re-measure A for U1 to U3 on 10 fresh dev clusters in split order;
