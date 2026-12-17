@@ -39,6 +39,8 @@ All in `data/manifests/runs/`. Every run completed, with no infrastructure error
 - **Anchor:** `data/manifests/g0/anchor.json` (SHA-256 `874ea66c…3b53`): 8 comments, 97 grid sentences. The lead labeled them blind on 2026-12-17: 65 propositions at U2, 10.8 minutes open, no replacements, and no Claude or model output seen first. Stop criterion 3 was not triggered.
 - **Freeze:** `data/manifests/g0/frozen.json` (SHA-256 `aae5a480…8369`, 19 files, code commit 642646b). Grids: `data/manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json` (SHA-256 `a34775eb…77b0`), with 622 sentences and 168 passages.
 - **Seeds:** bootstrap B = 10,000, seed 20261217; shuffle 1,000 permutations, seed 20261218.
+- **Batches:** 5 per unit and reader (10, 9 and 9 shorter comments, then -0313 and -0338 alone), one fresh agent each. `design.md` (Choices made in apply) has the details.
+- **Integration check before the scored runs (task 8.1):** a dry run on fixtures (`tests/g0/test_g0_dry_run.py`) went from grid to score with fake readers and `models/fake.py`. The CI commands passed locally (796 tests with the `embed` extra), and the lead reviewed the branch before any scored run.
 
 ## Measured metrics
 

@@ -134,7 +134,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   - the gate decision (GO, NARROW or STOP) and the unit chosen.
 
   No holdout text. Verify: `openspec validate g0-unit --strict` and `python3 scripts/check_gate_archive.py` pass.
-- [ ] 10.2 Fold anything still needed from `HANDOFF.md` into `results.md`, then delete it. Verify: `HANDOFF.md` is gone, and nothing in it is missing from the change's artifacts.
+- [x] 10.2 Fold anything still needed from `HANDOFF.md` into `results.md`, then delete it. Verify: `HANDOFF.md` is gone, and nothing in it is missing from the change's artifacts.
 
 ## Workflow follow-up
 

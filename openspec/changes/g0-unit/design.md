@@ -193,5 +193,76 @@ It refuses to overwrite. Scored commands recompute the hashes and refuse on any 
 
 ## Open Questions
 
+Both were settled in apply (see below).
 - **The exact format of `lead.json`:** an implementation detail of the page, with no effect on scoring.
-- **Whether `docs/architecture.md`'s G0 section lands with the first code task or at archive:** either fits the task list.
+- **Whether `docs/architecture.md`'s G0 section lands with the first code task or at archive:** it landed with task 1.2.
+
+## Choices made in apply
+
+These choices were made while building G0 (2026-12-16 and 2026-12-17) and kept in `HANDOFF.md` until archive. None changes a threshold, stop criterion or fallback in `gate.md`. Where the lead decided, the entry says so.
+
+**Commands and the guard (tasks 2.1 to 2.4):**
+- The guard lives in `evaluation/g0/guard.py`, not in one of Decision 1's modules.
+- The fallback-2 fresh set is the first 10 dev clusters in split order that aren't in dev30 or the pilot sets (task10 a to d): orders 32, 34, 36, 37, 39, 40, 41, 42, 43, 45.
+- Set arguments are full set IDs (`EPA-HQ-OW-2023-0222.v1.dev30`).
+- `g0 grid` refuses the pilot sets, so smoke runs build their grids in memory.
+- Manifests are written once: an identical rerun is left alone, and a different one is refused.
+
+**Task files and reader output (tasks 3.1 to 4.3):**
+- **Task files:**
+  - The text is wrapped in `<comment_data id="<comment-id>">` blocks, the model client's data tag, escaped the same way (SP-02).
+  - U2 to U4 show each segment's header line, then one `[<unit-id>] text` line per unit, with whitespace collapsed.
+  - `g0 tasks` refuses unless the rebuilt text and grid equal the committed grids file.
+- **U1 output:** readers write the existing `LabelsFile`. It holds pass 1 regions and fields by Label Studio control name, with spans as exact quotes and `nth` counted from 0. Offsets are refused. The annotator is `g0-u1-<reader>`, stamped with rubric v1.1 (dev30's task manifest says v1).
+- **U2 to U4 output:** readers write `{set_id, unit, comments: [{comment_id, units | labels}]}`, as `docs/g0/reader-u2.md` to `reader-u4.md` give it.
+- **U3 and U4 assignment rules follow U2's:** the label goes on the sentence stating the assertion, and a restatement counts once, at the fuller mention. So a U3 label means "holds a U2 proposition of that kind", which is what `gate.md`'s anchor projection assumes.
+- **`g0 import`:**
+  - It takes the file as `--labels <path>`.
+  - It keeps a copy at `data/work/g0/<set-id>/reads/<unit>/<reader>/<sha256[:16]>.json` and appends one entry per file to `reads.json`, which isn't write-once.
+  - The same file imported again is "Unchanged". A file holding a comment that already has a valid read for that unit and reader is refused, so only failed comments are re-read.
+  - It prints coverage per unit and reader, flags comments that failed again after a re-read (stop criterion 2), and checks the freeze.
+  - `--supersede <reason>` (5a632f2) replaces earlier reads and records the reason. It was used once, for the lead's -0313 decision (`results.md`, Deviations).
+- **SP-01 in import messages:** strings the reader chose are echoed only when they are short tokens with no spaces (`reads.safe`). These are unit-ID keys, comment IDs, U1 region keys, relation labels, field names and choice values. Validation errors give field paths and error types, never values.
+
+**Validity runs and the freeze (tasks 5.1 to 5.5):**
+- Model output uses lists, so a repeated unit ID can be detected (lead, task 5.1; Decision 5).
+- Smoke runs count toward G0's $5 and 1,200 attempts. They take `<freeze-id>.pilot`, which covers the four pilot sets.
+- A complete scored (unit, run) is refused a second time, and an incomplete one may be rerun. Scored runs need a clean tree, so each run's manifest is committed before the next.
+- Seeds: bootstrap 20261217, shuffle 20261218.
+- The lead read the three prompts before the freeze. Model output format (JSON against a line format, short IDs) is on the roadmap as technical debt, outside G0.
+
+**The anchor page (task 6.1):**
+- `g0 anchor` takes no set argument. It reads `anchor.json`, as `docs/g0/lead-u2.md` says, and checks the freeze and the grids hash.
+- **Replacement:** `--replace <comment-id>` only makes the replacement, logs it in `lead.json` and exits.
+  - The next unused comment in `anchor.json`'s `order` takes the replaced comment's position.
+  - When the anchor stops (a third replacement, more than 360 sentences, or no comment left), the stop is recorded in `lead.json`, and `g0 anchor` refuses from then on.
+- **`lead.json`** holds:
+  - the current anchor;
+  - propositions per (sentence, kind), with optional statements of at most 300 characters;
+  - `done` and `seconds_open` per comment;
+  - the replacements and the stop.
+
+  It is bound to the hashes of `anchor.json` and the grids file, and is written as soon as the page is served.
+- **Time** counts while a comment is shown and the tab is visible. It is reported every 15 seconds, and each report adds at most 60 seconds.
+- The command refuses if any `data/manifests/g0/scorecard*.json` exists. `anchor.complete(lead)` is what `g0 score` checks.
+
+**Scoring (tasks 7.1 to 7.4):**
+- **Bootstrap:** one stratum, as in Decision 6 (lead, 2026-12-17).
+- **A degenerate interval** is flagged when every comment with positives has the same 2·matched/n, so the interval is [p, p]. When no comment has positives, there is no interval.
+- **Shuffle baseline:** reader B's per-unit count vectors are permuted across each comment's grid units, empty units included. The baseline is the mean pooled F1 over the permutations.
+- **Stop criterion 2 in scoring:**
+  - A (unit, reader) with more than 2 comments that failed after a re-read makes that unit's A NOT_MEASURED.
+  - With 1 or 2 such comments, A is computed on the comments both readers read validly. The 30-comment floor then makes A DIRECTIONAL.
+  - `g0 score` refuses while any comment is unread, or failed without its re-read. A comment that failed its re-read counts as settled.
+- **A stopped anchor:** `g0 score` runs, with G NOT_MEASURED for every unit (fallback 3). Otherwise it refuses until `anchor.complete`.
+- **G's floor:** every comment of the current anchor (at least 8) is read validly by both readers, with at least 30 lead positives on the unit's grid. U1's G is U2's.
+- **V** pools the unit's scored runs on the set (phase `g0`). It is NOT_MEASURED with no run, and DIRECTIONAL under 150 calls or with no complete run. Distinct failing calls come from `data/work/runs/<run-id>/g0-outputs.json`.
+- **R1 to R3** use main spans only, not restatements. The adjudicated occurrences are checked against the committed `adjudication.json` hash. Occurrences on no task segment count as `unmapped`, and those overlapping no grid unit as `unplaced`.
+- **The scorecard** records each unit's A, V and G `clears` and `finest_clearing_unit`, the decision rule applied mechanically. The GO, NARROW or STOP mapping is left to `results.md`.
+- `score.py` and `cli.py` aren't in `frozen.json`. Only the scoring parameters are, as Decision 7 lists.
+
+**Claude reads (tasks 9.2 and 9.3):**
+- **Batches:** the 28 shorter comments, in grid order, form batches 1 to 3 (10, 9 and 9 comments). -0313 and -0338 are batches 4 and 5. Batch IDs are in `data/work/g0/<set-id>/batches.json`.
+- **Agents:** one fresh agent per (unit, reader, batch), 40 in all, plus the re-reads `results.md` lists.
+- **Task message:** each task message named the instruction file, the rubric, the issue list (U1 only), the agent's task files and one output path, `data/work/g0/<set-id>/labels/<unit>/<reader>/batch<n>.json`.
+- **Audit:** every read was checked against the agent's tool calls (tool names and paths only) before import. `results.md` (Deviations) gives the rejection rule and what it caught.
