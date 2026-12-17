@@ -214,3 +214,30 @@ def test_bad_model_id_is_refused(env: AnnEnv) -> None:
     )
     assert result.exit_code == 1 and "model ID" in result.output
     assert not (env.data_dir / "manifests" / "g0" / "reads.json").exists()
+
+
+def test_supersede_replaces_a_valid_read_and_is_recorded(env: AnnEnv) -> None:
+    """The lead's re-read: --supersede lets a file replace comments that already have a valid
+    read, and records which and why. Without it the import refuses."""
+    assert _import(env, "u2", _write(env, "u2-1.json", _u2(env, {}))).exit_code == 0
+    again = _u2(env, {})
+    again["comments"] = again["comments"][1:]  # the long comment only
+    path = _write(env, "u2-2.json", again)
+    assert _import(env, "u2", path).exit_code == 1
+    result = runner.invoke(
+        app,
+        [
+            "g0", "import", _sid(env), "--unit", "u2", "--reader", "a",
+            "--model-id", "claude-opus-5-5", "--labels", str(path),
+            "--supersede", "lead-reread-test",
+        ],
+    )  # fmt: skip
+    assert result.exit_code == 0, result.output
+    assert f"replaces the earlier valid read of: {env.long}" in result.output
+    imp = _reads(env).imports[-1]
+    assert imp.supersedes == [env.long] and imp.supersede_reason == "lead-reread-test"
+    from evidence_mapper.evaluation.g0.reads import Reader, coverage
+    from evidence_mapper.evaluation.g0.tasks import Unit
+
+    cov = coverage(_reads(env), _sid(env), Unit.u2, Reader.a, [env.main, env.long])
+    assert cov.valid[env.long] == imp.labels_sha256  # the latest read is the one used

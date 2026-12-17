@@ -281,6 +281,8 @@ class ReadImport(BaseModel):
     failed: list[FailedComment]
     positives: KindCounts  # over valid comments: U1 occurrences, U2 propositions,
     # U3 and U4 positive (unit, kind)
+    supersedes: list[str] = []  # comments whose earlier valid read this one replaces
+    supersede_reason: str | None = None  # a short label for the lead's decision
 
 
 class ReadsFile(BaseModel):
@@ -365,7 +367,8 @@ def coverage(
 def add_import(reads: ReadsFile, new: ReadImport) -> bool:
     """Append `new`. False (nothing changed) if the same file was already imported for the
     same set, unit and reader. Raises `ReadError` if it holds a comment that already has a
-    valid read: a comment is re-read only after it failed."""
+    valid read: a comment is re-read only after it failed, unless `new.supersedes` names it
+    (a re-read the lead decided; the latest valid read is the one scored)."""
     same = [
         i
         for i in reads.imports
@@ -375,6 +378,8 @@ def add_import(reads: ReadsFile, new: ReadImport) -> bool:
         return False
     done = {c for i in same for c in i.valid}
     again = sorted(done & ({*new.valid} | {f.comment_id for f in new.failed}))
+    if again and new.supersedes and set(again) <= set(new.supersedes):
+        again = []
     if again:
         raise ReadError(
             f"already read validly for {new.unit}/{new.reader}: {', '.join(again)} "

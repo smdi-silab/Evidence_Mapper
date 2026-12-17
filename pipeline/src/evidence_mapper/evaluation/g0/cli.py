@@ -274,6 +274,14 @@ def import_cmd(
         str, typer.Option("--model-id", help="The reader's model ID, as its session reports it.")
     ],
     labels: Annotated[Path, typer.Option("--labels", help="The reader's labels file.")],
+    supersede: Annotated[
+        str | None,
+        typer.Option(
+            "--supersede",
+            help="A short label for the lead's decision to re-read comments that already have "
+            "a valid read; the new read replaces them and the replacement is recorded.",
+        ),
+    ] = None,
 ) -> None:
     """Check one reader's labels file against its unit's schema and grid (U1: its quotes),
     record the result in data/manifests/g0/reads.json and keep a copy in data/work/g0/.
@@ -328,6 +336,13 @@ def import_cmd(
         positives=total,
     )
     reads = load_reads(root)
+    if supersede is not None:
+        if not r.SAFE_TOKEN.fullmatch(supersede):
+            raise fail("Refused: --supersede takes a short label with no spaces", REFUSED)
+        before = r.coverage(reads, s.set_id, unit, reader, s.comment_ids).valid
+        file_comments = {*new.valid, *(f.comment_id for f in new.failed)}
+        new.supersedes = sorted(c for c in file_comments if c in before)
+        new.supersede_reason = supersede
     try:
         added = r.add_import(reads, new)
     except r.ReadError as err:
@@ -346,6 +361,8 @@ def import_cmd(
         )
         for f in new.failed:
             typer.echo(f"  failed {f.comment_id}: {'; '.join(f.problems)}")
+        if new.supersedes:
+            typer.echo(f"  replaces the earlier valid read of: {', '.join(new.supersedes)}")
     cov = r.coverage(reads, s.set_id, unit, reader, s.comment_ids)
     typer.echo(
         f"{unit}/{reader} so far: {len(cov.valid)}/{len(s.comment_ids)} valid, "
