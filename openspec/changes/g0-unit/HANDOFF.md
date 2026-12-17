@@ -25,7 +25,15 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
 - **Choices made in apply (5.x):** smoke runs count toward G0's $5 and 1,200 attempts; `g0 validity` smoke runs take `<freeze-id>.pilot` (the four pilot sets); a complete scored (unit, run) is refused a second time, an incomplete one may be rerun; scored validity runs need a clean tree, so commit each run's manifest before the next; `g0 import` checks the freeze; seeds: bootstrap 20261217, shuffle 20261218.
 - **Bedrock:** the `silab` AWS profile was missing on 2026-12-17 and the lead restored it. Bedrock commands run outside Claude Code's sandbox (the lead approved).
 - **The freeze (5.5, 2026-12-17):** the lead read the three prompts; `data/manifests/g0/frozen.json` (SHA-256 `aae5a480…8369`, 19 files, code commit 642646b). Model output format (JSON vs a line format, short IDs) is noted as technical debt on the roadmap, out of G0.
-- **Next:** 6.1, the anchor page (`g0 anchor`). The lead labels the anchor (9.1) before any Claude read.
+- **Done 2026-12-17 (17/30):** 6.1 `anchor.py` and `g0 anchor`. Choices made in apply:
+  - `g0 anchor` takes no set argument: it reads `anchor.json` (as `docs/g0/lead-u2.md` says) and checks the freeze and the grids hash.
+  - `--replace <comment-id>` only makes the replacement, logs it in `lead.json` and exits. The next unused comment in `anchor.json`'s `order` replaces it, in the same position. When the anchor stops (a third replacement, over 360 sentences, or no comment left), the stop is recorded in `lead.json`, and `g0 anchor` refuses from then on.
+  - `lead.json` holds the current anchor, propositions per (sentence, kind) with optional statements (300 characters at most), `done`, `seconds_open` per comment, replacements and the stop. It is bound to the hashes of `anchor.json` and the grids file, and written as soon as the page is served.
+  - Time is counted while a comment is shown and the tab is visible, reported every 15 s (60 s at most per report).
+  - The command refuses if any `data/manifests/g0/scorecard*.json` exists.
+  - `anchor.complete(lead)` is what `g0 score` will check.
+  - Manual check on dev30: the page served 8 comments and 97 sentence rows on 127.0.0.1, returned 403 without the token, and sent the CSP header. The empty `lead.json` it made was deleted. The clicks are tested over HTTP, but the page's JavaScript hasn't been run in a browser yet.
+- **Next:** 7.1 to 7.4, scoring. The lead labels the anchor (9.1) before any Claude read; it can happen any time after 6.1.
 - **Tooling notes:** `uv` and `openspec` are in `~/.local/bin` (add it to `PATH`). Tests are in `pipeline/tests/g0/` and use the `ann_env` fixture.
 
 *The original handoff from the explore session follows.*

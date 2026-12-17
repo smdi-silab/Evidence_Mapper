@@ -73,7 +73,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 6. Anchor page
 
-- [ ] 6.1 `anchor.py` and `g0 anchor`, on the review-page server:
+- [x] 6.1 `anchor.py` and `g0 anchor`, on the review-page server:
   - one anchor comment at a time, with its grid sentences;
   - "+ claim" and "+ recommendation" buttons, an optional statement, and removal;
   - every click saved to `data/work/g0/anchor/lead.json`;

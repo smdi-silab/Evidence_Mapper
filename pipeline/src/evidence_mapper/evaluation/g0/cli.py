@@ -23,6 +23,7 @@ from evidence_mapper.annotate.ls_import import issue_list_for
 from evidence_mapper.annotate.review import LabelComment, labels_comment_result
 from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest, page_texts
 from evidence_mapper.config import Settings
+from evidence_mapper.evaluation.g0 import anchor as a
 from evidence_mapper.evaluation.g0 import freeze as fz
 from evidence_mapper.evaluation.g0 import grid as g
 from evidence_mapper.evaluation.g0 import reads as r
@@ -526,6 +527,133 @@ def validity_cmd(
     )
     if not tl.complete:
         typer.echo("INCOMPLETE: see the manifest's notes")
+
+
+# --- the anchor page (task 6.1) ---
+
+
+@g0_app.command("anchor")
+def anchor_cmd(
+    replace: Annotated[
+        str | None,
+        typer.Option(
+            "--replace",
+            help="An anchor comment the lead saw Claude or model output for: swap in the next "
+            "one from the anchor order, log it and exit (gate.md stop criterion 3).",
+        ),
+    ] = None,
+    port: Annotated[int, typer.Option("--port", help="Port (0: any free port).")] = 0,
+    browser: Annotated[
+        bool, typer.Option("--browser/--no-browser", help="Open the page in a browser.")
+    ] = True,
+) -> None:
+    """The lead's anchor page (U2): label the anchor comments in data/manifests/g0/anchor.json
+    on a local page. Every click is saved to data/work/g0/anchor/lead.json (gitignored).
+
+    Refuses once any G0 scorecard exists, after the anchor has stopped, and on a configuration
+    that differs from the freeze."""
+    root = data_dir()
+    apath = anchor_path(root)
+    if not apath.is_file():
+        raise fail(f"No anchor order at {apath}: run `g0 anchor-order` first")
+    af = g.AnchorFile.model_validate_json(apath.read_text(encoding="utf-8"))
+    s = load_set(root, af.set_id)
+    outside = [c for c in (r.comment_id for r in af.order) if c not in s.comment_ids]
+    if outside:
+        raise fail(f"Refused: the anchor order names comments outside {s.set_id}", REFUSED)
+    check_frozen(root, s.set_id)
+    found = a.scorecards(g0_dir(root))
+    if found:
+        raise fail(
+            f"Refused: a G0 scorecard exists ({found[0].name}); the anchor is labeled blind, "
+            "before any scoring",
+            REFUSED,
+        )
+    gpath = grids_path(root, s.set_id)
+    if not gpath.is_file():
+        raise fail(f"No grids file at {gpath}: run `g0 grid {s.set_id}` first")
+    grids_sha = sha256_file(gpath)
+    if grids_sha != af.grids_sha256:
+        raise fail(f"Refused: {apath.name} was built from a different grids file", REFUSED)
+    anchor_sha = sha256_file(apath)
+
+    def load() -> a.LeadFile:
+        return a.load_lead(root, af, anchor_sha, grids_sha)
+
+    try:
+        lead = load()
+    except a.AnchorError as err:
+        raise fail(err, REFUSED) from None
+    if replace is not None:
+        _anchor_replace(root, lead, af, replace)
+        return
+    if lead.stopped is not None:
+        raise fail(
+            f"Refused: the anchor stopped at {lead.stopped.at} ({lead.stopped.reason})", REFUSED
+        )
+    gf = g.GridsFile.model_validate_json(gpath.read_text(encoding="utf-8"))
+    built = load_texts(root, s)
+    problems = t.check_grids(built, gf)
+    if problems:
+        raise fail("Refused:\n  " + "\n  ".join(problems))
+    tasks = {b.record.comment_id: b for b in built}
+    grids = {c.comment_id: c for c in gf.comments}
+    try:
+        server = a.anchor_server(root, load, tasks, grids, port)
+    except a.AnchorError as err:
+        raise fail(err) from None
+    p = a.progress(lead)
+    typer.echo(
+        f"Anchor: {p.total} comments, {a.anchor_sentences(lead, af)} grid sentences; "
+        f"{p.done} done so far"
+    )
+    typer.echo("Anchor page (this machine only). Open this link if no browser opens:")
+    typer.echo(server.url)
+    typer.echo("Every click is saved. Press Ctrl+C here when you're done or taking a break.")
+    if browser:
+        import webbrowser
+
+        webbrowser.open(server.url)
+    try:
+        server.httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.httpd.server_close()
+    _anchor_summary(load())
+
+
+def _anchor_replace(root: Path, lead: a.LeadFile, af: g.AnchorFile, comment_id: str) -> None:
+    try:
+        rep = a.replace(lead, af, comment_id)
+    except a.AnchorStopped as err:
+        if lead.stopped is not None:
+            a.save_lead(root, lead)
+        raise fail(err, REFUSED) from None
+    except a.AnchorError as err:
+        raise fail(err, REFUSED) from None
+    a.save_lead(root, lead)
+    typer.echo(
+        f"Replaced {rep.replaced} with {rep.by} (replacement {len(lead.replacements)} of at most "
+        f"{a.MAX_REPLACEMENTS}); the anchor now holds {rep.anchor_sentences} grid sentences"
+    )
+    typer.echo(f"Logged in {a.lead_path(root)}. Run `g0 anchor` to carry on labeling.")
+
+
+def _anchor_summary(lead: a.LeadFile) -> None:
+    p = a.progress(lead)
+    typer.echo(
+        f"Anchor page stopped: {p.done} of {p.total} comments done, {p.propositions} "
+        f"propositions, {p.seconds_open / 60:.1f} min open in all"
+    )
+    for cid in lead.anchor:
+        c = lead.comments.get(cid)
+        mins = (c.seconds_open if c else 0.0) / 60
+        typer.echo(f"  {cid}: {'done' if c and c.done else 'not done'}, {mins:.1f} min")
+    if lead.replacements:
+        typer.echo(f"Replacements: {len(lead.replacements)}")
+    if a.complete(lead):
+        typer.echo("The anchor is complete.")
 
 
 @g0_app.command("freeze")
