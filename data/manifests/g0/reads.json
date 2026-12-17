@@ -1,0 +1,255 @@
+{
+  "version": "v1",
+  "imports": [
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "c12a2b277cf132dc9bdb97e3a580e313ea6e7094cf55c702d32de24167583e95",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/c12a2b277cf132dc.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:30+00:00",
+      "comments_in_file": 10,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0288",
+        "EPA-HQ-OW-2023-0222-0381",
+        "EPA-HQ-OW-2023-0222-0397",
+        "EPA-HQ-OW-2023-0222-0436",
+        "EPA-HQ-OW-2023-0222-0477",
+        "EPA-HQ-OW-2023-0222-0533",
+        "EPA-HQ-OW-2023-0222-0579",
+        "EPA-HQ-OW-2023-0222-0601",
+        "EPA-HQ-OW-2023-0222-0637",
+        "EPA-HQ-OW-2023-0222-0650"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 41,
+        "recommendation": 11
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "99ec0f275492cb498d2c98741f3f417a660634c9986d5463ceb24bf5ab30fdc4",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/99ec0f275492cb49.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:31+00:00",
+      "comments_in_file": 9,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0329",
+        "EPA-HQ-OW-2023-0222-0425",
+        "EPA-HQ-OW-2023-0222-0521",
+        "EPA-HQ-OW-2023-0222-0585",
+        "EPA-HQ-OW-2023-0222-0609",
+        "EPA-HQ-OW-2023-0222-0616",
+        "EPA-HQ-OW-2023-0222-0623",
+        "EPA-HQ-OW-2023-0222-0684",
+        "EPA-HQ-OW-2023-0222-0704"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 48,
+        "recommendation": 21
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "3c6aa43f45d1c140d7dfa5056c7c0ba6e1c54dc31bfabd77d8ac294014db7af0",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/3c6aa43f45d1c140.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:32+00:00",
+      "comments_in_file": 9,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0410",
+        "EPA-HQ-OW-2023-0222-0412",
+        "EPA-HQ-OW-2023-0222-0527",
+        "EPA-HQ-OW-2023-0222-0544",
+        "EPA-HQ-OW-2023-0222-0545",
+        "EPA-HQ-OW-2023-0222-0567",
+        "EPA-HQ-OW-2023-0222-0621",
+        "EPA-HQ-OW-2023-0222-0632",
+        "EPA-HQ-OW-2023-0222-0680"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 35,
+        "recommendation": 15
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "77320a060a82abccccec36a56c6bfd8362cb29bee5dda8aae24ff2b07e1ee0d3",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/77320a060a82abcc.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:34+00:00",
+      "comments_in_file": 1,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0313"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 264,
+        "recommendation": 1
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "a",
+      "model_id": "claude-opus-5-5",
+      "labels_sha256": "43d33d800941954d0c27568383dac0dac2f48d4bc3318a548b883aa5f62cd28d",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/a/43d33d800941954d.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:35+00:00",
+      "comments_in_file": 1,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0338"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 97,
+        "recommendation": 59
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "b",
+      "model_id": "claude-sonnet-5-5",
+      "labels_sha256": "f0a7477a9402a35f3508de8b78421e02b4c7b1054277a5678d6649f6b2c7581b",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/b/f0a7477a9402a35f.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:36+00:00",
+      "comments_in_file": 10,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0288",
+        "EPA-HQ-OW-2023-0222-0381",
+        "EPA-HQ-OW-2023-0222-0397",
+        "EPA-HQ-OW-2023-0222-0436",
+        "EPA-HQ-OW-2023-0222-0477",
+        "EPA-HQ-OW-2023-0222-0533",
+        "EPA-HQ-OW-2023-0222-0579",
+        "EPA-HQ-OW-2023-0222-0601",
+        "EPA-HQ-OW-2023-0222-0637",
+        "EPA-HQ-OW-2023-0222-0650"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 33,
+        "recommendation": 15
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "b",
+      "model_id": "claude-sonnet-5-5",
+      "labels_sha256": "386e549da0e9beebc0dfc429e77a90fdd65c46fca6a2a983dd74d2b0763e175b",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/b/386e549da0e9beeb.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:37+00:00",
+      "comments_in_file": 9,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0329",
+        "EPA-HQ-OW-2023-0222-0425",
+        "EPA-HQ-OW-2023-0222-0521",
+        "EPA-HQ-OW-2023-0222-0585",
+        "EPA-HQ-OW-2023-0222-0609",
+        "EPA-HQ-OW-2023-0222-0616",
+        "EPA-HQ-OW-2023-0222-0623",
+        "EPA-HQ-OW-2023-0222-0684",
+        "EPA-HQ-OW-2023-0222-0704"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 45,
+        "recommendation": 22
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "b",
+      "model_id": "claude-sonnet-5-5",
+      "labels_sha256": "7770b7cfbee715b5267e96e4a320ee203b3dd72a62811bc32b784a99523c2f74",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/b/7770b7cfbee715b5.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:38+00:00",
+      "comments_in_file": 9,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0410",
+        "EPA-HQ-OW-2023-0222-0412",
+        "EPA-HQ-OW-2023-0222-0527",
+        "EPA-HQ-OW-2023-0222-0544",
+        "EPA-HQ-OW-2023-0222-0545",
+        "EPA-HQ-OW-2023-0222-0567",
+        "EPA-HQ-OW-2023-0222-0621",
+        "EPA-HQ-OW-2023-0222-0632",
+        "EPA-HQ-OW-2023-0222-0680"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 30,
+        "recommendation": 15
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "b",
+      "model_id": "claude-sonnet-5-5",
+      "labels_sha256": "d8d06631b75e7b043f601140223d245deb8873fc14e176eabc7f924f6e890007",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/b/d8d06631b75e7b04.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:40+00:00",
+      "comments_in_file": 1,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0313"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 80,
+        "recommendation": 3
+      }
+    },
+    {
+      "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+      "unit": "u2",
+      "reader": "b",
+      "model_id": "claude-sonnet-5-5",
+      "labels_sha256": "2341f0484e4ec71b7603056cb1535a06a288e114f3b52f32e8a705d644f48ea3",
+      "stored": "work/g0/EPA-HQ-OW-2023-0222.v1.dev30/reads/u2/b/2341f0484e4ec71b.json",
+      "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+      "rubric_version": null,
+      "imported_at": "2026-12-17T19:05:41+00:00",
+      "comments_in_file": 1,
+      "valid": [
+        "EPA-HQ-OW-2023-0222-0338"
+      ],
+      "failed": [],
+      "positives": {
+        "claim": 83,
+        "recommendation": 45
+      }
+    }
+  ]
+}
