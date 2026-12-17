@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import g0_freeze_helper
 import pytest
 from fake_annotation import ANN_SENTINEL, AnnEnv
 from test_g0_grid_cli import _grids, _make_set, _pilots_present
@@ -23,6 +24,7 @@ def env(ann_env: AnnEnv) -> AnnEnv:
     _make_set(ann_env, "task10", ann_env.rep)
     _pilots_present(ann_env)
     assert runner.invoke(app, ["g0", "grid", f"{ann_env.freeze_id}.dev30"]).exit_code == 0
+    g0_freeze_helper.freeze(ann_env)
     return ann_env
 
 

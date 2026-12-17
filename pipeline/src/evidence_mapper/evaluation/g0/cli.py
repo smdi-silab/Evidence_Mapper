@@ -23,6 +23,7 @@ from evidence_mapper.annotate.ls_import import issue_list_for
 from evidence_mapper.annotate.review import LabelComment, labels_comment_result
 from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest, page_texts
 from evidence_mapper.config import Settings
+from evidence_mapper.evaluation.g0 import freeze as fz
 from evidence_mapper.evaluation.g0 import grid as g
 from evidence_mapper.evaluation.g0 import reads as r
 from evidence_mapper.evaluation.g0 import tasks as t
@@ -36,7 +37,7 @@ from evidence_mapper.models.prompts import PromptError, load_prompt
 from evidence_mapper.runs.guard import DevSelection
 from evidence_mapper.runs.inputs import dev_tasks
 from evidence_mapper.split.lookup import SplitIndex
-from evidence_mapper.split.manifest import split_path
+from evidence_mapper.split.manifest import git_info, split_path
 from evidence_mapper.split.text import SplitInputError, load_freeze, splits_dir
 
 REFUSED = 2
@@ -263,6 +264,7 @@ def import_cmd(
     Failing comments are listed by ID, to be re-read once by a fresh reader."""
     root = data_dir()
     s = load_set(root, set_id)
+    check_frozen(root, s.set_id)
     try:
         r.check_model_id(model_id)
         body = labels.read_text(encoding="utf-8")
@@ -350,10 +352,6 @@ def _write_atomic(path: Path, body: str) -> None:
 PILOT_NAME = "pilot"  # `<freeze-id>.pilot`: the four pilot sets together, smoke runs only
 
 
-def frozen_path(root: Path) -> Path:
-    return g0_dir(root) / "frozen.json"
-
-
 def _adapter(settings: Settings) -> ModelAdapter:
     """The Bedrock adapter, refused before any call when no AWS credentials resolve. Tests
     replace this function."""
@@ -365,14 +363,16 @@ def _adapter(settings: Settings) -> ModelAdapter:
         raise fail(err, REFUSED) from None
 
 
-def check_frozen(root: Path) -> None:
-    """Scored commands run only after the freeze (task 5.5)."""
-    if not frozen_path(root).is_file():
-        raise fail(
-            f"Refused: no G0 freeze at {frozen_path(root)}; scored runs come after `g0 freeze` "
-            "(smoke runs and --estimate-only don't need it)",
-            REFUSED,
-        )
+def check_frozen(root: Path, set_id: str, *, clean: bool = False) -> None:
+    """Scored commands run only on the frozen configuration (task 5.5); scored validity
+    runs also need a clean working tree."""
+    try:
+        version = load_task_manifest(root, set_id).issue_list_version
+        fz.check(root, set_id, version)
+        if clean:
+            fz.check_clean(git_info())
+    except (fz.FreezeError, LimitsError, AnnotateError) as err:
+        raise fail(err, REFUSED) from None
 
 
 def validity_inputs(root: Path, set_id: str, unit: t.Unit, smoke: bool) -> v.RunInputs:
@@ -491,7 +491,7 @@ def validity_cmd(
         typer.echo("estimate only: no call was made")
         return
     if not smoke:
-        check_frozen(root)
+        check_frozen(root, inputs.set_ids[0], clean=True)
         if run is None:
             raise fail("A scored run needs --run (1 to 3)")
     if budget_usd is None:
@@ -506,8 +506,6 @@ def validity_cmd(
     except v.ValidityRefusal as err:
         raise fail(f"Refused: {err}", REFUSED) from None
     adapter = _adapter(Settings())
-    from evidence_mapper.split.manifest import git_info
-
     result = v.run_validity(
         inputs=inputs,
         unit=unit,
@@ -528,3 +526,19 @@ def validity_cmd(
     )
     if not tl.complete:
         typer.echo("INCOMPLETE: see the manifest's notes")
+
+
+@g0_app.command("freeze")
+def freeze_cmd(set_id: SetArg) -> None:
+    """Write data/manifests/g0/frozen.json (once, from a clean tree): the hashes, settings and
+    scoring parameters every scored command checks. Committing it is the freeze."""
+    root = data_dir()
+    s = load_set(root, set_id)
+    try:
+        version = load_task_manifest(root, s.set_id).issue_list_version
+        frozen = fz.make_freeze(fz.current_config(root, s.set_id, version), git_info())
+        path = fz.write_freeze(root, frozen)
+    except (fz.FreezeError, LimitsError, AnnotateError) as err:
+        raise fail(err, REFUSED) from None
+    typer.echo(f"Wrote {path}: {len(frozen.config.files)} files, commit {frozen.code_commit}")
+    typer.echo(f"sha256 {sha256_file(path)}; commit it: this is the freeze")

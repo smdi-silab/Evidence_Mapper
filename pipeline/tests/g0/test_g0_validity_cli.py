@@ -4,15 +4,14 @@ in place of Bedrock. Manifests hold IDs, counts and cost only; outputs stay in d
 from __future__ import annotations
 
 import json
-import shutil
 
+import g0_freeze_helper
 import pytest
 from fake_annotation import ANN_SENTINEL, AnnEnv
 from test_g0_grid_cli import _make_set, _pilots_present
 from typer.testing import CliRunner
 
 from evidence_mapper.cli import app
-from evidence_mapper.config import REPO_ROOT
 from evidence_mapper.evaluation.g0 import cli as g0_cli
 from evidence_mapper.evaluation.g0 import validity as v
 from evidence_mapper.models.client import ModelRequest, Turn
@@ -41,10 +40,8 @@ def env(ann_env: AnnEnv, monkeypatch: pytest.MonkeyPatch) -> AnnEnv:
     _make_set(ann_env, "task10", ann_env.rep)
     _pilots_present(ann_env)
     assert runner.invoke(app, ["g0", "grid", f"{ann_env.freeze_id}.dev30"]).exit_code == 0
-    runs = ann_env.data_dir / "manifests" / "runs"
-    runs.mkdir(parents=True, exist_ok=True)
-    for name in ("prices.v1.json", "output-limits.v1.json"):
-        shutil.copy(REPO_ROOT / "data" / "manifests" / "runs" / name, runs / name)
+    g0_freeze_helper.prepare(ann_env)
+    monkeypatch.setattr(g0_cli, "git_info", lambda: g0_freeze_helper.CLEAN)
     fake = FakeAdapter(_answer)
     monkeypatch.setattr(g0_cli, "_adapter", lambda settings: fake)
     ann_env.fake = fake  # type: ignore[attr-defined]
@@ -90,7 +87,7 @@ def test_smoke_run_writes_a_manifest_without_text(env: AnnEnv) -> None:
 def test_refusals_make_no_call(env: AnnEnv) -> None:
     dev30, pilot = f"{env.freeze_id}.dev30", f"{env.freeze_id}.pilot"
     cases = [
-        ([dev30, "--unit", "u3", "--run", "1", "--budget-usd", "1"], "no G0 freeze"),
+        ([dev30, "--unit", "u3", "--run", "1", "--budget-usd", "1"], "No G0 freeze"),
         ([dev30, "--unit", "u3", "--smoke", "--budget-usd", "1"], "only smoke runs"),
         ([pilot, "--unit", "u3", "--budget-usd", "1"], "only smoke runs"),
         ([pilot, "--unit", "u1", "--smoke", "--budget-usd", "1"], "U1 has no smoke run"),
@@ -106,7 +103,7 @@ def test_refusals_make_no_call(env: AnnEnv) -> None:
 
 def test_scored_runs_after_the_freeze_once_each_and_u1_through_e1(env: AnnEnv) -> None:
     dev30 = f"{env.freeze_id}.dev30"
-    g0_cli.frozen_path(env.data_dir).write_text("{}")  # the freeze's own check is task 5.5
+    g0_freeze_helper.freeze(env)
     code, out = _g0(dev30, "--unit", "u1", "--run", "1", "--budget-usd", "1")
     assert code == 0, out
     assert all(req.prompt_id == "e1@v1" for req, _ in env.fake.calls)
