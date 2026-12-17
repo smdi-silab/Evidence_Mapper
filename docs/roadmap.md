@@ -13,6 +13,7 @@
 | Item | Kind | Depends on | Note |
 |---|---|---|---|
 | Unit implementation (sentence splitter, if G0 picks sentences) | build | G0 | Needs an ADR: changes SiLab §4.4 |
+| Technical debt, model output format: decide whether label-only outputs (G0's U3 and U4) need JSON, or a line format (`<unit-id> <label>`) parsed into the schema in code; and use short local unit IDs (`s0042`) mapped back in code instead of full comment IDs | build | G0 | Raised by the lead on 2026-12-17 in g0-unit, kept out of G0 on purpose. A line format removes JSON syntax errors only; missing, unknown or repeated IDs and truncation still need checks. U2 keeps some structure (free-text statements). Check first what caused spike 1's invalid E1 calls (error classes only). Measure validity in the format the pipeline will use; a format change after G0's freeze needs an ADR (gate.md fallback 1) |
 | G1 Extraction: E1 recall and precision on dev, then one holdout check | gate | G0, unit implementation | |
 | G2 Attribution: quoted spans verify at their locators | gate | G1 | Mostly deterministic |
 | G3 Grouping: canonicalization on gold occurrences | gate | G0 | Gold inputs; runs alongside G1 |
