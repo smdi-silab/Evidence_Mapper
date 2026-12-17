@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "G0UnitLabel": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "unit_id": {
+          "description": "A unit ID exactly as given, without the brackets",
+          "title": "Unit Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit_id",
+        "label"
+      ],
+      "title": "G0UnitLabel",
+      "type": "object"
+    },
+    "Label": {
+      "description": "A U3 or U4 unit's label (`gate.md` Definitions).",
+      "enum": [
+        "none",
+        "claim",
+        "recommendation",
+        "both"
+      ],
+      "title": "Label",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "U3 and U4: one label for every unit, in unit order.",
+  "properties": {
+    "labels": {
+      "items": {
+        "$ref": "#/$defs/G0UnitLabel"
+      },
+      "title": "Labels",
+      "type": "array"
+    }
+  },
+  "required": [
+    "labels"
+  ],
+  "title": "G0LabelsOutput",
+  "type": "object"
+}

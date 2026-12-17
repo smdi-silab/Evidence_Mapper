@@ -58,7 +58,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 5. Validity runs, smoke tests and the freeze
 
-- [ ] 5.1 Write the prompts `pipeline/prompts/g0-u2/v1`, `g0-u3/v1` and `g0-u4/v1` and their output schemas, in the format of the existing prompts. Verify: `load_prompt` loads each one, and `models schemas` (or an equivalent test) checks that each schema exports.
+- [x] 5.1 Write the prompts `pipeline/prompts/g0-u2/v1`, `g0-u3/v1` and `g0-u4/v1` and their output schemas, in the format of the existing prompts. Verify: `load_prompt` loads each one, and `models schemas` (or an equivalent test) checks that each schema exports.
 - [ ] 5.2 `validity.py`:
   - grid-aware calls (whole units, at most 6,000 characters, inside one segment);
   - the validity checker (schema, grid, completeness, truncation);

@@ -121,7 +121,8 @@ Commands, in the order they run:
 - called through `runs/e1.py`'s call path and validity rule (the same rule spike 1 used);
 - run 3 times over dev30, giving 3 × 58 = 174 calls.
 
-**U2 to U4** use new prompts `prompts/g0-u2/v1`, `g0-u3/v1` and `g0-u4/v1`, with the output schemas from Decision 3:
+**U2 to U4** use new prompts `prompts/g0-u2/v1`, `g0-u3/v1` and `g0-u4/v1`, with the output schemas from Decision 3, written as lists (`evaluation/g0/schemas.py`):
+- **Lists, not objects (lead, 2026-12-17, task 5.1):** `{"units": [{unit_id, propositions}]}` for U2 and `{"labels": [{unit_id, label}]}` for U3 and U4. A JSON parser keeps only the last of two repeated keys, so the object shape couldn't show a repeated unit ID, which `gate.md` counts as invalid. The schema checks repeats, unknown IDs and (U3, U4) missing ones against the call's unit IDs, so a failure goes through the client's existing retry policy. Reader files keep the object shape: their import already detects repeats.
 - **Calls are grid-aware:** whole grid units are packed into calls of at most 6,000 characters, inside one segment, so every unit appears in exactly one call. Each unit is shown as `[<unit-id>] text` inside the data block.
 - **Same settings as E1:** output limit, temperature, reasoning effort and retries.
 - **Valid** follows `gate.md`'s definition: schema, grid membership, U3 and U4 completeness, and not truncated.

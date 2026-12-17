@@ -36,6 +36,7 @@ from evidence_mapper.annotate.inputs import AnnotateError
 from evidence_mapper.annotate.models import Kind
 from evidence_mapper.annotate.review import LabelComment
 from evidence_mapper.evaluation.g0.grid import CommentGrid
+from evidence_mapper.evaluation.g0.schemas import Label
 from evidence_mapper.evaluation.g0.tasks import Unit, unit_ids
 
 
@@ -46,21 +47,6 @@ class ReadError(Exception):
 class Reader(StrEnum):
     a = "a"  # opus (ADR 0020)
     b = "b"  # sonnet
-
-
-class Label(StrEnum):
-    none = "none"
-    claim = "claim"
-    recommendation = "recommendation"
-    both = "both"
-
-    def kinds(self) -> set[Kind]:
-        return {
-            Label.none: set(),
-            Label.claim: {Kind.claim},
-            Label.recommendation: {Kind.recommendation},
-            Label.both: {Kind.claim, Kind.recommendation},
-        }[self]
 
 
 # --- schemas ---
