@@ -68,7 +68,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
   Verify: tests with `models/fake.py` cover a valid call, an unknown unit ID, a missing U3 label, truncation and a budget refusal. Every unit gets exactly one call.
 - [x] 5.3 `g0 validity ... --estimate-only` prints call counts and the estimated cost per unit for dev30 (3 runs) and for the pilot smoke test, and makes no call. Verify: run it. The dev30 U1 call count is 58 per run, and the total estimate is reported to the lead.
-- [ ] 5.4 **(Bedrock; the lead approves the budget first)** Smoke-test the U2 to U4 prompts once each on the 23 pilot comments (`--smoke`, not scored). Fix only format problems, and record each fix in the commit message. Verify: the smoke manifests exist, and the measured cost is reported.
+- [x] 5.4 **(Bedrock; the lead approves the budget first)** Smoke-test the U2 to U4 prompts once each on the 23 pilot comments (`--smoke`, not scored). Fix only format problems, and record each fix in the commit message. Verify: the smoke manifests exist, and the measured cost is reported.
 - [ ] 5.5 `freeze.py` and `g0 freeze` write `data/manifests/g0/frozen.json` with the hashes listed in design Decision 7, and refuse to overwrite. Scored commands refuse a changed configuration or a dirty tree. Verify: a test shows a changed prompt is refused. Run it and commit the file: **this is the freeze.**
 
 ## 6. Anchor page
