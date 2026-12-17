@@ -106,7 +106,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 9. Scored runs (after the freeze)
 
-- [ ] 9.1 **(The lead)** Label the anchor with `g0 anchor` before seeing any Claude or model output. Verify: `lead.json` covers every anchor comment, and replacements and hours are logged. If more than 2 comments are replaced, stop criterion 3 applies.
+- [x] 9.1 **(The lead)** Label the anchor with `g0 anchor` before seeing any Claude or model output. Verify: `lead.json` covers every anchor comment, and replacements and hours are logged. If more than 2 comments are replaced, stop criterion 3 applies.
 - [ ] 9.2 Claude reads:
   - for each unit U1 to U4, a fresh `opus` agent (reader A) and a fresh `sonnet` agent (reader B) per batch of about 10 comments, with -0313 and -0338 as a batch each;
   - each agent sees only its instruction file, rubric v1.1 and its task files;
