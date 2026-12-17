@@ -34,7 +34,7 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
   - `anchor.complete(lead)` is what `g0 score` will check.
   - Manual check on dev30: the page served 8 comments and 97 sentence rows on 127.0.0.1, returned 403 without the token, and sent the CSP header. The empty `lead.json` it made was deleted. The clicks are tested over HTTP, but the page's JavaScript hasn't been run in a browser yet.
 - **Done 2026-12-17 (21/30):** 7.1 to 7.4, `evaluation/g0/score.py` and `g0 score`. Choices made in apply:
-  - **Bootstrap stratum:** the 30 comments are resampled as **one** stratum of `draws()`, as `gate.md` says ("resample the 30 comments with replacement"). Design Decision 6's "each its own stratum" would give a zero-width interval; its wording should be corrected (not yet done; the lead to agree).
+  - **Bootstrap stratum:** the 30 comments are resampled as **one** stratum of `draws()`, as `gate.md` says ("resample the 30 comments with replacement"). Design Decision 6 now says so too (the lead agreed, 2026-12-17).
   - **Degenerate interval:** flagged when every comment with positives has the same 2·matched/n (the interval is then [p, p]), or when no comment has positives (no interval).
   - **Shuffle baseline:** reader B's per-unit count vectors are permuted across each comment's grid units (empty units included); the mean pooled F1 over 1,000 permutations.
   - **Stop criterion 2 in scoring:** a (unit, reader) with more than 2 comments failed after a re-read makes that unit's A NOT_MEASURED. With 1 or 2, A is computed on the comments both readers read validly, and the floor (all 30) makes it DIRECTIONAL.

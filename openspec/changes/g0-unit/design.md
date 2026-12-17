@@ -147,7 +147,7 @@ Commands, in the order they run:
   - U2 uses Σ min(count_A, count_B) per (sentence, kind).
   - U3 and U4 use the (unit, kind) intersection.
   - F1 = 2·Σmatched / Σ(n_A + n_B), pooled over the 30 comments.
-- **Interval:** `draws()` over the 30 comments, each its own stratum. B = 10,000, with a fixed seed from `frozen.json`. Each replicate recomputes the pooled ratio, and the interval is the 2.5th and 97.5th percentiles. The same draws are used for every unit, so the units are compared on the same resamples.
+- **Interval:** `draws()` over the 30 comments, all in one stratum, so the comments are resampled with replacement (`gate.md`, Interval for A). Giving each comment its own stratum would redraw every comment exactly once, so every replicate would be the same and the interval would have zero width (corrected by the lead, 2026-12-17, task 7.2). B = 10,000, with a fixed seed from `frozen.json`. Each replicate recomputes the pooled ratio, and the interval is the 2.5th and 97.5th percentiles. The same draws are used for every unit, so the units are compared on the same resamples.
 - **Shuffle baseline (U2 to U4):** reader B's unit labels are permuted within each comment, 1,000 times with a fixed seed. The mean F1 is reported, then A minus it. κ for U3 and U4 uses `cohen_kappa` over four labels.
 - **G:**
   - U2 compares the lead's (sentence, kind) counts with each reader's, by the U2 rule.
