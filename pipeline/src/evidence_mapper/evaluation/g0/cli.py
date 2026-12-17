@@ -7,6 +7,7 @@ IDs, counts, hashes and costs only (SP-01).
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,6 +21,7 @@ from pydantic import BaseModel
 
 from evidence_mapper.annotate.inputs import AnnotateError, is_holdout, rubric_info
 from evidence_mapper.annotate.ls_import import issue_list_for
+from evidence_mapper.annotate.models import Occurrence
 from evidence_mapper.annotate.review import LabelComment, labels_comment_result
 from evidence_mapper.annotate.tasks import BuiltTask, load_task_manifest, page_texts
 from evidence_mapper.config import Settings
@@ -27,6 +29,7 @@ from evidence_mapper.evaluation.g0 import anchor as a
 from evidence_mapper.evaluation.g0 import freeze as fz
 from evidence_mapper.evaluation.g0 import grid as g
 from evidence_mapper.evaluation.g0 import reads as r
+from evidence_mapper.evaluation.g0 import score as sc
 from evidence_mapper.evaluation.g0 import tasks as t
 from evidence_mapper.evaluation.g0 import validity as v
 from evidence_mapper.evaluation.g0.guard import PILOT_SETS, G0Refusal, check_set
@@ -218,9 +221,9 @@ def load_reads(root: Path) -> r.ReadsFile:
     return r.ReadsFile.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-def _u1_converter(
+def _u1_occurrences(
     root: Path, s: G0Set, reader: r.Reader
-) -> tuple[Callable[[LabelComment], r.KindCounts], str]:
+) -> tuple[Callable[[LabelComment], list[Occurrence]], str]:
     """U1: quotes located in the rebuilt task texts and run through the pass 1 import."""
     by_id = {b.record.comment_id: b for b in load_texts(root, s)}
     freeze = load_freeze(root, s.index.manifest.freeze_id)
@@ -242,8 +245,20 @@ def _u1_converter(
             issues=issues,
             quotes_only=True,
         )
+        return list(out.occurrences)
+
+    return convert, rubric
+
+
+def _u1_converter(
+    root: Path, s: G0Set, reader: r.Reader
+) -> tuple[Callable[[LabelComment], r.KindCounts], str]:
+    """U1 positives for the import: occurrences counted by kind."""
+    occurrences, rubric = _u1_occurrences(root, s, reader)
+
+    def convert(lc: LabelComment) -> r.KindCounts:
         counts = r.KindCounts()
-        for o in out.occurrences:
+        for o in occurrences(lc):
             counts.add(o.kind)
         return counts
 
@@ -670,3 +685,264 @@ def freeze_cmd(set_id: SetArg) -> None:
         raise fail(err, REFUSED) from None
     typer.echo(f"Wrote {path}: {len(frozen.config.files)} files, commit {frozen.code_commit}")
     typer.echo(f"sha256 {sha256_file(path)}; commit it: this is the freeze")
+
+
+# --- scoring (task 7.4) ---
+
+
+def scorecard_path(root: Path) -> Path:
+    return g0_dir(root) / "scorecard.json"
+
+
+@dataclass
+class _ReaderReads:
+    reads: dict[str, r.CommentRead]  # comment ID -> its valid read
+    failed_after_reread: list[str]
+    labels_sha256: list[str]
+    model_ids: list[str]
+
+
+def _reader_reads(
+    root: Path, reads: r.ReadsFile, s: G0Set, unit: t.Unit, reader: r.Reader, grids_sha: str
+) -> _ReaderReads:
+    """Every comment's valid read for one (unit, reader), from the kept labels files, each
+    checked against its recorded hash. Refuses while any comment is unread, or failed and
+    not yet re-read."""
+    cov = r.coverage(reads, s.set_id, unit, reader, s.comment_ids)
+    pending = sorted(c for c, n in cov.failing.items() if n < 2)
+    if cov.missing or pending:
+        raise fail(
+            f"Refused: {unit}/{reader} isn't fully imported: {len(cov.missing)} comments not "
+            f"read, {len(pending)} failed and awaiting their re-read",
+            REFUSED,
+        )
+    imports = {
+        i.labels_sha256: i
+        for i in reads.imports
+        if (i.set_id, i.unit, i.reader) == (s.set_id, unit, reader)
+    }
+    parsed: dict[str, r.Parsed] = {}
+    out: dict[str, r.CommentRead] = {}
+    for cid, sha in sorted(cov.valid.items()):
+        imp = imports[sha]
+        if imp.grids_sha256 is not None and imp.grids_sha256 != grids_sha:
+            raise fail(f"Refused: a {unit}/{reader} read was made on another grids file", REFUSED)
+        if sha not in parsed:
+            path = root / imp.stored
+            try:
+                body = path.read_text(encoding="utf-8")
+            except OSError:
+                raise fail(f"Refused: the kept labels file {path} is missing", REFUSED) from None
+            if hashlib.sha256(body.encode("utf-8")).hexdigest() != sha:
+                raise fail(f"Refused: {path} differs from its recorded hash", REFUSED)
+            parsed[sha] = r.parse(body, unit, s.set_id)
+        out[cid] = parsed[sha].comments[cid]
+    shas = sorted(set(cov.valid.values()))
+    return _ReaderReads(
+        reads=out,
+        failed_after_reread=cov.failed_after_reread(),
+        labels_sha256=shas,
+        model_ids=sorted({imports[x].model_id for x in shas}),
+    )
+
+
+def _validity_runs(root: Path, set_id: str, unit: t.Unit) -> tuple[list[sc.ValidityRun], dict]:
+    """The unit's scored runs on the set, from their committed manifests."""
+    runs, hashes = [], {}
+    for m in v.ledger(root).runs:
+        if (
+            m.phase != v.PHASE
+            or m.stage != f"{v.STAGE_PREFIX}{unit}"
+            or [x.id for x in m.inputs.sets] != [set_id]
+        ):
+            continue
+        invalid: set[str] | None = None
+        outputs = v.run_work_dir(root, m.run_id) / "g0-outputs.json"
+        if outputs.is_file():
+            calls = json.loads(outputs.read_text(encoding="utf-8"))["calls"]
+            invalid = {
+                c["call_id"]
+                for c in calls
+                if c["called"] and not c["valid"] and c["error"] not in v.INFRA_ERRORS
+            }
+        c = m.counts
+        runs.append(
+            sc.ValidityRun(
+                run_id=m.run_id,
+                complete=bool(c.get("complete", 0)),
+                valid=c.get("validity_numerator", 0),
+                denominator=c.get("validity_denominator", 0),
+                infrastructure_errors=c.get("infrastructure_errors", 0),
+                invalid_by={k[8:]: n for k, n in c.items() if k.startswith("invalid_")},
+                invalid_calls=invalid,
+            )
+        )
+        hashes[m.run_id] = sha256_file(runs_manifest_dir(root) / f"{m.run_id}.json")
+    return runs, hashes
+
+
+def _adjudicated(root: Path, set_id: str) -> tuple[list[Occurrence] | None, str | None]:
+    """The set's adjudicated pass 1 occurrences, checked against the committed summary's
+    hash; (None, None) if the set has none."""
+    from evidence_mapper.annotate import adjudicate as adj
+
+    path = adj.adjudicated_path(root, set_id, "occurrences")
+    if not path.is_file():
+        return None, None
+    summary = adj.summary_path(root, set_id)
+    if not summary.is_file():
+        raise fail(f"Refused: {path} has no committed summary to check it against", REFUSED)
+    want = json.loads(summary.read_text(encoding="utf-8"))["adjudicated_sha256"]
+    digest = sha256_file(path)
+    if want.get(path.name) != digest:
+        raise fail(f"Refused: {path.name} differs from the committed adjudication hash", REFUSED)
+    return adj.load_adjudicated_occurrences(root, set_id), digest
+
+
+@g0_app.command("score")
+def score_cmd(set_id: SetArg) -> None:
+    """Score G0 (gate.md): A, V and G per unit, R1 to R3, and the decision rule, into
+    data/manifests/g0/scorecard.json (written once, never overwritten; no text).
+
+    Refuses before the anchor is complete (or stopped), while any read is missing or awaits
+    its re-read, and on a configuration that differs from the freeze."""
+    from evidence_mapper.runs.e1 import LONG_LETTERS
+
+    root = data_dir()
+    s = load_set(root, set_id)
+    check_frozen(root, s.set_id)
+    frozen = fz.load_freeze(root)
+    out_path = scorecard_path(root)
+    if out_path.exists():
+        raise fail(f"Refused: {out_path} exists; the G0 scorecard is never overwritten", REFUSED)
+
+    # The anchor first: no result exists before the lead has labeled.
+    apath, gpath = anchor_path(root), grids_path(root, s.set_id)
+    af = g.AnchorFile.model_validate_json(apath.read_text(encoding="utf-8"))
+    if af.set_id != s.set_id:
+        raise fail(f"Refused: the anchor is for {af.set_id}, not {s.set_id}", REFUSED)
+    anchor_sha, grids_sha = sha256_file(apath), sha256_file(gpath)
+    lpath = a.lead_path(root)
+    if not lpath.is_file():
+        raise fail("Refused: the anchor isn't labeled yet (no lead.json); run `g0 anchor`", REFUSED)
+    try:
+        lead = a.load_lead(root, af, anchor_sha, grids_sha)
+    except a.AnchorError as err:
+        raise fail(err, REFUSED) from None
+    if not a.complete(lead) and lead.stopped is None:
+        p = a.progress(lead)
+        raise fail(
+            f"Refused: the anchor isn't complete ({p.done} of {p.total} comments done); "
+            "G0 is scored only after the lead has labeled",
+            REFUSED,
+        )
+
+    gf = g.GridsFile.model_validate_json(gpath.read_text(encoding="utf-8"))
+    grids = {c.comment_id: c for c in gf.comments}
+    reads = load_reads(root)
+    per: dict[tuple[t.Unit, r.Reader], _ReaderReads] = {
+        (u, rd): _reader_reads(root, reads, s, u, rd, grids_sha) for u in t.Unit for rd in r.Reader
+    }
+
+    # U1: occurrences from the kept quotes, and the page texts AM-02 matches on (memory only).
+    u1: dict[str, dict[str, list[Occurrence]]] = {}
+    for rd in r.Reader:
+        convert, _ = _u1_occurrences(root, s, rd)
+        u1[str(rd)] = {}
+        for cid, read in per[(t.Unit.u1, rd)].reads.items():
+            assert isinstance(read, LabelComment)
+            u1[str(rd)][cid] = convert(read)
+    freeze = load_freeze(root, s.index.manifest.freeze_id)
+    pages = {cid: page_texts(freeze, cid) for cid in s.comment_ids}
+
+    grid_reads: dict[t.Unit, dict[str, dict[str, sc.Counts]]] = {}
+    labels: dict[t.Unit, dict[str, dict[str, dict[str, sc.Label]]]] = {}
+    for u in (t.Unit.u2, t.Unit.u3, t.Unit.u4):
+        grid_reads[u], labels[u] = {}, {}
+        for rd in r.Reader:
+            got = per[(u, rd)].reads
+            grid_reads[u][str(rd)] = {c: r.positives(x, u) for c, x in got.items()}
+            if u != t.Unit.u2:
+                labels[u][str(rd)] = {
+                    c: dict(x.labels) for c, x in got.items() if isinstance(x, r.LabelledComment)
+                }
+
+    runs: dict[t.Unit, list[sc.ValidityRun]] = {}
+    run_hashes: dict[str, str] = {}
+    for u in t.Unit:
+        runs[u], h = _validity_runs(root, s.set_id, u)
+        run_hashes |= h
+    adjudicated, adj_sha = _adjudicated(root, s.set_id)
+    records = {rec.comment_id: rec for rec in load_task_manifest(root, s.set_id).tasks}
+
+    sp = frozen.config.scoring
+    inputs = sc.ScoreInputs(
+        set_id=s.set_id,
+        comments=list(s.comment_ids),
+        grids=grids,
+        grid_reads=grid_reads,
+        labels=labels,
+        u1=u1,
+        pages=pages,
+        failed_after_reread={
+            u: {str(rd): per[(u, rd)].failed_after_reread for rd in r.Reader} for u in t.Unit
+        },
+        lead_anchor=list(lead.anchor),
+        lead_propositions={
+            c: [(q.sentence, q.kind) for q in lead.labels(c).propositions] for c in lead.anchor
+        },
+        lead_stopped=lead.stopped is not None,
+        lead_minutes=a.progress(lead).seconds_open / 60,
+        replacements=len(lead.replacements),
+        runs=runs,
+        adjudicated=adjudicated,
+        records=records,
+        long_letters=list(LONG_LETTERS),
+        b=int(sp["bootstrap_b"]),
+        seed=int(sp["bootstrap_seed"]),
+        permutations=int(sp["shuffle_permutations"]),
+        shuffle_seed=int(sp["shuffle_seed"]),
+    )
+    hashes = {
+        "frozen": sha256_file(fz.frozen_path(root)),
+        "grids": grids_sha,
+        "anchor_order": anchor_sha,
+        "lead": sha256_file(lpath),
+        "reads": sha256_file(reads_path(root)),
+    }
+    if adj_sha:
+        hashes["adjudicated_occurrences"] = adj_sha
+    git = git_info()
+    card = sc.build_scorecard(
+        inputs,
+        created_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        code_commit=git.code_commit,
+        worktree_clean=git.worktree_clean,
+        inputs=hashes,
+        labels_files={f"{u}/{rd}": x.labels_sha256 for (u, rd), x in per.items()},
+        run_manifests=dict(sorted(run_hashes.items())),
+        reader_models={f"{u}/{rd}": x.model_ids for (u, rd), x in per.items()},
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("x", encoding="utf-8") as f:
+        f.write(card.model_dump_json(indent=2) + "\n")
+    typer.echo(f"Wrote {out_path} (sha256 {sha256_file(out_path)})")
+    _score_summary(card)
+
+
+def _pct(x: float | None) -> str:
+    return "n/a" if x is None else f"{x:.3f}"
+
+
+def _score_summary(card: sc.Scorecard) -> None:
+    for am, vm, gm, ur in zip(card.agreement, card.validity, card.gap, card.units, strict=True):
+        iv = am.interval
+        typer.echo(
+            f"{am.unit}: A {am.f1.x}/{am.f1.n} = {_pct(am.f1.value)} "
+            f"[{_pct(iv.low if iv else None)}, {_pct(iv.high if iv else None)}] {am.status}; "
+            f"V {vm.valid.x}/{vm.valid.n} {vm.status}; "
+            f"G {_pct(gm.gap.lead_mean if gm.gap else None)} vs "
+            f"{_pct(gm.gap.a_b.value if gm.gap else None)} {gm.status}; "
+            f"clears {'yes' if ur.clears else 'no'}"
+        )
+    typer.echo(f"Finest unit clearing A, V and G: {card.finest_clearing_unit or 'none'}")

@@ -39,6 +39,8 @@ import math
 import random
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from enum import StrEnum
 from fractions import Fraction
 
 from pydantic import BaseModel, computed_field
@@ -403,4 +405,362 @@ def resolution(
         r1_crowded=Ratio(x=sum(1 for ks in by_unit.values() if len(ks) >= 2), n=held),
         r2_mixed=Ratio(x=sum(1 for ks in by_unit.values() if len(set(ks)) == 2), n=held),
         r3_crossing=Ratio(x=crossing, n=len(occurrences)),
+    )
+
+
+# --- 7.4 the scorecard ---
+
+A_LOWER_MIN = 0.70  # gate.md Pass threshold: lower bound of the 95% interval
+V_MIN = Fraction(99, 100)  # ≥ 99% observed, all runs pooled
+A_MIN_POSITIVES = 100  # gate.md Minimum counts: Opus + Sonnet positive units
+V_MIN_CALLS = 150
+G_MIN_LEAD_POSITIVES = 30
+G_MIN_COMMENTS = 8
+STOP2_MAX_FAILED = 2  # stop criterion 2: more than 2 failed comments, after a re-read
+
+
+class Status(StrEnum):
+    measured = "MEASURED"
+    directional = "DIRECTIONAL"  # below a minimum count or floor: can't qualify a unit
+    not_measured = "NOT_MEASURED"
+
+
+class AgreementMetric(BaseModel):
+    unit: Unit
+    status: Status
+    reasons: list[str]
+    comments_in_set: int
+    comments_scored: int
+    failed_after_reread: dict[str, list[str]]  # reader -> comment IDs
+    f1: Ratio
+    matched: int
+    n_a: int
+    n_b: int
+    interval: Interval | None
+    breakdown: Breakdown
+    shuffle: Shuffle | None  # U2 to U4
+    kappa: KappaResult | None  # U3 and U4
+    per_comment: list[CommentAgreement]
+    clears: bool
+
+
+class ValidityMetric(BaseModel):
+    unit: Unit
+    status: Status
+    reasons: list[str]
+    runs: list[str]
+    complete_runs: int
+    valid: Ratio
+    infrastructure_errors: int
+    invalid_by: dict[str, int]
+    distinct_invalid_calls: int | None  # over the runs, from the work outputs when present
+    clears: bool
+
+
+class GapMetric(BaseModel):
+    unit: Unit
+    status: Status
+    reasons: list[str]
+    from_unit: Unit  # U1 uses U2's gap (gate.md Pass threshold)
+    gap: Gap | None
+    clears: bool
+
+
+class UnitResult(BaseModel):
+    unit: Unit
+    a: bool
+    v: bool
+    g: bool
+    clears: bool
+
+
+class AnchorSummary(BaseModel):
+    comments: list[str]
+    replacements: int
+    stopped: bool
+    minutes_open: float
+
+
+class Scorecard(BaseModel):
+    version: str = "v1"
+    set_id: str
+    created_at: str
+    code_commit: str | None
+    worktree_clean: bool
+    inputs: dict[str, str]  # role -> SHA-256
+    labels_files: dict[str, list[str]]  # "<unit>/<reader>" -> SHA-256s of the labels used
+    run_manifests: dict[str, str]  # run ID -> SHA-256
+    reader_models: dict[str, list[str]]  # "<unit>/<reader>" -> model IDs
+    thresholds: dict[str, str]
+    seeds: dict[str, int]
+    anchor: AnchorSummary
+    agreement: list[AgreementMetric]
+    validity: list[ValidityMetric]
+    gap: list[GapMetric]
+    resolution: list[Resolution]  # reported only
+    resolution_note: str | None
+    units: list[UnitResult]
+    finest_clearing_unit: Unit | None  # gate.md Decision rule, applied mechanically
+
+
+@dataclass
+class ValidityRun:
+    run_id: str
+    complete: bool
+    valid: int
+    denominator: int
+    infrastructure_errors: int
+    invalid_by: dict[str, int]
+    invalid_calls: set[str] | None  # call IDs, when the work outputs are present
+
+
+@dataclass
+class ScoreInputs:
+    """Everything `build_scorecard` needs, loaded and checked by `g0 score`."""
+
+    set_id: str
+    comments: list[str]
+    grids: dict[str, CommentGrid]
+    grid_reads: dict[Unit, dict[str, dict[str, Counts]]]  # U2-U4: unit -> reader -> comment
+    labels: dict[Unit, dict[str, dict[str, dict[str, Label]]]]  # U3, U4 labels for κ
+    u1: dict[str, dict[str, list[Occurrence]]]  # reader -> comment -> occurrences
+    pages: dict[str, dict[tuple[str, int], str]]  # U1 only, in memory
+    failed_after_reread: dict[Unit, dict[str, list[str]]]
+    lead_anchor: list[str]
+    lead_propositions: dict[str, list[tuple[str, Kind]]]
+    lead_stopped: bool
+    lead_minutes: float
+    replacements: int
+    runs: dict[Unit, list[ValidityRun]]
+    adjudicated: list[Occurrence] | None
+    records: dict[str, TaskRecord]
+    long_letters: list[str]
+    b: int
+    seed: int
+    permutations: int
+    shuffle_seed: int
+
+
+def _agreement(
+    x: ScoreInputs, unit: Unit, shared: list[dict[str, int]]
+) -> tuple[AgreementMetric, dict[str, dict[str, Counts]]]:
+    failed = {r: sorted(v) for r, v in x.failed_after_reread.get(unit, {}).items() if v}
+    reasons: list[str] = []
+    if unit == Unit.u1:
+        a, b = x.u1.get("a", {}), x.u1.get("b", {})
+        scored = [c for c in x.comments if c in a and c in b]
+        per = [u1_agreement(c, a[c], b[c], x.pages[c]) for c in scored]
+        counts: dict[str, dict[str, Counts]] = {}
+    else:
+        counts = x.grid_reads[unit]
+        a, b = counts.get("a", {}), counts.get("b", {})
+        scored = [c for c in x.comments if c in a and c in b]
+        per = [grid_agreement(c, a[c], b[c]) for c in scored]
+    f1 = pooled(per)
+    n_a, n_b = sum(c.n_a for c in per), sum(c.n_b for c in per)
+    status = Status.measured
+    if any(len(v) > STOP2_MAX_FAILED for v in failed.values()):
+        status = Status.not_measured
+        reasons.append(
+            f"stop criterion 2: more than {STOP2_MAX_FAILED} comments failed after a re-read"
+        )
+    else:
+        if n_a + n_b < A_MIN_POSITIVES:
+            status = Status.directional
+            reasons.append(f"{n_a + n_b} positive units, under {A_MIN_POSITIVES}")
+        if len(scored) < len(x.comments):
+            status = Status.directional
+            reasons.append(f"{len(scored)} of {len(x.comments)} comments read by both readers")
+    units_of = (
+        {c: [u for u, _, _ in grid_spans(x.grids[c], unit)] for c in scored}
+        if (unit != Unit.u1)
+        else {}
+    )
+    shuffle = (
+        shuffle_baseline(
+            {c: a[c] for c in scored},
+            {c: b[c] for c in scored},
+            units_of,
+            x.permutations,
+            x.shuffle_seed,
+        )
+        if unit != Unit.u1
+        else None
+    )
+    kappa = None
+    if unit in (Unit.u3, Unit.u4):
+        la, lb = x.labels[unit].get("a", {}), x.labels[unit].get("b", {})
+        kappa = label_kappa({c: la[c] for c in scored}, {c: lb[c] for c in scored}, units_of)
+    interval = f1_interval(per, shared, x.seed)
+    clears = status == Status.measured and interval.low is not None and interval.low >= A_LOWER_MIN
+    return (
+        AgreementMetric(
+            unit=unit,
+            status=status,
+            reasons=reasons,
+            comments_in_set=len(x.comments),
+            comments_scored=len(scored),
+            failed_after_reread=failed,
+            f1=f1,
+            matched=sum(c.matched for c in per),
+            n_a=n_a,
+            n_b=n_b,
+            interval=interval,
+            breakdown=breakdown(per, [c for c in x.long_letters if c in x.comments]),
+            shuffle=shuffle,
+            kappa=kappa,
+            per_comment=per,
+            clears=clears,
+        ),
+        counts,
+    )
+
+
+def _validity(unit: Unit, runs: list[ValidityRun]) -> ValidityMetric:
+    valid = sum(r.valid for r in runs)
+    den = sum(r.denominator for r in runs)
+    invalid_by: dict[str, int] = defaultdict(int)
+    for r in runs:
+        for k, n in r.invalid_by.items():
+            invalid_by[k] += n
+    calls = [r.invalid_calls for r in runs]
+    distinct = len(set().union(*calls)) if calls and all(c is not None for c in calls) else None
+    complete = sum(r.complete for r in runs)
+    reasons: list[str] = []
+    if not runs:
+        status = Status.not_measured
+        reasons.append("no scored run (stop criterion 1, or not yet run)")
+    else:
+        status = Status.measured
+        if den < V_MIN_CALLS:
+            status = Status.directional
+            reasons.append(f"{den} calls, under {V_MIN_CALLS}")
+        if not complete:
+            status = Status.directional
+            reasons.append("no complete run: the calls don't cover every comment")
+    return ValidityMetric(
+        unit=unit,
+        status=status,
+        reasons=reasons,
+        runs=[r.run_id for r in runs],
+        complete_runs=complete,
+        valid=Ratio(x=valid, n=den),
+        infrastructure_errors=sum(r.infrastructure_errors for r in runs),
+        invalid_by=dict(sorted(invalid_by.items())),
+        distinct_invalid_calls=distinct,
+        clears=status == Status.measured and Fraction(valid, den) >= V_MIN,
+    )
+
+
+def _gap(x: ScoreInputs, unit: Unit, counts: dict[str, dict[str, Counts]]) -> GapMetric:
+    if x.lead_stopped:
+        return GapMetric(
+            unit=unit,
+            status=Status.not_measured,
+            reasons=["the anchor stopped (stop criterion 3)"],
+            from_unit=unit,
+            gap=None,
+            clears=False,
+        )
+    a, b = counts.get("a", {}), counts.get("b", {})
+    cs = [c for c in x.lead_anchor if c in a and c in b]
+    lead = {c: project(lead_counts(x.lead_propositions.get(c, [])), x.grids[c], unit) for c in cs}
+    gap = anchor_gap(lead, a, b, cs)
+    reasons = []
+    status = Status.measured
+    if gap.lead_positives < G_MIN_LEAD_POSITIVES:
+        status = Status.directional
+        reasons.append(f"{gap.lead_positives} lead positives, under {G_MIN_LEAD_POSITIVES}")
+    if len(cs) < max(G_MIN_COMMENTS, len(x.lead_anchor)):
+        status = Status.directional
+        reasons.append(
+            f"{len(cs)} of {len(x.lead_anchor)} anchor comments scored (floor {G_MIN_COMMENTS})"
+        )
+    return GapMetric(
+        unit=unit,
+        status=status,
+        reasons=reasons,
+        from_unit=unit,
+        gap=gap,
+        clears=status == Status.measured and bool(gap.clears),
+    )
+
+
+def build_scorecard(
+    x: ScoreInputs,
+    *,
+    created_at: str,
+    code_commit: str | None,
+    worktree_clean: bool,
+    inputs: dict[str, str],
+    labels_files: dict[str, list[str]],
+    run_manifests: dict[str, str],
+    reader_models: dict[str, list[str]],
+) -> Scorecard:
+    shared = comment_draws(x.comments, x.b, x.seed)
+    agreement: list[AgreementMetric] = []
+    gaps: dict[Unit, GapMetric] = {}
+    for unit in Unit:
+        metric, counts = _agreement(x, unit, shared)
+        agreement.append(metric)
+        if unit != Unit.u1:
+            gaps[unit] = _gap(x, unit, counts)
+    gaps[Unit.u1] = gaps[Unit.u2].model_copy(update={"unit": Unit.u1})
+    validity = [_validity(u, x.runs.get(u, [])) for u in Unit]
+    results = [
+        UnitResult(
+            unit=u,
+            a=agreement[i].clears,
+            v=validity[i].clears,
+            g=gaps[u].clears,
+            clears=agreement[i].clears and validity[i].clears and gaps[u].clears,
+        )
+        for i, u in enumerate(Unit)
+    ]
+    resolution_rows: list[Resolution] = []
+    note = None
+    if x.adjudicated is None:
+        note = "no adjudicated pass 1 set for this set: R1 to R3 not measured"
+    else:
+        resolution_rows = [
+            resolution(x.adjudicated, x.records, x.grids, u) for u in (Unit.u2, Unit.u3, Unit.u4)
+        ]
+    return Scorecard(
+        set_id=x.set_id,
+        created_at=created_at,
+        code_commit=code_commit,
+        worktree_clean=worktree_clean,
+        inputs=inputs,
+        labels_files=labels_files,
+        run_manifests=run_manifests,
+        reader_models=reader_models,
+        thresholds={
+            "a_lower_bound_min": str(A_LOWER_MIN),
+            "v_min": "0.99",
+            "g_margin": str(GAP_MARGIN),
+            "a_min_positives": str(A_MIN_POSITIVES),
+            "v_min_calls": str(V_MIN_CALLS),
+            "g_min_lead_positives": str(G_MIN_LEAD_POSITIVES),
+            "g_min_comments": str(G_MIN_COMMENTS),
+            "stop2_max_failed": str(STOP2_MAX_FAILED),
+        },
+        seeds={
+            "bootstrap_b": x.b,
+            "bootstrap_seed": x.seed,
+            "shuffle_permutations": x.permutations,
+            "shuffle_seed": x.shuffle_seed,
+        },
+        anchor=AnchorSummary(
+            comments=list(x.lead_anchor),
+            replacements=x.replacements,
+            stopped=x.lead_stopped,
+            minutes_open=round(x.lead_minutes, 1),
+        ),
+        agreement=agreement,
+        validity=validity,
+        gap=[gaps[u] for u in Unit],
+        resolution=resolution_rows,
+        resolution_note=note,
+        units=results,
+        finest_clearing_unit=next((r.unit for r in results if r.clears), None),
     )

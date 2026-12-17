@@ -33,7 +33,20 @@ Written 2026-12-16 at the end of the explore session that scoped G0. Read this f
   - The command refuses if any `data/manifests/g0/scorecard*.json` exists.
   - `anchor.complete(lead)` is what `g0 score` will check.
   - Manual check on dev30: the page served 8 comments and 97 sentence rows on 127.0.0.1, returned 403 without the token, and sent the CSP header. The empty `lead.json` it made was deleted. The clicks are tested over HTTP, but the page's JavaScript hasn't been run in a browser yet.
-- **Next:** 7.1 to 7.4, scoring. The lead labels the anchor (9.1) before any Claude read; it can happen any time after 6.1.
+- **Done 2026-12-17 (21/30):** 7.1 to 7.4, `evaluation/g0/score.py` and `g0 score`. Choices made in apply:
+  - **Bootstrap stratum:** the 30 comments are resampled as **one** stratum of `draws()`, as `gate.md` says ("resample the 30 comments with replacement"). Design Decision 6's "each its own stratum" would give a zero-width interval; its wording should be corrected (not yet done; the lead to agree).
+  - **Degenerate interval:** flagged when every comment with positives has the same 2·matched/n (the interval is then [p, p]), or when no comment has positives (no interval).
+  - **Shuffle baseline:** reader B's per-unit count vectors are permuted across each comment's grid units (empty units included); the mean pooled F1 over 1,000 permutations.
+  - **Stop criterion 2 in scoring:** a (unit, reader) with more than 2 comments failed after a re-read makes that unit's A NOT_MEASURED. With 1 or 2, A is computed on the comments both readers read validly, and the floor (all 30) makes it DIRECTIONAL.
+  - **"Every read imported":** `g0 score` refuses while any comment is unread or failed without its re-read; a comment that failed its re-read counts as settled.
+  - **A stopped anchor:** `g0 score` runs (the anchor can never be complete, and blindness no longer matters), with G NOT_MEASURED for every unit (fallback 3). Otherwise it refuses until `anchor.complete`.
+  - **G's floor:** every comment of the current anchor (at least 8) read validly by both readers; minimum 30 lead positives on the unit's grid. U1's G is U2's.
+  - **V:** pooled over the unit's scored runs on the set (phase `g0`); NOT_MEASURED with no run, DIRECTIONAL under 150 calls or with no complete run. Distinct failing calls come from `data/work/runs/<run-id>/g0-outputs.json` when present.
+  - **R1 to R3:** main spans only (not restatements). The adjudicated occurrences file is checked against the committed `adjudication.json` hash; occurrences on no task segment are counted as `unmapped`, and those overlapping no grid unit as `unplaced`.
+  - The scorecard records each unit's A, V and G `clears` and `finest_clearing_unit` (the decision rule applied mechanically). The GO/NARROW/STOP mapping is left to `results.md`.
+  - `score.py` and `cli.py` aren't in `frozen.json` (only the scoring parameters are), as design Decision 7 lists.
+- **The anchor (9.1) is labeled:** the lead labeled it on 2026-12-17: 8 of 8 comments done, 65 propositions, about 11 minutes open, no replacements, not stopped. 9.1 isn't ticked yet: the hours log and the lead's confirmation that no Claude or model output was seen are still to record.
+- **Next:** 8.1, the fixture dry run, then the lead reviews the branch before any scored run.
 - **Tooling notes:** `uv` and `openspec` are in `~/.local/bin` (add it to `PATH`). Tests are in `pipeline/tests/g0/` and use the `ann_env` fixture.
 
 *The original handoff from the explore session follows.*

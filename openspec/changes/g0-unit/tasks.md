@@ -98,7 +98,7 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
   - R1 to R3: the 362 adjudicated occurrences mapped onto each grid, with assignment by majority characters and the crossing count.
 
   Verify: tests of the projection and of the crossing and majority rules on hand-made spans.
-- [ ] 7.4 `g0 score <set-id>` writes `data/manifests/g0/scorecard.json` (numerators, denominators, intervals, seeds, input hashes, and each metric's DIRECTIONAL status against `gate.md`'s minimums). It refuses until the anchor is complete and every read is imported. Verify: a test shows the refusal, and a fixture run writes a scorecard with no text.
+- [x] 7.4 `g0 score <set-id>` writes `data/manifests/g0/scorecard.json` (numerators, denominators, intervals, seeds, input hashes, and each metric's DIRECTIONAL status against `gate.md`'s minimums). It refuses until the anchor is complete and every read is imported. Verify: a test shows the refusal, and a fixture run writes a scorecard with no text.
 
 ## 8. Integration check before the scored runs
 
