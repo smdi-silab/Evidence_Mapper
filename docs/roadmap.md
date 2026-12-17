@@ -7,15 +7,17 @@
 ## Now
 | Item | Kind | Change | Depends on | Status |
 |---|---|---|---|---|
-| G0 Unit: which unit (atomic, sentence, passage) do two readers agree on, and does output stay schema-valid? | gate | g0-unit | Spike 1 decision (ADR 0028): Done | not started |
+| *(none: after G0's STOP the lead decides what comes next; the first candidate is the reference proposal in Next)* | | | | |
 
 ## Next
 | Item | Kind | Depends on | Note |
 |---|---|---|---|
-| Unit implementation (sentence splitter, if G0 picks sentences) | build | G0 | Needs an ADR: changes SiLab §4.4 |
-| G1 Extraction: E1 recall and precision on dev, then one holdout check | gate | G0, unit implementation | |
+| Lead-labeled reference: a priced proposal for a reference the lead labels, to serve as G1's gold, with the unit question reopened on it | to decide (proposal first) | G0: Done (STOP) | G0's fallback 3: Claude-made references can't serve as G1's gold. Price the lead's hours from the anchor's measured rate (about 6.7 s per sentence), say which clusters it uses (the ~91 reserved dev clusters or a slice of the 187 holdout clusters), and say how one person can be the reference. Inputs from G0 are in `openspec/changes/archive/2026-12-17-g0-unit/results.md` |
+| Unit implementation (sentence splitter, if a unit with sentences is chosen) | build | a unit choice (G0 chose none) | On hold: G0 stopped with no unit chosen. Needs an ADR: changes SiLab §4.4 |
+| Technical debt, model output format: decide whether label-only outputs (G0's U3 and U4) need JSON, or a line format (`<unit-id> <label>`) parsed into the schema in code; and use short local unit IDs (`s0042`) mapped back in code instead of full comment IDs | build | a unit choice | Raised by the lead on 2026-12-17 in g0-unit, kept out of G0 on purpose. A line format removes JSON syntax errors only; missing, unknown or repeated IDs and truncation still need checks. U2 keeps some structure (free-text statements). Check first what caused spike 1's invalid E1 calls (error classes only). Measure validity in the format the pipeline will use; a format change after G0's freeze needs an ADR (gate.md fallback 1) |
+| G1 Extraction: E1 recall and precision on dev, then one holdout check | gate | lead-labeled reference, unit implementation | Blocked: G0 stopped (anchor gap failed), so there is no unit and no gold |
 | G2 Attribution: quoted spans verify at their locators | gate | G1 | Mostly deterministic |
-| G3 Grouping: canonicalization on gold occurrences | gate | G0 | Gold inputs; runs alongside G1 |
+| G3 Grouping: canonicalization on gold occurrences | gate | a unit choice | Blocked: G0 chose no unit. Gold inputs; runs alongside G1 |
 | G4 Retrieval: recall@K on gold propositions | gate | G3 | Gold inputs; no LLM cost |
 | G5 Relations, LLM baseline: P2 on gold pairs | gate | G4 | Sets the bar for G5b |
 | Pair corpus: more labeled pairs, from a second docket if dev runs short | build | — | Needs an ADR (with the DeBERTa decision) |
@@ -34,3 +36,4 @@
 | Spike 1, specs 001 to 008 | `openspec/changes/archive/`: `2026-11-25-001-spike-foundation`, `2026-11-25-002-ci`, `2026-12-01-003-docket-shortlist`, `2026-12-01-004-import-and-freeze`, `2026-12-03-005-cluster-and-split`, `2026-12-10-006-annotation-agreement`, `2026-12-10-007-model-development`, `2026-12-11-008-holdout-runs-and-pass3` | Built and ran the single-gate spike |
 | Spike 1 gate scoring, spec 009 | `openspec/changes/archive/2026-12-16-009-gate-scoring` | Rule outcome STOP / REFRAME: extraction recall 114/348 = 32.8% (docs/gate-report.md); lead's decision NARROW (ADR 0028): no web app or conflict edges for now, continue with iteration 2's gates |
 | OpenSpec adoption | feat/openspec-adoption | OpenSpec 2.4.1, gate schema (ADR 0029) |
+| G0 Unit | `openspec/changes/archive/2026-12-17-g0-unit` | **STOP** (fallback 3, anchor gap): no unit clears A, V and G. The lead agrees with the Claude readers less than they agree with each other: U2 lead mean 0.672 against A–B 0.861 (target 0.761), U3 0.727 against 0.910. U4's G is DIRECTIONAL (28 lead positives, under 30), and U1 also fails validity (157/174). Bedrock $0.6185 |

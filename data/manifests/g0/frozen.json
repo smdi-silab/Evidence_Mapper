@@ -1,0 +1,158 @@
+{
+  "version": "v1",
+  "created_at": "2026-12-17T15:28:34+00:00",
+  "code_commit": "642646bb998e75ae0e832700a262ee186bcfc457",
+  "worktree_clean": true,
+  "config": {
+    "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+    "files": [
+      {
+        "role": "grid_code",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/evaluation/g0/grid.py",
+        "sha256": "b960d22f6792ba269a1e1b35ad6cf5b8c74ef7ec495d223f11f83f96f10d12e5"
+      },
+      {
+        "role": "splitter",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/extraction/baseline.py",
+        "sha256": "fcda9a2bd660a8b74144a52297381f6c58d0df52ed04b3bb0606cb41b11a01bb"
+      },
+      {
+        "role": "instructions:reader-u1",
+        "root": "repo",
+        "path": "docs/g0/reader-u1.md",
+        "sha256": "6a593157b868b174d5289a3249c6f9b621f03b922b84cab762252b258fbf13a6"
+      },
+      {
+        "role": "instructions:reader-u2",
+        "root": "repo",
+        "path": "docs/g0/reader-u2.md",
+        "sha256": "4dd5a1d9a3797064295bc38b769efd005dc409fa1a3071b98f4d8fc44f3a4cf1"
+      },
+      {
+        "role": "instructions:reader-u3",
+        "root": "repo",
+        "path": "docs/g0/reader-u3.md",
+        "sha256": "22d204bc8146a9391ec19be73e1178d2877e7f205908614c12e62aaabbae529f"
+      },
+      {
+        "role": "instructions:reader-u4",
+        "root": "repo",
+        "path": "docs/g0/reader-u4.md",
+        "sha256": "953c7808a2dad621e657827ce615d4f11d274cfea176aa40f79fe9fa3714696e"
+      },
+      {
+        "role": "instructions:lead-u2",
+        "root": "repo",
+        "path": "docs/g0/lead-u2.md",
+        "sha256": "a6338331c670898562ef4da91f1a43a5f68c0955806077dcfdc9a8b93bb2cc9c"
+      },
+      {
+        "role": "rubric",
+        "root": "repo",
+        "path": "docs/annotation-rubric.md",
+        "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615"
+      },
+      {
+        "role": "prompt:u1",
+        "root": "repo",
+        "path": "pipeline/prompts/e1/v1.md",
+        "sha256": "e23cd5febc1871890c00caf6f1179f9554f0a2b96e84093be8fb85d055948e9c"
+      },
+      {
+        "role": "prompt:u2",
+        "root": "repo",
+        "path": "pipeline/prompts/g0-u2/v1.md",
+        "sha256": "84fc68ce727b203c089d58c1410a6334eb0330e5bac725f91a460f038d6e622f"
+      },
+      {
+        "role": "prompt:u3",
+        "root": "repo",
+        "path": "pipeline/prompts/g0-u3/v1.md",
+        "sha256": "fee7f454052babb331a76f0797369b60ed3e1db18d575e513b8a972a203e4a8e"
+      },
+      {
+        "role": "prompt:u4",
+        "root": "repo",
+        "path": "pipeline/prompts/g0-u4/v1.md",
+        "sha256": "1ef18d55854d03a2c3d042497e3f2f5b2d12ebe104a51a4829f5ff7a63617c5d"
+      },
+      {
+        "role": "schema:e1",
+        "root": "repo",
+        "path": "pipeline/schemas/e1_output.v1.json",
+        "sha256": "a32f8d8fd595a19221223551f6f7a59e68263999f2a7bc0bfa73429b88888e97"
+      },
+      {
+        "role": "schema:u2",
+        "root": "repo",
+        "path": "pipeline/schemas/g0_u2_output.v1.json",
+        "sha256": "36c0ae335d502d38fb89e48bad3802df481add6179f771b9b64a24914f4d4a1e"
+      },
+      {
+        "role": "schema:u3,u4",
+        "root": "repo",
+        "path": "pipeline/schemas/g0_labels_output.v1.json",
+        "sha256": "b86f279f2cff030feb4f9f7295b02af015e0026c680f98ec980407e608df9061"
+      },
+      {
+        "role": "grids",
+        "root": "data",
+        "path": "manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json",
+        "sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0"
+      },
+      {
+        "role": "anchor_order",
+        "root": "data",
+        "path": "manifests/g0/anchor.json",
+        "sha256": "874ea66c4d43ed619b35f185d0138433f07d3f239515541632b270331c023b53"
+      },
+      {
+        "role": "issue_list",
+        "root": "data",
+        "path": "manifests/issues/issues.v1.json",
+        "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1"
+      },
+      {
+        "role": "output_limits",
+        "root": "data",
+        "path": "manifests/runs/output-limits.v1.json",
+        "sha256": "d3b81518c5b53088b3294afa9505e30159988f0730207aef10c9eb6df8678d60"
+      }
+    ],
+    "settings": {
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "temperature": "0.0",
+      "reasoning_effort": "low",
+      "max_retries": "2",
+      "max_output_tokens": "8000",
+      "call_max_chars": "6000",
+      "chunker": "v1",
+      "grid": "v1",
+      "passage_max_chars": "800",
+      "runs_per_unit": "3",
+      "budget_usd": "5",
+      "attempt_ceiling": "1200",
+      "prompt:u1": "e1@v1",
+      "prompt:u2": "g0-u2@v1",
+      "prompt:u3": "g0-u3@v1",
+      "prompt:u4": "g0-u4@v1",
+      "rubric_version": "v1.1",
+      "issue_list_version": "v1"
+    },
+    "readers": {
+      "a": "opus",
+      "b": "sonnet"
+    },
+    "scoring": {
+      "am02_jaccard_min": "0.5",
+      "am02_containment_min": "0.3",
+      "u2_matching": "sum over (sentence, kind) of min(count_A, count_B); statements not compared",
+      "bootstrap_b": "10000",
+      "bootstrap_seed": "20261217",
+      "shuffle_permutations": "1000",
+      "shuffle_seed": "20261218"
+    }
+  }
+}

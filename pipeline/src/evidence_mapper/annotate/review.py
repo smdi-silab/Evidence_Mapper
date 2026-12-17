@@ -40,6 +40,7 @@ from evidence_mapper.annotate import ls_import
 from evidence_mapper.annotate import tasks as tasks_mod
 from evidence_mapper.annotate.inputs import (
     AnnotateError,
+    IssueList,
     annotations_dir,
     require_holdout,
     work_dir,
@@ -163,7 +164,9 @@ def task_texts(data_dir: Path, set_id: str) -> dict[str, str]:
     return out
 
 
-def _offsets(r: LabelRegion, text: str) -> tuple[int, int]:
+def region_offsets(r: LabelRegion, text: str) -> tuple[int, int]:
+    """A region's task offsets: from its exact quote (the `nth` appearance, from 0, required
+    when the quote repeats), or from `start` and `end`. Messages hold keys only."""
     if r.quote is None:
         if r.start is None or r.end is None:
             raise AnnotateError(f"region {r.key}: give a quote, or start and end")
@@ -189,6 +192,74 @@ def _region_id(comment_id: str, key: str) -> str:
     return "d" + hashlib.sha256(f"{comment_id}|{key}".encode()).hexdigest()[:9]
 
 
+def comment_result(lc: LabelComment, text: str) -> tuple[list[dict[str, Any]], list[str]]:
+    """One comment's labels as a Label Studio annotation `result` list, with the problems
+    found (keys only, prefixed by the comment ID). Used by the holdout draft and by G0's U1
+    import (g0-unit task 4.2)."""
+    cid = lc.comment_id
+    problems: list[str] = []
+    result: list[dict[str, Any]] = []
+    ids: dict[str, str] = {}
+    for r in lc.regions:
+        if r.key in ids:
+            problems.append(f"{cid}: region key {r.key} repeats")
+            continue
+        ids[r.key] = r.region_id or _region_id(cid, r.key)
+    for r in lc.regions:
+        try:
+            s, e = region_offsets(r, text)
+        except AnnotateError as err:
+            problems.append(f"{cid}: {err}")
+            continue
+        rid = ids[r.key]
+        span = {"start": s, "end": e}
+        result.append(
+            {
+                "id": rid,
+                "from_name": c.REGION,
+                "to_name": c.TEXT,
+                "type": "labels",
+                "origin": "manual",
+                "value": span | {"text": text[s:e], "labels": [r.label.value]},
+            }
+        )
+        for name, v in r.fields.items():
+            kind = "choices" if isinstance(v, list) else "textarea"
+            value = span | ({"choices": v} if kind == "choices" else {"text": [v]})
+            result.append(
+                {
+                    "id": rid,
+                    "from_name": name,
+                    "to_name": c.TEXT,
+                    "type": kind,
+                    "origin": "manual",
+                    "value": value,
+                }
+            )
+        for rel in r.relations:
+            if rel.to not in ids:
+                problems.append(f"{cid}: region {r.key} relates to unknown key {rel.to}")
+                continue
+            result.append(
+                {
+                    "from_id": rid,
+                    "to_id": ids[rel.to],
+                    "type": "relation",
+                    "direction": "right",
+                    "labels": [rel.label],
+                }
+            )
+    return result, problems
+
+
+def _task(n: int, cid: str, text: str, result: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "id": n,
+        "data": {"comment_id": cid, "text": text},
+        "annotations": [{"id": n, "result": result, "was_cancelled": False, "lead_time": None}],
+    }
+
+
 def build_draft(data_dir: Path, labels: LabelsFile) -> list[dict[str, Any]]:
     """A Label Studio-format export for every built task, in batch order. Every built task
     must be in the labels file (an empty `regions` list is zero occurrences), so a batch not
@@ -203,74 +274,58 @@ def build_draft(data_dir: Path, labels: LabelsFile) -> list[dict[str, Any]]:
         lc = by_id.get(cid)
         if lc is None:
             continue
-        result: list[dict[str, Any]] = []
-        ids: dict[str, str] = {}
-        for r in lc.regions:
-            if r.key in ids:
-                problems.append(f"{cid}: region key {r.key} repeats")
-                continue
-            ids[r.key] = r.region_id or _region_id(cid, r.key)
-        for r in lc.regions:
-            try:
-                s, e = _offsets(r, text)
-            except AnnotateError as err:
-                problems.append(f"{cid}: {err}")
-                continue
-            rid = ids[r.key]
-            span = {"start": s, "end": e}
-            result.append(
-                {
-                    "id": rid,
-                    "from_name": c.REGION,
-                    "to_name": c.TEXT,
-                    "type": "labels",
-                    "origin": "manual",
-                    "value": span | {"text": text[s:e], "labels": [r.label.value]},
-                }
-            )
-            for name, v in r.fields.items():
-                kind = "choices" if isinstance(v, list) else "textarea"
-                value = span | ({"choices": v} if kind == "choices" else {"text": [v]})
-                result.append(
-                    {
-                        "id": rid,
-                        "from_name": name,
-                        "to_name": c.TEXT,
-                        "type": kind,
-                        "origin": "manual",
-                        "value": value,
-                    }
-                )
-            for rel in r.relations:
-                if rel.to not in ids:
-                    problems.append(f"{cid}: region {r.key} relates to unknown key {rel.to}")
-                    continue
-                result.append(
-                    {
-                        "from_id": rid,
-                        "to_id": ids[rel.to],
-                        "type": "relation",
-                        "direction": "right",
-                        "labels": [rel.label],
-                    }
-                )
-        tasks.append(
-            {
-                "id": n,
-                "data": {"comment_id": cid, "text": text},
-                "annotations": [
-                    {
-                        "id": n,
-                        "result": result,
-                        "was_cancelled": False,
-                        "lead_time": None,
-                    }
-                ],
-            }
-        )
+        result, found = comment_result(lc, text)
+        problems += found
+        tasks.append(_task(n, cid, text, result))
     if problems:
         raise AnnotateError("Draft refused, nothing written:\n  " + "\n  ".join(problems))
     return tasks
+
+
+def labels_comment_result(
+    lc: LabelComment,
+    record: tasks_mod.TaskRecord,
+    text: str,
+    page_text: dict[tuple[str, int], str],
+    *,
+    annotator: str,
+    rubric_version: str,
+    issues: IssueList,
+    quotes_only: bool = False,
+) -> ls_import.ImportResult:
+    """One comment's labels straight to rubric §6 records, through the same quote location
+    and pass 1 checks as a draft import, for any set (G0 reads dev sets; g0-unit task 4.2).
+    `text` must be the task text `record` was built from. With `quotes_only`, a region given
+    by offsets is refused. Raises `AnnotateError` listing the problems (IDs only)."""
+    if lc.comment_id != record.comment_id:
+        raise AnnotateError(f"{lc.comment_id}: labels for another task ({record.comment_id})")
+    if sha256_text(text) != record.text_sha256:
+        raise AnnotateError(f"{lc.comment_id}: task text differs from the task record's hash")
+    problems: list[str] = []
+    if quotes_only:
+        problems += [
+            f"{lc.comment_id}: region {r.key}: give a quote, not offsets"
+            for r in lc.regions
+            if r.quote is None or r.start is not None or r.end is not None
+        ]
+    result, found = comment_result(lc, text)
+    problems += found
+    if not problems:
+        try:
+            regions, relations, _ = ls_import._parse_task(
+                _task(1, lc.comment_id, text, result), record, page_text
+            )
+            return ls_import.build_records(
+                lc.comment_id,
+                regions,
+                relations,
+                annotator=annotator,
+                rubric_version=rubric_version,
+                issues=issues,
+            )
+        except ls_import.ImportProblem as err:
+            problems.append(f"{lc.comment_id}: {err}")
+    raise AnnotateError("; ".join(problems))
 
 
 def write_draft(data_dir: Path, set_id: str, tasks: list[dict[str, Any]]) -> Path:

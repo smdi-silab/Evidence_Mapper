@@ -1,0 +1,139 @@
+{
+  "calls": {
+    "attempts": 28,
+    "calls": 28,
+    "errors": {},
+    "input_tokens": 34691,
+    "latency_ms_total": 19135,
+    "output_tokens": 2214,
+    "retries": 0,
+    "schema_valid": 28
+  },
+  "code": {
+    "commit": "6d27bfbca5e6e4adc50cc972cad51ec23e73d214",
+    "tool_version": "0.1.0",
+    "worktree_clean": false
+  },
+  "cost": {
+    "budget_usd": "0.03",
+    "estimated_usd": "0.0115",
+    "measured_usd": "0.0065",
+    "price_file_sha256": "c11f76fa9f12db74a3d0b118c57f90868b8b605a3874f19a689c72432c6f6208"
+  },
+  "counts": {
+    "calls_made": 28,
+    "calls_not_called": 0,
+    "calls_planned": 28,
+    "comments": 23,
+    "complete": 1,
+    "infrastructure_errors": 0,
+    "units": 46,
+    "validity_denominator": 28,
+    "validity_numerator": 28
+  },
+  "design": {
+    "commit": "31c5a7401da65ab4d1e5566e5c13ba0e4a1f775c",
+    "path": "docs/experiment-design.md",
+    "sha256": "0943a3700e04f156af030f1ef41ee356a0d095a69f98b13ca7cbf218447240c7",
+    "version": "v1"
+  },
+  "inputs": {
+    "challenge_set": null,
+    "comment_ids": [
+      "EPA-HQ-OW-2023-0222-0589",
+      "EPA-HQ-OW-2023-0222-0519",
+      "EPA-HQ-OW-2023-0222-0362",
+      "EPA-HQ-OW-2023-0222-0337",
+      "EPA-HQ-OW-2023-0222-0378",
+      "EPA-HQ-OW-2023-0222-0341",
+      "EPA-HQ-OW-2023-0222-0284",
+      "EPA-HQ-OW-2023-0222-0689",
+      "EPA-HQ-OW-2023-0222-0606",
+      "EPA-HQ-OW-2023-0222-0625",
+      "EPA-HQ-OW-2023-0222-0714",
+      "EPA-HQ-OW-2023-0222-0610",
+      "EPA-HQ-OW-2023-0222-0644",
+      "EPA-HQ-OW-2023-0222-0659",
+      "EPA-HQ-OW-2023-0222-0511",
+      "EPA-HQ-OW-2023-0222-0614",
+      "EPA-HQ-OW-2023-0222-0638",
+      "EPA-HQ-OW-2023-0222-0685",
+      "EPA-HQ-OW-2023-0222-0441",
+      "EPA-HQ-OW-2023-0222-0591",
+      "EPA-HQ-OW-2023-0222-0663",
+      "EPA-HQ-OW-2023-0222-0467",
+      "EPA-HQ-OW-2023-0222-0364"
+    ],
+    "freeze": {
+      "id": "EPA-HQ-OW-2023-0222.v1",
+      "sha256": "0f9e5595ac6da2357bbec71dfc74101f76704e784e0da7c735c72e75e4429e7e"
+    },
+    "issue_list": {
+      "sha256": "0375ce094b0c117f6fe2146dfb07b946b94bfaa41191168b32a3445dcd8af1dc",
+      "version": "v0"
+    },
+    "rubric": {
+      "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+      "version": "v1.1"
+    },
+    "sets": [
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10",
+        "sha256": "ad2135ed46315bec88df2ed424585e257caf7d9ac678a95104b94fc22c230f73"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10b",
+        "sha256": "4e28af52be8dbf7dbd4c506e5b558f1d095a6bf94c7de5f976ff55c07c4f9fec"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10c",
+        "sha256": "e1b38c1e2167811c4ce6e1bd8661d95f4240137be5cbc1d1452c3275b7a585e0"
+      },
+      {
+        "id": "EPA-HQ-OW-2023-0222.v1.task10d",
+        "sha256": "e86d45a838b8f24091cc60aabfed19cdcbfb5f5b57b129f35e1c1bbb3b7fc096"
+      }
+    ],
+    "split": {
+      "id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "sha256": "0812daad76e96e9cb270069f3b6b7183ffe3ae63efe52a4c7419856696c858ea"
+    }
+  },
+  "k": null,
+  "model": {
+    "adapter": "bedrock",
+    "model_id": "qwen.qwen3-32b-v1:0",
+    "parameters": {
+      "max_output_tokens": 8000,
+      "reasoning_effort": "low",
+      "seed": "unsupported",
+      "temperature": 0.0
+    }
+  },
+  "notes": "G0 validity, u4, smoke (not scored); max output tokens 8000 (E1's R8a cap); budget_usd is this invocation's, within G0's $5",
+  "phase": "g0-smoke",
+  "prompts": [
+    {
+      "id": "g0-u4@v1",
+      "sha256": "1ef18d55854d03a2c3d042497e3f2f5b2d12ebe104a51a4829f5ff7a63617c5d"
+    }
+  ],
+  "reports": {},
+  "run_id": "run-20261217T151058Z-g0-qwen3-32b-u4-smoke",
+  "seeds": {},
+  "stage": "g0-u4",
+  "thresholds": {},
+  "timings": {
+    "finished_at": "2026-12-17T15:11:17.935551+00:00",
+    "started_at": "2026-12-17T15:10:58.785189+00:00",
+    "wall_ms": 19153
+  },
+  "variant": "g0",
+  "versions": {
+    "call_max_chars": "6000",
+    "g0_unit": "u4",
+    "grid": "v1",
+    "normalization": "v1",
+    "output_schema": "g0_labels_output.v1"
+  }
+}

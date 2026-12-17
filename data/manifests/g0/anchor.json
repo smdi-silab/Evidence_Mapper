@@ -1,0 +1,89 @@
+{
+  "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+  "grids_sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+  "rule": {
+    "min_sentences": 5,
+    "take": 8,
+    "min_total": 60,
+    "max_comments": 12
+  },
+  "order": [
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0544",
+      "sentences": 6
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0477",
+      "sentences": 9
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0650",
+      "sentences": 9
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0425",
+      "sentences": 11
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0381",
+      "sentences": 12
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0579",
+      "sentences": 12
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0545",
+      "sentences": 14
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0288",
+      "sentences": 24
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0329",
+      "sentences": 38
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0338",
+      "sentences": 180
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0313",
+      "sentences": 255
+    }
+  ],
+  "anchor": [
+    "EPA-HQ-OW-2023-0222-0544",
+    "EPA-HQ-OW-2023-0222-0477",
+    "EPA-HQ-OW-2023-0222-0650",
+    "EPA-HQ-OW-2023-0222-0425",
+    "EPA-HQ-OW-2023-0222-0381",
+    "EPA-HQ-OW-2023-0222-0579",
+    "EPA-HQ-OW-2023-0222-0545",
+    "EPA-HQ-OW-2023-0222-0288"
+  ],
+  "anchor_sentences": 97,
+  "skipped": [
+    "EPA-HQ-OW-2023-0222-0397",
+    "EPA-HQ-OW-2023-0222-0410",
+    "EPA-HQ-OW-2023-0222-0412",
+    "EPA-HQ-OW-2023-0222-0436",
+    "EPA-HQ-OW-2023-0222-0521",
+    "EPA-HQ-OW-2023-0222-0527",
+    "EPA-HQ-OW-2023-0222-0533",
+    "EPA-HQ-OW-2023-0222-0567",
+    "EPA-HQ-OW-2023-0222-0585",
+    "EPA-HQ-OW-2023-0222-0601",
+    "EPA-HQ-OW-2023-0222-0609",
+    "EPA-HQ-OW-2023-0222-0616",
+    "EPA-HQ-OW-2023-0222-0621",
+    "EPA-HQ-OW-2023-0222-0623",
+    "EPA-HQ-OW-2023-0222-0632",
+    "EPA-HQ-OW-2023-0222-0637",
+    "EPA-HQ-OW-2023-0222-0680",
+    "EPA-HQ-OW-2023-0222-0684",
+    "EPA-HQ-OW-2023-0222-0704"
+  ],
+  "reached_min_total": true
+}

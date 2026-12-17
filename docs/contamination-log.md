@@ -26,6 +26,19 @@ Every time holdout text or labels touched development (prompts, thresholds, the 
 - **Follow-up (2026-12-10, ADR 0024 accepted):** batch 1 moves to the reviewed-draft method. The `tony` import was retired with `annotate retire-import` (its hashes stay in `annotations.json` under `retired`). Batch 1 was re-imported as `claude-draft` with the lead's spans and Claude Code's fields, plus one recommendation Claude Code added for `-0516` (an endorsement the lead had not marked). Once the lead has reviewed every item, batch 1 counts toward the gate like any later batch, reported as "Claude-drafted, lead-reviewed" (ADR 0024). Until then, the consequence stated above stands.
 - **Effect on development:** none expected. The step 5 configuration was frozen before this (`frozen-step5.json`), and no prompt, threshold, rubric or issue-list change followed. No holdout text or labels reached any development artifact.
 
+### 2026-12-16: holdout orders 1 to 30 retired before iteration 2 (G0)
+
+- **Split:** `EPA-HQ-OW-2023-0222.v1.split1` (SHA-256 `0812daad…858ea`), 217 holdout clusters (286 comments). Orders 1 to 100 are marked for annotation and 117 are unmarked.
+- **Decided by:** the lead, in the G0 explore session (`openspec/changes/g0-unit/proposal.md`, `gate.md` Data).
+- **Orders 1 to 20 (20 clusters, 20 comments): retired as holdout, kept as a regression set.**
+  - **Reason:** they were scored once in spike 1 (step 9), and their aggregate diagnostics shaped iteration 2 (ADR 0028, gate report §9). Any later result on them is no longer a blind test.
+  - **From now on:** always reported separately, never counted toward a gate.
+- **Orders 21 to 30 (10 clusters, 10 comments): retired.**
+  - **Reason:** Claude Code read them in full to draft holdout pass 1 batch 3 (64 items), which was then withdrawn unreviewed (ADR 0025). They stay unannotated and are not used for any gate.
+- **Still a valid holdout:** orders 31 to 100 (70 clusters, 83 comments) and the 117 unmarked clusters (orders 101 to 217, 173 comments): **187 clusters, 256 comments** in all.
+- **G0 itself** reads no holdout text or labels. It runs on dev30 only.
+- **Flag for later gates (not decided here):** G1 and G6 each plan a holdout check. Split the 187 remaining clusters into one slice per gate before G1, so repeated looks don't wear the holdout down.
+
 ## Protocol deviations
 
 Departures from the experiment design or a spec's procedure that don't involve the holdout, but can affect how a result reads.

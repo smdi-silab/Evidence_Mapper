@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from evidence_mapper.canonicalization.schemas import EquivalenceJudgment, WholeListGroups
 from evidence_mapper.classification.schemas import PairLabelOutput
 from evidence_mapper.config import REPO_ROOT
+from evidence_mapper.evaluation.g0.schemas import G0LabelsOutput, G0U2Output
 from evidence_mapper.extraction.schemas import E1Output
 
 SCHEMAS_DIR = REPO_ROOT / "pipeline" / "schemas"
@@ -25,6 +26,8 @@ OUTPUT_SCHEMAS: dict[str, tuple[str, type[BaseModel]]] = {
     "equivalence_judgment": ("v1", EquivalenceJudgment),
     "whole_list_groups": ("v1", WholeListGroups),
     "pair_label_output": ("v1", PairLabelOutput),
+    "g0_u2_output": ("v1", G0U2Output),  # g0-unit, U2 validity runs
+    "g0_labels_output": ("v1", G0LabelsOutput),  # g0-unit, U3 and U4 validity runs
 }
 
 
