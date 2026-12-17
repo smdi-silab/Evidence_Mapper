@@ -85,15 +85,15 @@ Work in order, on `feat/g0-unit`, committing after each task or small group. Cod
 
 ## 7. Scoring
 
-- [ ] 7.1 `score.py` agreement:
+- [x] 7.1 `score.py` agreement:
   - U1 within-kind AM-02 F1 through `pass1_agreement`;
   - the U2 min-count rule;
   - the U3 and U4 (unit, kind) intersection;
   - pooled F1, with the -0313 and -0338 breakdown.
 
   Verify: tests on hand-made labels for each rule, with the expected F1 computed by hand.
-- [ ] 7.2 The interval, baselines and κ: a comment-clustered bootstrap with `draws()` (B = 10,000, the seed from `frozen.json`, the same draws for every unit), the shuffle baseline (1,000 permutations, seeded) and κ for U3 and U4. Verify: tests show the same seed gives the same interval and the degenerate case is reported.
-- [ ] 7.3 G and R1 to R3:
+- [x] 7.2 The interval, baselines and κ: a comment-clustered bootstrap with `draws()` (B = 10,000, the seed from `frozen.json`, the same draws for every unit), the shuffle baseline (1,000 permutations, seeded) and κ for U3 and U4. Verify: tests show the same seed gives the same interval and the degenerate case is reported.
+- [x] 7.3 G and R1 to R3:
   - G: the lead against each reader, the projection of U2 onto U3 and U4, and the mean against A–B on the same comments;
   - R1 to R3: the 362 adjudicated occurrences mapped onto each grid, with assignment by majority characters and the crossing count.
 
