@@ -117,14 +117,14 @@
 
 ## 9. Scored runs (after the freeze)
 
-- [ ] 9.1 Claude reads (design Decision 4):
+- [x] 9.1 Claude reads (design Decision 4):
   - for dev30, a fresh `opus` agent (reader A) and a fresh `sonnet` agent (reader B) per G0 batch (5 each);
   - for the anchor, a fresh `opus` agent per stratum (2);
   - each agent sees only `reader-u2m.md`, the rubric and its task files, writes one labels file with the Write tool, and its tool calls are audited before import;
   - the exact model IDs are recorded.
 
   Verify: one labels file per (set, reader, batch), and every audit is recorded.
-- [ ] 9.2 Run `g0b import` for every labels file. A failing comment is re-read once by a fresh agent. Stop criterion 2 applies past its limits. Verify: `reads.json` shows 30 dev30 comments for each reader and every anchor comment for reader A, and the commit holds counts and model IDs only.
+- [x] 9.2 Run `g0b import` for every labels file. A failing comment is re-read once by a fresh agent. Stop criterion 2 applies past its limits. Verify: `reads.json` shows 30 dev30 comments for each reader and every anchor comment for reader A, and the commit holds counts and model IDs only.
 - [ ] 9.3 **(Bedrock; the lead approves the budget first)** Run `g0b validity` 3 times on dev30. Stop at $1 or 300 attempts. Verify: 3 run manifests are committed, and the measured total cost is reported.
 - [ ] 9.4 **(The lead)** Review reader A's anchor labels with `g0b review`. Verify: `review.json` marks every proposition, and the total time open is reported.
 - [ ] 9.5 Run `g0b score` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the result follows from them.
