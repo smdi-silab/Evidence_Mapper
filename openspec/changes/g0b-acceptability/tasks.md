@@ -77,7 +77,7 @@
   Verify: tests with `models/fake.py` cover a valid call, an unknown unit ID, the shared ceiling refusal and the repeat-run refusal.
 - [x] 5.4 Run `g0b validity --estimate-only` for 3 dev30 runs and the pilot smoke run. It makes no call. Verify: the call counts and estimate are reported to the lead.
 - [x] 5.5 **(Bedrock; the lead approves the budget first)** Smoke-test `g0-u2@v2` once on the 23 pilot comments (`--smoke`, not scored). Fix only format problems, recording each fix in the commit message. Verify: the smoke manifest exists, and its measured cost is reported.
-- [ ] 5.6 `constants.py` (review wording, reason list, seeds), `freeze.py` and `g0b freeze`. They write `data/manifests/g0b/frozen.json` with the hashes listed in design Decision 8, and refuse to overwrite. Scored commands refuse a changed configuration or a dirty tree. Verify: a test shows a changed prompt and a changed constant are each refused. After the lead has read the instruction files (3.1), run it and commit the file: **this is the freeze.**
+- [x] 5.6 `constants.py` (review wording, reason list, seeds), `freeze.py` and `g0b freeze`. They write `data/manifests/g0b/frozen.json` with the hashes listed in design Decision 8, and refuse to overwrite. Scored commands refuse a changed configuration or a dirty tree. Verify: a test shows a changed prompt and a changed constant are each refused. After the lead has read the instruction files (3.1), run it and commit the file: **this is the freeze.**
 
 ## 6. The review page
 

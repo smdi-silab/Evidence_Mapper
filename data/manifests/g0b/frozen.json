@@ -1,0 +1,130 @@
+{
+  "version": "v1",
+  "created_at": "2026-12-18T18:44:25+00:00",
+  "code_commit": "4eb989cfa11e912edbd8d3f98d115cb91915c46a",
+  "worktree_clean": true,
+  "config": {
+    "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+    "anchor_set_id": "EPA-HQ-OW-2023-0222.v1.g0b-anchor",
+    "files": [
+      {
+        "role": "grid_code",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/evaluation/g0/grid.py",
+        "sha256": "b960d22f6792ba269a1e1b35ad6cf5b8c74ef7ec495d223f11f83f96f10d12e5"
+      },
+      {
+        "role": "splitter",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/extraction/baseline.py",
+        "sha256": "fcda9a2bd660a8b74144a52297381f6c58d0df52ed04b3bb0606cb41b11a01bb"
+      },
+      {
+        "role": "instructions:reader-u2m",
+        "root": "repo",
+        "path": "docs/g0b/reader-u2m.md",
+        "sha256": "5791223f72f49075e0738b14b4fbe92c19b67aa4478e96737787cb32c1a60155"
+      },
+      {
+        "role": "instructions:lead-review",
+        "root": "repo",
+        "path": "docs/g0b/lead-review.md",
+        "sha256": "9c996d1d1e4344a46e54e0d0f9c1a63d629fcf3f2d0fc55dd830a988a4dac18b"
+      },
+      {
+        "role": "constants",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/evaluation/g0b/constants.py",
+        "sha256": "179cb8f6909bffcfb1ae3a0b3be915791c16f1236bb2d65cdfc0ecba18bebeb8"
+      },
+      {
+        "role": "rubric",
+        "root": "repo",
+        "path": "docs/annotation-rubric.md",
+        "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615"
+      },
+      {
+        "role": "prompt:u2m",
+        "root": "repo",
+        "path": "pipeline/prompts/g0-u2/v2.md",
+        "sha256": "ef31404134d43340fc069a6faf95f993ee719eb299cb269acf0c2a6626633a92"
+      },
+      {
+        "role": "schema:u2",
+        "root": "repo",
+        "path": "pipeline/schemas/g0_u2_output.v1.json",
+        "sha256": "36c0ae335d502d38fb89e48bad3802df481add6179f771b9b64a24914f4d4a1e"
+      },
+      {
+        "role": "dev30_grids",
+        "root": "data",
+        "path": "manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json",
+        "sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0"
+      },
+      {
+        "role": "anchor_order",
+        "root": "data",
+        "path": "manifests/g0b/anchor.json",
+        "sha256": "e535e43478df8ca9accb8f0d8a8813e597c694e5ff407305c87428d266b7b67f"
+      },
+      {
+        "role": "anchor_grids",
+        "root": "data",
+        "path": "manifests/g0b/anchor.grids.json",
+        "sha256": "227022d1de30ada415a1d725eaf20b1e6c8330199457f9ff0ceb044bf65419e6"
+      },
+      {
+        "role": "issue_list",
+        "root": "data",
+        "path": "manifests/issues/issues.v1.json",
+        "sha256": "1b62d885c5d6fd66b2c75eb911b04fa930ca9ef6b4b7d74271d9ee9e9cdb13b1"
+      },
+      {
+        "role": "output_limits",
+        "root": "data",
+        "path": "manifests/runs/output-limits.v1.json",
+        "sha256": "d3b81518c5b53088b3294afa9505e30159988f0730207aef10c9eb6df8678d60"
+      }
+    ],
+    "settings": {
+      "model_id": "qwen.qwen3-32b-v1:0",
+      "temperature": "0.0",
+      "reasoning_effort": "low",
+      "max_retries": "2",
+      "max_output_tokens": "8000",
+      "call_max_chars": "6000",
+      "output_schema": "g0_u2_output.v1",
+      "grid": "v1",
+      "prompt": "g0-u2@v2",
+      "runs": "3",
+      "budget_usd": "1",
+      "attempt_ceiling": "300",
+      "rubric_version": "v1.1",
+      "issue_list_version": "v1"
+    },
+    "readers": {
+      "a": "opus",
+      "b": "sonnet"
+    },
+    "scoring": {
+      "u2_matching": "sum over (sentence, kind) of min(count_A, count_B); statements not compared",
+      "d_definition": "v1: (Disagree marks + Missing marks) / (reader A's anchor propositions + Missing marks), pooled over the anchor",
+      "bootstrap_b": "10000",
+      "bootstrap_seed_a": "20261219",
+      "bootstrap_seed_d": "20261220",
+      "shuffle_permutations": "1000",
+      "shuffle_seed": "20261221",
+      "reasons": "not a proposition; wrong kind; wrong sentence; repeat on this sentence; other"
+    },
+    "thresholds": {
+      "a_lower_min": "0.7",
+      "v_min": "0.99",
+      "d_max": "0.1",
+      "a_min_positives": "100",
+      "a_comments": "30",
+      "v_min_calls": "150",
+      "d_min_propositions": "150",
+      "d_min_comments": "10"
+    }
+  }
+}
