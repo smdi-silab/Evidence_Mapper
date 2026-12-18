@@ -33,7 +33,7 @@
   - **Cap:** stop and report above 330 sentences, with no silent adjustment.
 
   Verify: tests on synthetic counts cover both strata, the 150 threshold, the cut, too few long comments, and the cap refusal.
-- [ ] 2.2 `g0b anchor-order` builds pool tasks with DS-03 limits, counts sentences with G0's `comment_grid()`, applies the rule, and writes `data/manifests/g0b/anchor.json`: counts, strata, the chosen comments, cuts and total, with no text. Verify: run it and report the anchor's size and comment count to the lead, then commit it. No reader has run yet.
+- [x] 2.2 `g0b anchor-order` builds pool tasks with DS-03 limits, counts sentences with G0's `comment_grid()`, applies the rule, and writes `data/manifests/g0b/anchor.json`: counts, strata, the chosen comments, cuts and total, with no text. Verify: run it and report the anchor's size and comment count to the lead, then commit it. No reader has run yet.
 - [ ] 2.3 `g0b grid` writes `data/manifests/g0b/anchor.grids.json`: G0's grid for each anchor comment, keeping only the first 60 sentences of a cut comment, with G0's IDs and offsets. Verify:
   - a test shows a cut grid's IDs are a prefix of the full grid's;
   - run it and commit it;

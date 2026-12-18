@@ -1,0 +1,689 @@
+{
+  "split_id": "EPA-HQ-OW-2023-0222.v1.split1",
+  "freeze_id": "EPA-HQ-OW-2023-0222.v1",
+  "grid_version": "v1",
+  "grid_code_sha256": "b960d22f6792ba269a1e1b35ad6cf5b8c74ef7ec495d223f11f83f96f10d12e5",
+  "splitter_sha256": "fcda9a2bd660a8b74144a52297381f6c58d0df52ed04b3bb0606cb41b11a01bb",
+  "rule": {
+    "min_sentences": 5,
+    "short_max": 40,
+    "short_min_total": 150,
+    "long_take": 2,
+    "long_cut": 60,
+    "cap": 330
+  },
+  "pool": [
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0562",
+      "order": 32,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0725",
+      "order": 34,
+      "sentences": 8,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0367",
+      "order": 36,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0705",
+      "order": 37,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0665",
+      "order": 39,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0326",
+      "order": 40,
+      "sentences": 25,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0615",
+      "order": 41,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0699",
+      "order": 42,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0317",
+      "order": 43,
+      "sentences": 146,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0538",
+      "order": 45,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0611",
+      "order": 46,
+      "sentences": 52,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0559",
+      "order": 48,
+      "sentences": 11,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0375",
+      "order": 49,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0371",
+      "order": 50,
+      "sentences": 7,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0426",
+      "order": 51,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0568",
+      "order": 52,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0534",
+      "order": 53,
+      "sentences": 19,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0368",
+      "order": 54,
+      "sentences": 11,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0359",
+      "order": 55,
+      "sentences": 8,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0447",
+      "order": 56,
+      "sentences": 15,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0709",
+      "order": 57,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0656",
+      "order": 59,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0668",
+      "order": 60,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0642",
+      "order": 61,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0361",
+      "order": 65,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0673",
+      "order": 66,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0283",
+      "order": 67,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0281",
+      "order": 69,
+      "sentences": 17,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0612",
+      "order": 71,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0343",
+      "order": 72,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0280",
+      "order": 73,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0509",
+      "order": 74,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0360",
+      "order": 76,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0363",
+      "order": 77,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0328",
+      "order": 78,
+      "sentences": 49,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0694",
+      "order": 79,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0507",
+      "order": 81,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0536",
+      "order": 82,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0357",
+      "order": 83,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0333",
+      "order": 84,
+      "sentences": 43,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0546",
+      "order": 85,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0686",
+      "order": 86,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0630",
+      "order": 87,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0494",
+      "order": 88,
+      "sentences": 10,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0489",
+      "order": 89,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0309",
+      "order": 90,
+      "sentences": 136,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0487",
+      "order": 91,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0658",
+      "order": 92,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0500",
+      "order": 93,
+      "sentences": 8,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0345",
+      "order": 94,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0456",
+      "order": 95,
+      "sentences": 33,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0303",
+      "order": 96,
+      "sentences": 25,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0687",
+      "order": 97,
+      "sentences": 19,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0551",
+      "order": 99,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0595",
+      "order": 100,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0634",
+      "order": 101,
+      "sentences": 10,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0466",
+      "order": 102,
+      "sentences": 14,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0400",
+      "order": 103,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0597",
+      "order": 105,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0273",
+      "order": 106,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0594",
+      "order": 107,
+      "sentences": 7,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0347",
+      "order": 108,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0478",
+      "order": 109,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0517",
+      "order": 111,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0346",
+      "order": 112,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0628",
+      "order": 113,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0385",
+      "order": 114,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0488",
+      "order": 115,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0331",
+      "order": 116,
+      "sentences": 131,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0639",
+      "order": 118,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0693",
+      "order": 119,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0352",
+      "order": 120,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0421",
+      "order": 121,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0335",
+      "order": 122,
+      "sentences": 60,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0310",
+      "order": 123,
+      "sentences": 204,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0649",
+      "order": 124,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0620",
+      "order": 125,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0480",
+      "order": 127,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0498",
+      "order": 128,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0430",
+      "order": 129,
+      "sentences": 5,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0377",
+      "order": 130,
+      "sentences": 3,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0653",
+      "order": 131,
+      "sentences": 6,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0339",
+      "order": 132,
+      "sentences": 57,
+      "stratum": "long"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0602",
+      "order": 133,
+      "sentences": 1,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0506",
+      "order": 134,
+      "sentences": 19,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0607",
+      "order": 135,
+      "sentences": 32,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0448",
+      "order": 137,
+      "sentences": 4,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0415",
+      "order": 138,
+      "sentences": 10,
+      "stratum": "short"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0631",
+      "order": 139,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0590",
+      "order": 140,
+      "sentences": 2,
+      "stratum": "excluded"
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0503",
+      "order": 144,
+      "sentences": 2,
+      "stratum": "excluded"
+    }
+  ],
+  "anchor": [
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0725",
+      "stratum": "short",
+      "sentences": 8,
+      "kept": 8,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0705",
+      "stratum": "short",
+      "sentences": 6,
+      "kept": 6,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0326",
+      "stratum": "short",
+      "sentences": 25,
+      "kept": 25,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0538",
+      "stratum": "short",
+      "sentences": 6,
+      "kept": 6,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0559",
+      "stratum": "short",
+      "sentences": 11,
+      "kept": 11,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0371",
+      "stratum": "short",
+      "sentences": 7,
+      "kept": 7,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0426",
+      "stratum": "short",
+      "sentences": 5,
+      "kept": 5,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0534",
+      "stratum": "short",
+      "sentences": 19,
+      "kept": 19,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0368",
+      "stratum": "short",
+      "sentences": 11,
+      "kept": 11,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0359",
+      "stratum": "short",
+      "sentences": 8,
+      "kept": 8,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0447",
+      "stratum": "short",
+      "sentences": 15,
+      "kept": 15,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0656",
+      "stratum": "short",
+      "sentences": 5,
+      "kept": 5,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0642",
+      "stratum": "short",
+      "sentences": 5,
+      "kept": 5,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0283",
+      "stratum": "short",
+      "sentences": 5,
+      "kept": 5,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0281",
+      "stratum": "short",
+      "sentences": 17,
+      "kept": 17,
+      "cut": false
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0317",
+      "stratum": "long",
+      "sentences": 146,
+      "kept": 60,
+      "cut": true
+    },
+    {
+      "comment_id": "EPA-HQ-OW-2023-0222-0611",
+      "stratum": "long",
+      "sentences": 52,
+      "kept": 52,
+      "cut": false
+    }
+  ],
+  "short_sentences": 153,
+  "long_sentences": 112,
+  "total": 265,
+  "short_reached_min_total": true,
+  "long_found": 9
+}
