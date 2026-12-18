@@ -95,3 +95,9 @@ def test_cut_grid_ids_are_a_prefix() -> None:
     assert ids[-1] == "c#s0060"
     assert cut.sentences == full.sentences[:60]
     assert [p.unit_id for p in cut.passages] == ["c#p0001", "c#p0002"]
+
+
+def test_empty_anchor_is_refused() -> None:
+    with pytest.raises(AnchorRuleError) as info:
+        apply_rule(_pool(1, 2, 4))
+    assert "empty" in str(info.value)

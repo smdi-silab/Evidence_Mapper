@@ -46,7 +46,7 @@
   - **`lead-review.md`** sends the lead to the same sections, quotes `gate.md`'s Agree, Disagree and Missing definitions word for word, including the splitting cases, and explains the page.
 
   Verify: a `diff` against `docs/g0/reader-u2.md` shows changes only in those places. **The lead reads both files** before the freeze in 5.6.
-- [ ] 3.2 `g0b tasks --set {dev30,anchor}` writes task files to `data/work/g0b/<set>/tasks/` in G0's format, pointing to `reader-u2m.md`. Verify:
+- [x] 3.2 `g0b tasks --set {dev30,anchor}` writes task files to `data/work/g0b/<set>/tasks/` in G0's format, pointing to `reader-u2m.md`. Verify:
   - for dev30, 30 files, with unit IDs equal to G0's dev30 grid;
   - for the anchor, one file per comment, with unit IDs equal to `anchor.grids.json`, so a cut comment shows only its 60 sentences.
 

@@ -124,6 +124,11 @@ def apply_rule(pool: list[tuple[str, int, int]], rule: AnchorRule | None = None)
         )
     long_total = sum(a.kept for a in long)
     total = short_total + long_total
+    if not short and not long:
+        raise AnchorRuleError(
+            f"Refused, nothing written: no pool comment has {rule.min_sentences} or more "
+            "sentences, so the anchor would be empty."
+        )
     if total > rule.cap:
         raise AnchorRuleError(
             f"Refused, nothing written: the anchor would hold {total} sentences "
