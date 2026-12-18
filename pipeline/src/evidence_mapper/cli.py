@@ -75,6 +75,16 @@ def _register_g0() -> None:
 _register_g0()
 
 
+def _register_g0b() -> None:
+    """Change g0b-acceptability: `g0b ...` (the acceptability anchor), in its own package."""
+    from evidence_mapper.evaluation.g0b.cli import g0b_app
+
+    app.add_typer(g0b_app, name="g0b")
+
+
+_register_g0b()
+
+
 def _print_version(value: bool) -> None:
     if value:
         typer.echo(f"evidence-mapper {__version__}")

@@ -15,8 +15,8 @@
 
 ## 1. Docs and scaffold
 
-- [ ] 1.1 Add a short G0b section to `docs/architecture.md`: the `evaluation/g0b/` package, its commands, its data paths (design Decision 1), and what it reuses from `evaluation/g0/`. Verify: every path named matches the design's tables.
-- [ ] 1.2 Create `evaluation/g0b/` with `cli.py`, registered as `evidence-mapper g0b`, and `guard.py`.
+- [x] 1.1 Add a short G0b section to `docs/architecture.md`: the `evaluation/g0b/` package, its commands, its data paths (design Decision 1), and what it reuses from `evaluation/g0/`. Verify: every path named matches the design's tables.
+- [x] 1.2 Create `evaluation/g0b/` with `cli.py`, registered as `evidence-mapper g0b`, and `guard.py`.
   - The guard has three scopes: dev30 (A and V), the 23 pilot comments (smoke only), and the anchor pool, which is the 91 dev clusters that are neither in dev30 nor task10 a to d.
   - Anything else is refused, and the holdout is refused by name.
 
@@ -26,7 +26,7 @@
 
 ## 2. The anchor
 
-- [ ] 2.1 `anchor_set.py`: the rule from `gate.md` (Data) and design Decision 2.
+- [x] 2.1 `anchor_set.py`: the rule from `gate.md` (Data) and design Decision 2.
   - **Pool:** pool comments with at least 5 grid sentences.
   - **Short stratum:** 5 to 40 sentences, in split order, until it holds at least 150 sentences.
   - **Long stratum:** more than 40 sentences, the first 2 in split order, each cut to its first 60 sentences.
