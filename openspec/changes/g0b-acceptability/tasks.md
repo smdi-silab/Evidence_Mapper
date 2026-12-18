@@ -75,13 +75,13 @@
   - a complete run is refused a second time.
 
   Verify: tests with `models/fake.py` cover a valid call, an unknown unit ID, the shared ceiling refusal and the repeat-run refusal.
-- [ ] 5.4 Run `g0b validity --estimate-only` for 3 dev30 runs and the pilot smoke run. It makes no call. Verify: the call counts and estimate are reported to the lead.
+- [x] 5.4 Run `g0b validity --estimate-only` for 3 dev30 runs and the pilot smoke run. It makes no call. Verify: the call counts and estimate are reported to the lead.
 - [ ] 5.5 **(Bedrock; the lead approves the budget first)** Smoke-test `g0-u2@v2` once on the 23 pilot comments (`--smoke`, not scored). Fix only format problems, recording each fix in the commit message. Verify: the smoke manifest exists, and its measured cost is reported.
 - [ ] 5.6 `constants.py` (review wording, reason list, seeds), `freeze.py` and `g0b freeze`. They write `data/manifests/g0b/frozen.json` with the hashes listed in design Decision 8, and refuse to overwrite. Scored commands refuse a changed configuration or a dirty tree. Verify: a test shows a changed prompt and a changed constant are each refused. After the lead has read the instruction files (3.1), run it and commit the file: **this is the freeze.**
 
 ## 6. The review page
 
-- [ ] 6.1 `review.py` and `g0b review`, on G0's page server (design Decision 6):
+- [x] 6.1 `review.py` and `g0b review`, on G0's page server (design Decision 6):
   - one comment per screen, all its grid sentences, each with reader A's propositions (kind and statement);
   - Agree or Disagree per proposition, with an optional reason from the frozen list;
   - "+ Missing claim" and "+ Missing recommendation" on every sentence, removable;
@@ -98,17 +98,17 @@
 
 ## 7. Scoring
 
-- [ ] 7.1 `score.py`:
+- [x] 7.1 `score.py`:
   - **A:** G0's U2 min-count rule, pooled F1, bootstrap (B = 10,000, the frozen seed, one stratum), shuffle baseline and the -0313/-0338 breakdown, on dev30.
   - **V:** pooled over the `g0b` runs, with plain and adjusted Wilson.
   - **D:** (Disagree + Missing) ÷ (reader A's propositions + Missing), with its bootstrap interval, D by kind and by stratum, the Disagree/Missing split and the reason counts.
 
   Verify: tests on hand-made reviews check D, its denominator, the splitting cases from `gate.md` and the by-kind split, with expected values computed by hand.
-- [ ] 7.2 `g0b score` writes `data/manifests/g0b/scorecard.json`: numerators, denominators, intervals, seeds, input hashes, each metric's `clears`, and its DIRECTIONAL or NOT_MEASURED state against `gate.md`'s minimums. It refuses until every read is imported and every proposition is marked. Verify: a test shows each refusal, and a fixture run writes a scorecard with no text.
+- [x] 7.2 `g0b score` writes `data/manifests/g0b/scorecard.json`: numerators, denominators, intervals, seeds, input hashes, each metric's `clears`, and its DIRECTIONAL or NOT_MEASURED state against `gate.md`'s minimums. It refuses until every read is imported and every proposition is marked. Verify: a test shows each refusal, and a fixture run writes a scorecard with no text.
 
 ## 8. Integration check before the scored runs
 
-- [ ] 8.1 Dry run on fixtures, from start to finish: anchor rule, grid, tasks, import, review file, score, with fake readers and `models/fake.py`. Verify:
+- [x] 8.1 Dry run on fixtures, from start to finish: anchor rule, grid, tasks, import, review file, score, with fake readers and `models/fake.py`. Verify:
   - `openspec validate g0b-acceptability --strict` passes;
   - the full pipeline test suite and the CI commands (`.github/workflows/pipeline.yml`) pass locally;
   - nothing G0 or step 5 froze is changed.

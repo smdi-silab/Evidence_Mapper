@@ -8,6 +8,7 @@ IDs, counts, hashes and costs only (SP-01).
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -37,6 +38,8 @@ from evidence_mapper.evaluation.g0.cli import (
 from evidence_mapper.evaluation.g0.tasks import Unit
 from evidence_mapper.evaluation.g0b import anchor_set as an
 from evidence_mapper.evaluation.g0b import freeze as fz
+from evidence_mapper.evaluation.g0b import review as rv
+from evidence_mapper.evaluation.g0b import score as sc
 from evidence_mapper.evaluation.g0b import tasks as tk
 from evidence_mapper.evaluation.g0b import validity as bv
 from evidence_mapper.evaluation.g0b.guard import (
@@ -583,3 +586,315 @@ def validity_cmd(
     )
     if not tl.complete:
         typer.echo("INCOMPLETE: see the manifest's notes")
+
+
+# --- the lead's review (task 6.1) ---
+
+
+def anchor_labels(ctx: Ctx, rs: ReadSet) -> rv.ReaderLabels:
+    """Reader A's anchor labels, refused before they are all imported (stop criterion 3)."""
+    try:
+        return rv.reader_labels(ctx.root, load_reads(ctx.root), rs.set_id, rs.comment_ids)
+    except rv.ReviewError as err:
+        raise fail(err, REFUSED) from None
+
+
+@g0b_app.command("review")
+def review_cmd(
+    port: Annotated[int, typer.Option("--port", help="Port (0: any free port).")] = 0,
+    browser: Annotated[
+        bool, typer.Option("--browser/--no-browser", help="Open the page in a browser.")
+    ] = True,
+    split: SplitOpt = SPLIT_ID,
+) -> None:
+    """The lead's review page: mark each of reader A's anchor propositions Agree or Disagree,
+    and add Missing marks. Every click is saved to data/work/g0b/anchor/review.json
+    (gitignored). Refuses before reader A's anchor reads are imported, on reader A labels that
+    changed after the review began, and on a configuration that differs from the freeze."""
+    ctx = load_ctx(split)
+    rs = read_set(ctx, tk.G0bSet.anchor)
+    check_frozen(ctx)
+    labels = anchor_labels(ctx, rs)
+    grids_sha = sha256_file(rs.grids_path)
+
+    def load() -> rv.ReviewFile:
+        return rv.load_review(ctx.root, rs.set_id, grids_sha, labels)
+
+    try:
+        load()
+    except rv.ReviewError as err:
+        raise fail(err, REFUSED) from None
+    ids = rv.reviewed(labels, rs.comment_ids)
+    built = build(ctx, ids)
+    gf = load_anchor_grids(ctx.root)
+    problems = tk.check_anchor_grids(built, gf)
+    problems = [p for p in problems if "not in the anchor" not in p]  # failed re-reads
+    if problems:
+        raise fail("Refused:\n  " + "\n  ".join(problems))
+    tasks = {b.record.comment_id: b for b in built}
+    try:
+        server = rv.review_server(ctx.root, load, labels, rs.comment_ids, tasks, rs.grids, port)
+    except rv.ReviewError as err:
+        raise fail(err) from None
+    p = rv.progress(load(), labels, rs.comment_ids)
+    typer.echo(
+        f"Review: {p.total} comments, {p.propositions} propositions; {p.done} comments done, "
+        f"{p.marked} propositions marked so far"
+    )
+    if labels.failed:
+        typer.echo(f"Not reviewed (failed after a re-read): {', '.join(labels.failed)}")
+    typer.echo("Review page (this machine only). Open this link if no browser opens:")
+    typer.echo(server.url)
+    typer.echo("Every click is saved. Press Ctrl+C here when you're done or taking a break.")
+    if browser:
+        import webbrowser
+
+        webbrowser.open(server.url)
+    try:
+        server.httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.httpd.server_close()
+    _review_summary(load(), labels, rs.comment_ids)
+
+
+def _review_summary(review: rv.ReviewFile, labels: rv.ReaderLabels, ids: list[str]) -> None:
+    p = rv.progress(review, labels, ids)
+    typer.echo(
+        f"Review page stopped: {p.done} of {p.total} comments done, {p.marked} of "
+        f"{p.propositions} propositions marked, {p.missing} Missing marks, "
+        f"{p.seconds_open / 60:.1f} min open in all"
+    )
+    if rv.complete(review, labels, ids):
+        typer.echo("The review is complete: `g0b score` can run.")
+
+
+# --- scoring (task 7.2) ---
+
+
+def scorecard_path(root: Path) -> Path:
+    return g0b_dir(root) / "scorecard.json"
+
+
+@dataclass
+class _ReaderReads:
+    counts: dict[str, sc.Counts]  # comment ID -> (sentence, kind) counts
+    failed_after_reread: list[str]
+    labels_sha256: list[str]
+    model_ids: list[str]
+
+
+def _reader_reads(ctx: Ctx, reads: r.ReadsFile, rs: ReadSet, reader: r.Reader) -> _ReaderReads:
+    """Every comment's valid read for one (set, reader), from the kept labels files, each
+    checked against its recorded hash. Refuses while any comment is unread, or failed and not
+    yet re-read."""
+    cov = r.coverage(reads, rs.set_id, Unit.u2, reader, rs.comment_ids)
+    pending = sorted(c for c, n in cov.failing.items() if n < 2)
+    if cov.missing or pending:
+        raise fail(
+            f"Refused: {rs.which}/{reader} isn't fully imported: {len(cov.missing)} comments not "
+            f"read, {len(pending)} failed and awaiting their re-read",
+            REFUSED,
+        )
+    imports = {
+        i.labels_sha256: i
+        for i in reads.imports
+        if (i.set_id, i.unit, i.reader) == (rs.set_id, Unit.u2, reader)
+    }
+    grids_sha = sha256_file(rs.grids_path)
+    parsed: dict[str, r.Parsed] = {}
+    counts: dict[str, sc.Counts] = {}
+    for cid, sha in sorted(cov.valid.items()):
+        imp = imports[sha]
+        if imp.grids_sha256 != grids_sha:
+            raise fail(
+                f"Refused: a {rs.which}/{reader} read was made on another grids file", REFUSED
+            )
+        if sha not in parsed:
+            path = ctx.root / imp.stored
+            try:
+                body = path.read_text(encoding="utf-8")
+            except OSError:
+                raise fail(f"Refused: the kept labels file {path} is missing", REFUSED) from None
+            if hashlib.sha256(body.encode("utf-8")).hexdigest() != sha:
+                raise fail(f"Refused: {path} differs from its recorded hash", REFUSED)
+            parsed[sha] = r.parse(body, Unit.u2, rs.set_id)
+        counts[cid] = r.positives(parsed[sha].comments[cid], Unit.u2)
+    shas = sorted(set(cov.valid.values()))
+    return _ReaderReads(
+        counts=counts,
+        failed_after_reread=cov.failed_after_reread(),
+        labels_sha256=shas,
+        model_ids=sorted({imports[x].model_id for x in shas}),
+    )
+
+
+def _validity_runs(root: Path, set_id: str) -> tuple[list[sc.ValidityRun], dict[str, str]]:
+    """G0b's scored runs on dev30, from their committed manifests (and work outputs)."""
+    runs, hashes = [], {}
+    for m in bv.ledger(root).runs:
+        if m.phase != bv.PHASE or [x.id for x in m.inputs.sets] != [set_id]:
+            continue
+        call_ids: set[str] | None = None
+        invalid: set[str] | None = None
+        outputs = v.run_work_dir(root, m.run_id) / "g0-outputs.json"
+        if outputs.is_file():
+            calls = json.loads(outputs.read_text(encoding="utf-8"))["calls"]
+            call_ids = {c["call_id"] for c in calls if c["called"]}
+            invalid = {
+                c["call_id"]
+                for c in calls
+                if c["called"] and not c["valid"] and c["error"] not in v.INFRA_ERRORS
+            }
+        c = m.counts
+        runs.append(
+            sc.ValidityRun(
+                run_id=m.run_id,
+                complete=bool(c.get("complete", 0)),
+                valid=c.get("validity_numerator", 0),
+                denominator=c.get("validity_denominator", 0),
+                infrastructure_errors=c.get("infrastructure_errors", 0),
+                invalid_by={k[8:]: n for k, n in c.items() if k.startswith("invalid_")},
+                call_ids=call_ids,
+                invalid_calls=invalid,
+            )
+        )
+        hashes[m.run_id] = sha256_file(runs_manifest_dir(root) / f"{m.run_id}.json")
+    return runs, hashes
+
+
+@g0b_app.command("score")
+def score_cmd(split: SplitOpt = SPLIT_ID) -> None:
+    """Score G0b (gate.md): A, V and D and the decision rule, into
+    data/manifests/g0b/scorecard.json (written once, never overwritten; no text).
+
+    Refuses while any read is missing or awaits its re-read, before every one of reader A's
+    anchor propositions is marked, on a configuration that differs from the freeze and on a
+    dirty tree."""
+    ctx = load_ctx(split)
+    check_frozen(ctx, clean=True)
+    frozen = fz.load_freeze(ctx.root)
+    out_path = scorecard_path(ctx.root)
+    if out_path.exists():
+        raise fail(f"Refused: {out_path} exists; the G0b scorecard is never overwritten", REFUSED)
+    dev30 = read_set(ctx, tk.G0bSet.dev30)
+    anchor = read_set(ctx, tk.G0bSet.anchor)
+    reads = load_reads(ctx.root)
+    per = {rd: _reader_reads(ctx, reads, dev30, rd) for rd in r.Reader}
+
+    # D: reader A's anchor reads, then the review (unless stop criterion 2 applies).
+    cov = r.coverage(reads, anchor.set_id, Unit.u2, r.Reader.a, anchor.comment_ids)
+    pending = sorted(c for c, n in cov.failing.items() if n < 2)
+    if cov.missing or pending:
+        raise fail(
+            f"Refused: anchor/a isn't fully imported: {len(cov.missing)} comments not read, "
+            f"{len(pending)} failed and awaiting their re-read",
+            REFUSED,
+        )
+    anchor_failed = cov.failed_after_reread()
+    af, anchor_sha = load_anchor(ctx.root)
+    strata = [(x.comment_id, str(x.stratum)) for x in af.anchor]
+    hashes = {
+        "frozen": sha256_file(fz.frozen_path(ctx.root)),
+        "dev30_grids": sha256_file(dev30.grids_path),
+        "anchor_grids": sha256_file(anchor.grids_path),
+        "anchor_order": anchor_sha,
+        "reads": sha256_file(reads_path(ctx.root)),
+    }
+    sp = frozen.config.scoring
+    b_draws = int(sp["bootstrap_b"])
+    if len(anchor_failed) > sc.STOP2_ANCHOR_MAX_FAILED:
+        d_props: dict[str, dict[str, list]] = {}
+        reviews: dict[str, rv.CommentReview] = {}
+        anchor_files: list[str] = []
+    else:
+        labels = anchor_labels(ctx, anchor)
+        review = rv.load_review(ctx.root, anchor.set_id, hashes["anchor_grids"], labels)
+        if not rv.review_path(ctx.root).is_file() or not rv.complete(
+            review, labels, anchor.comment_ids
+        ):
+            p = rv.progress(review, labels, anchor.comment_ids)
+            raise fail(
+                f"Refused: the review isn't complete ({p.done} of {p.total} comments done, "
+                f"{p.marked} of {p.propositions} propositions marked); run `g0b review`",
+                REFUSED,
+            )
+        d_props = {
+            c: {u: [x.kind for x in ps] for u, ps in labels.propositions.get(c, {}).items()}
+            for c in rv.reviewed(labels, anchor.comment_ids)
+        }
+        reviews = dict(review.comments)
+        anchor_files = sorted(set(labels.files.values()))
+        hashes["review"] = sha256_file(rv.review_path(ctx.root))
+    runs, run_hashes = _validity_runs(ctx.root, dev30.set_id)
+    a_metric = sc.agreement(
+        dev30.comment_ids,
+        per[r.Reader.a].counts,
+        per[r.Reader.b].counts,
+        dev30.grids,
+        {str(rd): x.failed_after_reread for rd, x in per.items()},
+        b_draws=b_draws,
+        seed=int(sp["bootstrap_seed_a"]),
+        permutations=int(sp["shuffle_permutations"]),
+        shuffle_seed=int(sp["shuffle_seed"]),
+    )
+    v_metric = sc.validity(runs)
+    d_metric = sc.disagree(
+        strata, d_props, reviews, anchor_failed, b_draws=b_draws, seed=int(sp["bootstrap_seed_d"])
+    )
+    anchor_models = sorted(
+        {
+            i.model_id
+            for i in reads.imports
+            if (i.set_id, i.reader) == (anchor.set_id, r.Reader.a)
+            and i.labels_sha256 in anchor_files
+        }
+    )
+    git = git_info()
+    card = sc.Scorecard(
+        created_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        code_commit=git.code_commit,
+        worktree_clean=git.worktree_clean,
+        dev30_set_id=dev30.set_id,
+        anchor_set_id=anchor.set_id,
+        inputs=hashes,
+        labels_files={
+            **{f"dev30/{rd}": x.labels_sha256 for rd, x in per.items()},
+            "anchor/a": anchor_files,
+        },
+        reader_models={
+            **{f"dev30/{rd}": x.model_ids for rd, x in per.items()},
+            "anchor/a": anchor_models,
+        },
+        run_manifests=dict(sorted(run_hashes.items())),
+        thresholds=dict(frozen.config.thresholds),
+        seeds={
+            "bootstrap_b": b_draws,
+            "bootstrap_seed_a": int(sp["bootstrap_seed_a"]),
+            "bootstrap_seed_d": int(sp["bootstrap_seed_d"]),
+            "shuffle_permutations": int(sp["shuffle_permutations"]),
+            "shuffle_seed": int(sp["shuffle_seed"]),
+        },
+        agreement=a_metric,
+        validity=v_metric,
+        disagree=d_metric,
+        passes=a_metric.clears and v_metric.clears and d_metric.clears,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("x", encoding="utf-8") as f:
+        f.write(card.model_dump_json(indent=2) + "\n")
+    typer.echo(f"Wrote {out_path} (sha256 {sha256_file(out_path)})")
+    _score_summary(card)
+
+
+def _score_summary(card: sc.Scorecard) -> None:
+    a, vm, d = card.agreement, card.validity, card.disagree
+    low = f"{a.interval.low:.3f}" if a.interval.low is not None else "n/a"
+    typer.echo(f"A: F1 {a.f1.x}/{a.f1.n}, lower bound {low}, {a.status}; clears {a.clears}")
+    typer.echo(f"V: {vm.valid.x}/{vm.valid.n}, {vm.status}; clears {vm.clears}")
+    typer.echo(
+        f"D: {d.d.x}/{d.d.n}, {d.status}; clears {d.clears} "
+        f"({d.comments_reviewed} comments, {d.minutes_open} min open)"
+    )
+    typer.echo(f"Decision rule (A, V and D all clear): {card.passes}")
