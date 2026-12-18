@@ -468,6 +468,23 @@ class RunInputs:
     design: DesignInfo
 
 
+@dataclass(frozen=True)
+class RunNaming:
+    """How a run is named and filed. The defaults are G0's; G0b passes its own (g0b design
+    Decision 5), so its runs never count toward G0's ledger or repeat check."""
+
+    stage: str = "g0"  # the run ID's stage part
+    unit_tag: str | None = None  # the unit in the run ID; None: the unit's own name
+    phase: str = PHASE
+    smoke_phase: str = SMOKE_PHASE
+    variant: str = "g0"
+    gate: str = "G0"  # in the manifest's notes
+    budget_usd: Decimal = BUDGET_USD
+
+
+G0_NAMING = RunNaming()
+
+
 @dataclass
 class ValidityResult:
     run_id: str
@@ -491,11 +508,17 @@ def run_validity(
     git: GitInfo | None = None,
     extra_versions: dict[str, str] | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    expected_prompt: str | None = None,
+    naming: RunNaming = G0_NAMING,
 ) -> ValidityResult:
     """One run of one unit: every call, then the manifest (committed) and the outputs (work
-    dir). The caller has run the guard, the freeze check and `check_ceilings`."""
-    if prompt.prompt_id != PROMPTS[unit]:
-        raise ValidityRefusal(f"{unit} runs use {PROMPTS[unit]}, not {prompt.prompt_id}")
+    dir). The caller has run the guard, the freeze check and `check_ceilings`.
+
+    `expected_prompt` is the only prompt accepted; `None` keeps G0's (`PROMPTS[unit]`).
+    `naming` files the run; the default is G0's."""
+    want = expected_prompt if expected_prompt is not None else PROMPTS[unit]
+    if prompt.prompt_id != want:
+        raise ValidityRefusal(f"{unit} runs use {want}, not {prompt.prompt_id}")
     smoke = run is None
     if smoke and unit == Unit.u1:
         raise ValidityRefusal("U1 has no smoke run: E1 is frozen as it is")
@@ -510,7 +533,7 @@ def run_validity(
         outcomes = call_units(client, unit, inputs.tasks, inputs.grids, prompt, cap, spend)
     finished = now()
     tag = "smoke" if smoke else f"run{run}"
-    run_id = make_run_id("g0", f"qwen3-32b-{unit}-{tag}", started)
+    run_id = make_run_id(naming.stage, f"qwen3-32b-{naming.unit_tag or unit}-{tag}", started)
     records = [o.record for o in outcomes if o.record is not None]
     t = tally(outcomes)
 
@@ -564,9 +587,9 @@ def run_validity(
     units_in_calls = sum(len(o.unit_ids) for o in outcomes)
     manifest = RunManifest(
         run_id=run_id,
-        phase=SMOKE_PHASE if smoke else PHASE,
+        phase=naming.smoke_phase if smoke else naming.phase,
         stage=f"{STAGE_PREFIX}{unit}",
-        variant="g0",
+        variant=naming.variant,
         inputs=inputs_for(
             inputs.data_dir,
             inputs.freeze,
@@ -611,9 +634,10 @@ def run_validity(
             wall_ms=int(round((time.monotonic() - t0) * 1000)),
         ),
         notes=(
-            f"G0 validity, {unit}, {'smoke (not scored)' if smoke else f'run {run} of {RUNS}'}; "
+            f"{naming.gate} validity, {naming.unit_tag or unit}, "
+            f"{'smoke (not scored)' if smoke else f'run {run} of {RUNS}'}; "
             f"max output tokens {cap} (E1's R8a cap); budget_usd is this invocation's, within "
-            f"G0's ${BUDGET_USD}"
+            f"{naming.gate}'s ${naming.budget_usd}"
             + (
                 ""
                 if t.complete

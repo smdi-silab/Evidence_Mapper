@@ -48,6 +48,7 @@ The new subpackage imports from `evaluation/g0/` and doesn't edit G0's frozen fi
 | `anchor_set.py` | sentence counts for the pool, the anchor rule (strata and cuts) and the cut grid |
 | `constants.py` | the review wording, the reason list, the seeds (frozen) |
 | `freeze.py` | writes and checks `data/manifests/g0b/frozen.json` (G0's pattern) |
+| `validity.py` | G0b's run naming, its $1 and 300-attempt ledger, and the repeat-run check (added in apply; Decision 5) |
 | `review.py` | the lead's review page and its file (Decision 6) |
 | `score.py` | A, V and D, and the reported metrics; writes the scorecard |
 | `cli.py` | the commands |
@@ -112,7 +113,8 @@ Commands, in the order they run:
 ### 5. Validity (`g0b validity`)
 
 - **The prompt:** `pipeline/prompts/g0-u2/v2.md` is `v1.md` with its "Once per block" rule replaced by the memoryless rule, the duplicate-text rule kept. Nothing else changes: schema `g0_u2_output.v1`, call packing (6,000 characters, whole sentences, one segment), output limits, temperature 0, reasoning effort low, at most 2 retries, and Bedrock `qwen.qwen3-32b-v1:0`.
-- **One parameter added to `run_validity`:** `expected_prompt: str | None = None`. When it's `None` the check is G0's, so G0's behavior and tests are unchanged.
+- **Parameters added to `run_validity`:** `expected_prompt: str | None = None`. When it's `None` the check is G0's, so G0's behavior and tests are unchanged.
+  - **Added in apply (2026-12-18):** `run_validity` also hardcoded G0's run-ID stage, phase and notes, so G0b runs would have been filed as G0's, counted in G0's ledger and seen by its repeat check. A second keyword parameter, `naming: RunNaming = G0_NAMING`, carries the run-ID stage and unit tag, phase, variant and the ceiling named in the notes. Its default is G0's, so G0's behavior and tests are unchanged. G0b's ledger, ceilings and repeat check are in `evaluation/g0b/validity.py`.
 - **Run identity:** run IDs are `run-<ts>-g0b-qwen3-32b-u2m-run<n>`, with phase `g0b`.
 - **Budget:** one spend guard over every G0b run: $1 and 300 attempts, smoke runs included.
 - **Infrastructure errors** follow G0's rule.

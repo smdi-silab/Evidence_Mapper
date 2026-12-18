@@ -41,7 +41,7 @@
 
 ## 3. Instructions and task files
 
-- [ ] 3.1 Write `docs/g0b/reader-u2m.md` and `docs/g0b/lead-review.md` (design Decision 3).
+- [x] 3.1 Write `docs/g0b/reader-u2m.md` and `docs/g0b/lead-review.md` (design Decision 3).
   - **`reader-u2m.md`** is G0's `reader-u2.md`, changed only in "Which sentence": memoryless, the duplicate-text rule kept, rubric §2.3's restatement and fuller-mention rules named as not applying. It also says from the start to apply only the rubric sections it names (-0313).
   - **`lead-review.md`** sends the lead to the same sections, quotes `gate.md`'s Agree, Disagree and Missing definitions word for word, including the splitting cases, and explains the page.
 
@@ -52,7 +52,7 @@
 
 ## 4. Reader import
 
-- [ ] 4.1 `g0b import --set {dev30,anchor} --reader {a,b} --model-id M --labels F` reuses G0's U2 reader schema and grid checks.
+- [x] 4.1 `g0b import --set {dev30,anchor} --reader {a,b} --model-id M --labels F` reuses G0's U2 reader schema and grid checks.
   - It refuses reader B on the anchor.
   - It records the hash, counts, model ID and failed comments in `data/manifests/g0b/reads.json`, and keeps a copy under `data/work/g0b/`.
   - A comment that already has a valid read is refused again, so only failed comments are re-read (G0's rule).
@@ -61,14 +61,14 @@
 
 ## 5. Prompt, validity runs, smoke test and the freeze
 
-- [ ] 5.1 Write `pipeline/prompts/g0-u2/v2.md`: G0's `v1.md`, with "Once per block" replaced by the memoryless rule and the duplicate-text rule kept. Verify:
+- [x] 5.1 Write `pipeline/prompts/g0-u2/v2.md`: G0's `v1.md`, with "Once per block" replaced by the memoryless rule and the duplicate-text rule kept. Verify:
   - `load_prompt("g0-u2@v2")` loads it;
   - a `diff` against `v1.md` shows only that rule changed;
   - `g0-u2/v1.md` is unchanged.
-- [ ] 5.2 Add `expected_prompt: str | None = None` to `run_validity` in `evaluation/g0/validity.py` (design Decision 5). `None` keeps G0's check. Verify:
+- [x] 5.2 Add `expected_prompt: str | None = None` to `run_validity` in `evaluation/g0/validity.py` (design Decision 5). `None` keeps G0's check. Verify:
   - a new test shows `g0-u2@v2` accepted with `expected_prompt` and refused without it;
   - `tests/g0/` passes unchanged.
-- [ ] 5.3 `g0b validity --run N --budget-usd X [--estimate-only] [--smoke]`:
+- [x] 5.3 `g0b validity --run N --budget-usd X [--estimate-only] [--smoke]`:
   - G0's call packing and validity check for U2, with prompt `g0-u2@v2`;
   - run IDs `run-<ts>-g0b-qwen3-32b-u2m-run<n>` and phase `g0b`;
   - one spend guard over all G0b runs ($1, 300 attempts);
