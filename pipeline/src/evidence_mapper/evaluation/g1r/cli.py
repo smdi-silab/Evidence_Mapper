@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -24,6 +25,7 @@ from evidence_mapper.evaluation.g1r import constants as k
 from evidence_mapper.evaluation.g1r import freeze as fz
 from evidence_mapper.evaluation.g1r import guard as gd
 from evidence_mapper.evaluation.g1r import labels as lb
+from evidence_mapper.evaluation.g1r import score as sc
 from evidence_mapper.runs.guard import DevSelection
 from evidence_mapper.runs.inputs import dev_tasks
 from evidence_mapper.split.lookup import SplitIndex
@@ -235,3 +237,89 @@ def summary(review: rv.ReviewFile, labels: rv.ReaderLabels, ids: list[str]) -> N
             if not review.comments.get(c, rv.CommentReview()).done or rv.unmarked(review, labels, c)
         ]
         typer.echo(f"Not done yet: {len(left)} comments")
+
+
+# --- scoring (task 5.3) ---
+
+
+def scorecard_path(root: Path) -> Path:
+    return root / "manifests" / "g1r" / "scorecard.json"
+
+
+@g1r_app.command("score")
+def score_cmd() -> None:
+    """Score G1r (gate.md): D, its breakdowns and run agreement, into
+    data/manifests/g1r/scorecard.json (written once, never overwritten; counts, ratios and
+    hashes only). Refuses before the review is complete (naming each comment left), on a
+    configuration that differs from the committed freeze, and on a dirty tree."""
+    ctx = load_ctx()
+    frozen = check_frozen(ctx, clean=True)
+    out_path = scorecard_path(ctx.root)
+    if out_path.exists():
+        raise fail(f"Refused: {out_path} exists; the G1r scorecard is never overwritten", REFUSED)
+    review, grids = open_review(ctx)
+    review_path = rv.review_path(ctx.root, REVIEW_FILE)
+    if not review_path.is_file():
+        raise fail("Refused: no review yet; run `g1r review`", REFUSED)
+    sp = frozen.config.scoring
+    b_draws, seed = int(sp["bootstrap_b"]), int(sp["bootstrap_seed"])
+    try:
+        d_metric = sc.disagree(
+            ctx.comment_ids,
+            sc.kinds_by_sentence(review.labels),
+            review.load().comments,
+            b_draws=b_draws,
+            seed=seed,
+        )
+    except sc.IncompleteReview as err:
+        raise fail(f"{err}\nRun `g1r review` to finish it.", REFUSED) from None
+    run1 = sc.counts(review.labels)
+    agreements = []
+    for rid in k.COMPARISON_RUN_IDS:
+        try:
+            other = lb.qwen_labels(fz.outputs_path(ctx.root, rid), grids, ctx.comment_ids)
+        except lb.LabelsError as err:
+            raise fail(err, REFUSED) from None
+        agreements.append(sc.run_agreement(k.RUN_ID, run1, rid, sc.counts(other), ctx.comment_ids))
+    hashes = {"frozen": sha256_file(fz.frozen_path(ctx.root))}
+    hashes |= {f.role: f.sha256 for f in frozen.config.files}
+    hashes["review"] = sha256_file(review_path)
+    git = git_info()
+    card = sc.Scorecard(
+        created_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        code_commit=git.code_commit,
+        worktree_clean=git.worktree_clean,
+        set_id=ctx.set_id,
+        run_id=k.RUN_ID,
+        comment_ids=list(ctx.comment_ids),
+        inputs=hashes,
+        thresholds=dict(frozen.config.thresholds),
+        seeds={"bootstrap_b": b_draws, "bootstrap_seed": seed},
+        disagree=d_metric,
+        run_agreement=agreements,
+        passes=d_metric.clears,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("x", encoding="utf-8") as f:
+        f.write(card.model_dump_json(indent=2) + "\n")
+    typer.echo(f"Wrote {out_path} (sha256 {sha256_file(out_path)})")
+    score_summary(card)
+
+
+def score_summary(card: sc.Scorecard) -> None:
+    d = card.disagree
+    low = f"{d.interval.low:.3f}" if d.interval.low is not None else "n/a"
+    high = f"{d.interval.high:.3f}" if d.interval.high is not None else "n/a"
+    typer.echo(
+        f"D: {d.d.x}/{d.d.n}, {d.status}; clears {d.clears} (interval {low} to {high}; "
+        f"{d.comments_reviewed} comments, {d.minutes_open} min open)"
+    )
+    if d.reasons:
+        typer.echo("  " + "; ".join(d.reasons))
+    typer.echo(
+        f"Disagree {d.split['disagree'].x}, Missing {d.split['missing'].x}; Missing rate "
+        f"{d.missing_rate.x}/{d.missing_rate.n}"
+    )
+    for ra in card.run_agreement:
+        typer.echo(f"Run agreement with {ra.other_run_id}: {ra.agreement.x}/{ra.agreement.n}")
+    typer.echo(f"Decision rule (D clears): {card.passes}")

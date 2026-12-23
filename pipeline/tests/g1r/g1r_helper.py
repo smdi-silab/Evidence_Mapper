@@ -236,3 +236,28 @@ def commit_freeze(env: AnnEnv) -> None:
         _git(env.data_dir, "init", "-q")
     _git(env.data_dir, "add", "manifests/g1r/frozen.json")
     _git(env.data_dir, "commit", "-q", "-m", "freeze")
+
+
+def complete_review(env: AnnEnv, disagree: int = 0) -> None:
+    """Mark every proposition Agree (the first `disagree` Disagree), add one Missing mark on
+    main, and mark every comment done, as the page would save it."""
+    from evidence_mapper.evaluation.g0b.constants import Mark
+    from evidence_mapper.evaluation.g1r import cli as g1r_cli
+
+    ctx = g1r_cli.load_ctx()
+    review, _ = g1r_cli.open_review(ctx)
+    saved = review.load()
+    n = 0
+    for cid in ctx.comment_ids:
+        cr = saved.comment(cid)
+        for key in rv.keys(review.labels, cid):
+            mark = Mark.disagree if n < disagree else Mark.agree
+            cr.marks[key] = rv.PropMark(mark=mark, at="t")
+            n += 1
+        cr.done = True
+        cr.seconds_open = 60.0
+    first = sentences(env, env.main)[0]
+    saved.comment(env.main).missing.append(
+        rv.MissingMark(id="m1", sentence=first, kind="recommendation", at="t")
+    )
+    rv.save_review(env.data_dir, saved, review_file=g1r_cli.REVIEW_FILE)
