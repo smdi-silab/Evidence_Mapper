@@ -128,7 +128,7 @@
 - [x] 9.3 **(Bedrock; the lead approves the budget first)** Run `g0b validity` 3 times on dev30. Stop at $1 or 300 attempts. Verify: 3 run manifests are committed, and the measured total cost is reported.
 - [x] 9.4 **(The lead)** Review reader A's anchor labels with `g0b review`. Verify: `review.json` marks every proposition, and the total time open is reported.
 - [x] 9.5 Run `g0b score` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the result follows from them.
-- [ ] 9.6 **(Only if triggered)** Apply `gate.md`'s fallbacks:
+- [x] 9.6 **(Only if triggered)** Apply `gate.md`'s fallbacks:
   - fallback 1: one build fix, then re-measure V once;
   - fallbacks 2 and 3: record STOP and what follows.
 
@@ -136,7 +136,7 @@
 
 ## 10. Results
 
-- [ ] 10.1 Write `results.md`:
+- [x] 10.1 Write `results.md`:
   - run IDs, manifest hashes and cost;
   - every metric with its numerator and denominator, and a verdict per metric (experiment design §8.2);
   - the reader model IDs and the lead's review time;
