@@ -183,3 +183,56 @@ def labels_for(props: Props) -> rv.ReaderLabels:
         {c: "f" * 64 for c in props},
         [],
     )
+
+
+def g1r(*args: str, code: int = 0) -> str:
+    from fake_annotation import ANN_SENTINEL
+
+    result = runner.invoke(app, ["g1r", *args])
+    assert result.exit_code == code, result.output
+    assert ANN_SENTINEL not in result.output and STATEMENT not in result.output
+    return result.output
+
+
+def instructions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """`docs/g1r/lead-review.md` (written in task 6.1) as a temporary file."""
+    from evidence_mapper.evaluation.g1r import freeze as fz
+
+    path = tmp_path / "lead-review.md"
+    path.write_text("# G1r lead review (fixture)\n")
+    monkeypatch.setitem(fz.INSTRUCTIONS, "instructions:lead-review", path)
+    return path
+
+
+def ready(env: AnnEnv, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AnnEnv:
+    """Sets, grids, the three runs, the constants and the instructions: ready to freeze."""
+    setup(env)
+    all_runs(env, monkeypatch)
+    instructions(tmp_path, monkeypatch)
+    return env
+
+
+def freeze(monkeypatch: pytest.MonkeyPatch, git: GitInfo = CLEAN, code: int = 0) -> str:
+    from evidence_mapper.evaluation.g1r import cli as g1r_cli
+
+    monkeypatch.setattr(g1r_cli, "git_info", lambda: git)
+    return g1r("freeze", code=code)
+
+
+def _git(cwd: Path, *args: str) -> None:
+    import subprocess
+
+    subprocess.run(
+        ["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    )
+
+
+def commit_freeze(env: AnnEnv) -> None:
+    """Commit frozen.json in a git repository made in the fixture's data directory."""
+    if not (env.data_dir / ".git").exists():
+        _git(env.data_dir, "init", "-q")
+    _git(env.data_dir, "add", "manifests/g1r/frozen.json")
+    _git(env.data_dir, "commit", "-q", "-m", "freeze")
