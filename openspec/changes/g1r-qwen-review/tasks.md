@@ -53,11 +53,11 @@
 
 ## 7. The review (the lead)
 
-- [ ] 7.1 **The lead reviews** with `cd pipeline && uv run evidence-mapper g1r review`, until every proposition is marked and all 28 comments are done. **Stop:** this is the scored run. Verify: the command's closing summary shows 28 of 28 done and every proposition marked.
+- [x] 7.1 **The lead reviews** with `cd pipeline && uv run evidence-mapper g1r review`, until every proposition is marked and all 28 comments are done. **Stop:** this is the scored run. Verify: the command's closing summary shows 28 of 28 done and every proposition marked.
 
 ## 8. Score and results
 
-- [ ] 8.1 Run `g1r score` and commit the scorecard. Verify: the scorecard's hash goes in the commit message, and D's status is measured or DIRECTIONAL as the minimums say.
+- [x] 8.1 Run `g1r score` and commit the scorecard. Verify: the scorecard's hash goes in the commit message, and D's status is measured or DIRECTIONAL as the minimums say.
 - [ ] 8.2 Write `results.md`: inputs and hashes, the lead's review time, D with numerator and denominator and its interval, the reported-only metrics, run agreement, the verdict (experiment design §8.2), deviations, and the gate decision by `gate.md`'s decision rule and fallback, recorded with the lead's agreement. Verify: every number traces to the scorecard, and the file holds no comment text or statements.
 
 ## Workflow follow-up
