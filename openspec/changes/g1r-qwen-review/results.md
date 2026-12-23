@@ -56,7 +56,7 @@ The vocabulary is from experiment design §8.2, with the bar as `gate.md` sets i
 
 ## Gate decision
 
-**GO (proposed by Claude Code; to be recorded with the lead's agreement).** By `gate.md`'s decision rule, the gate passes: D = 1/181 = 0.0055 ≤ 0.10, with the minimum counts met.
+**GO.** Recorded 2026-12-23, with the lead's agreement in session. By `gate.md`'s decision rule, the gate passes: D = 1/181 = 0.0055 ≤ 0.10, with the minimum counts met.
 - **Stop criteria:**
   - none of the five triggered;
   - the inputs matched their hashes;
@@ -95,7 +95,7 @@ None. No threshold, stop criterion or fallback changed, so no ADR is needed. Not
 
 ## Next change
 
-If the lead agrees to GO:
+The lead agreed to GO on 2026-12-23. Next:
 1. **Verify and archive** this change. In the same commit, move G1r to Done in `docs/roadmap.md` ("GO: D = 1/181 = 0.0055") and update the items that depended on it (unit implementation, G3, G1).
 2. **Draft the ADR** named in "Decision fed" (memoryless U2 as the unit, the review standard, long technical reports out of scope), and update the decision register.
 3. **Rewrite G1** as the same review on fresh comments (reserved dev clusters or holdout), since G1r ran on dev data.
