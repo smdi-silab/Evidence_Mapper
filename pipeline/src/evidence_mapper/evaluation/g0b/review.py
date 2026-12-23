@@ -22,7 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -158,14 +158,26 @@ def prop_key(unit_id: str, index: int) -> str:
     return f"{unit_id}/{index}"
 
 
-def review_path(data_dir: Path) -> Path:
-    return data_dir / "work" / "g0b" / "anchor" / "review.json"
+G0B_REVIEW_FILE = Path("work") / "g0b" / "anchor" / "review.json"  # relative to the data dir
 
 
-def load_review(data_dir: Path, set_id: str, grids_sha256: str, labels: ReaderLabels) -> ReviewFile:
+def review_path(data_dir: Path, review_file: Path = G0B_REVIEW_FILE) -> Path:
+    """Where the review is saved: `review_file` under the data directory (G0b's by default;
+    G1r passes its own)."""
+    return data_dir / review_file
+
+
+def load_review(
+    data_dir: Path,
+    set_id: str,
+    grids_sha256: str,
+    labels: ReaderLabels,
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
+) -> ReviewFile:
     """The saved review, or a fresh one (not yet written). Refused if it was made against a
-    different grids file or different reader A labels."""
-    path = review_path(data_dir)
+    different grids file or different labels."""
+    path = review_path(data_dir, review_file)
     if not path.is_file():
         return ReviewFile(
             set_id=set_id,
@@ -192,8 +204,8 @@ def load_review(data_dir: Path, set_id: str, grids_sha256: str, labels: ReaderLa
     return rv
 
 
-def save_review(data_dir: Path, rv: ReviewFile) -> Path:
-    path = review_path(data_dir)
+def save_review(data_dir: Path, rv: ReviewFile, *, review_file: Path = G0B_REVIEW_FILE) -> Path:
+    path = review_path(data_dir, review_file)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(rv.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -378,6 +390,17 @@ show(cur);progress(state.progress);
 })();
 """
 
+
+@dataclass(frozen=True)
+class PageText:
+    """What the page says that isn't data: its title, the help line (naming the instructions
+    file) and the definitions. G0b's by default; G1r passes its own, from its constants."""
+
+    title: str
+    help: str  # trusted HTML
+    definitions: Mapping[str, str]
+
+
 HELP = (
     "Mark every proposition <b>Agree</b> or <b>Disagree</b> (keys A and D; J and K move). "
     "After Disagree you may pick a reason. Press <b>+ Missing claim</b> or <b>+ Missing "
@@ -385,16 +408,17 @@ HELP = (
     "<b>Next comment</b> works once every proposition on the screen has a mark. Every click "
     "is saved. Instructions: <code>docs/g0b/lead-review.md</code>."
 )
+G0B_PAGE = PageText(title="G0b review (memoryless U2)", help=HELP, definitions=DEFINITIONS)
 
 
 def _short_id(unit_id: str) -> str:
     return unit_id.rsplit("#", 1)[-1]
 
 
-def _definitions() -> str:
+def _definitions(definitions: Mapping[str, str]) -> str:
     return (
         "<dl class='defs'>"
-        + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in DEFINITIONS.items())
+        + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in definitions.items())
         + "</dl>"
     )
 
@@ -474,6 +498,8 @@ def render_page(
     grids: dict[str, CommentGrid],
     token: str,
     nonce: str,
+    *,
+    page: PageText = G0B_PAGE,
 ) -> str:
     ids = reviewed(labels, comment_ids)
     sections = [
@@ -490,14 +516,14 @@ def render_page(
     state = json.dumps({"token": token, "progress": _reply(rv, labels, comment_ids)}).replace(
         "<", "\\u003c"
     )
-    title = "G0b review (memoryless U2)"
+    title = esc(page.title)
     return (
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
         f"<title>{title}</title><style nonce='{nonce}'>{STYLE}</style></head><body>"
         f"<header><div class='bar'><strong>{title}</strong><span id='progress'></span>"
         "<span class='grow'></span><span id='status'></span>"
         "<button id='prev'>←</button><span id='where'></span><button id='next'>→</button>"
-        f"</div>{_definitions()}</header><p class='help'>{HELP}</p>"
+        f"</div>{_definitions(page.definitions)}</header><p class='help'>{page.help}</p>"
         + "".join(sections)
         + f"<script type='application/json' id='state' nonce='{nonce}'>{state}</script>"
         f"<script nonce='{nonce}'>{SCRIPT}</script></body></html>"
@@ -523,6 +549,8 @@ def make_routes(
     labels: ReaderLabels,
     comment_ids: list[str],
     grids: dict[str, CommentGrid],
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
 ) -> dict[str, Callable[[dict[str, Any]], dict[str, Any]]]:
     """The POST handlers. Each reloads review.json, checks the request against the anchor,
     the grid and reader A's labels, changes one thing and saves. A handler raises
@@ -538,7 +566,7 @@ def make_routes(
 
     def save(rv: ReviewFile, cr: CommentReview, **extra: Any) -> dict[str, Any]:
         cr.updated_at = _now()
-        save_review(data_dir, rv)
+        save_review(data_dir, rv, review_file=review_file)
         return {**_reply(rv, labels, comment_ids), **extra}
 
     def key_of(cid: str, body: dict[str, Any]) -> str:
@@ -610,7 +638,7 @@ def make_routes(
         if not 0 <= secs < float("inf"):
             raise ReviewError("seconds must be a number")
         cr.seconds_open = round(cr.seconds_open + min(secs, MAX_TICK_SECONDS), 1)
-        save_review(data_dir, rv)
+        save_review(data_dir, rv, review_file=review_file)
         return _reply(rv, labels, comment_ids)
 
     return {
@@ -631,6 +659,9 @@ def review_server(
     tasks: dict[str, BuiltTask],
     grids: dict[str, CommentGrid],
     port: int = 0,
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
+    page: PageText = G0B_PAGE,
 ) -> ReviewServer:
     """The review page's server. review.json is written as soon as the page is served, so
     the start is on record."""
@@ -638,9 +669,10 @@ def review_server(
     missing = [c for c in reviewed(labels, comment_ids) if c not in tasks or c not in grids]
     if missing:
         raise ReviewError(f"no text or grid for {', '.join(missing)}")
-    save_review(data_dir, rv)
+    save_review(data_dir, rv, review_file=review_file)
 
     def render(token: str, nonce: str) -> str:
-        return render_page(load(), labels, comment_ids, tasks, grids, token, nonce)
+        return render_page(load(), labels, comment_ids, tasks, grids, token, nonce, page=page)
 
-    return ReviewServer(render, make_routes(data_dir, load, labels, comment_ids, grids), port)
+    routes = make_routes(data_dir, load, labels, comment_ids, grids, review_file=review_file)
+    return ReviewServer(render, routes, port)

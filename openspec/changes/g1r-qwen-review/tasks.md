@@ -20,7 +20,7 @@
 
 ## 2. The shared review page (design Decision 3)
 
-- [ ] 2.1 Generalize `g0b/review.py`: the review file's path becomes a parameter of `review_path`, `load_review`, `save_review`, `make_routes` and `review_server`, and the help line becomes a parameter of `render_page`. G0b's CLI passes its current path and text. Verify: `tests/g0b/` passes unchanged, and a new test shows a review saved to and loaded from a second path.
+- [x] 2.1 Generalize `g0b/review.py`: the review file's path becomes a parameter of `review_path`, `load_review`, `save_review`, `make_routes` and `review_server`, and the help line becomes a parameter of `render_page`. G0b's CLI passes its current path and text. Verify: `tests/g0b/` passes unchanged, and a new test shows a review saved to and loaded from a second path.
 - [ ] 2.2 Fix the navigation:
   - the top-level "next" button marks the current comment done, and is disabled until every proposition on the screen has a mark;
   - "Previous" still moves freely;

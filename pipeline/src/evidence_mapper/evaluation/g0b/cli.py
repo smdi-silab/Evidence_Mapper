@@ -618,7 +618,9 @@ def review_cmd(
     grids_sha = sha256_file(rs.grids_path)
 
     def load() -> rv.ReviewFile:
-        return rv.load_review(ctx.root, rs.set_id, grids_sha, labels)
+        return rv.load_review(
+            ctx.root, rs.set_id, grids_sha, labels, review_file=rv.G0B_REVIEW_FILE
+        )
 
     try:
         load()
@@ -633,7 +635,17 @@ def review_cmd(
         raise fail("Refused:\n  " + "\n  ".join(problems))
     tasks = {b.record.comment_id: b for b in built}
     try:
-        server = rv.review_server(ctx.root, load, labels, rs.comment_ids, tasks, rs.grids, port)
+        server = rv.review_server(
+            ctx.root,
+            load,
+            labels,
+            rs.comment_ids,
+            tasks,
+            rs.grids,
+            port,
+            review_file=rv.G0B_REVIEW_FILE,
+            page=rv.G0B_PAGE,
+        )
     except rv.ReviewError as err:
         raise fail(err) from None
     p = rv.progress(load(), labels, rs.comment_ids)
@@ -810,8 +822,14 @@ def score_cmd(split: SplitOpt = SPLIT_ID) -> None:
         anchor_files: list[str] = []
     else:
         labels = anchor_labels(ctx, anchor)
-        review = rv.load_review(ctx.root, anchor.set_id, hashes["anchor_grids"], labels)
-        if not rv.review_path(ctx.root).is_file() or not rv.complete(
+        review = rv.load_review(
+            ctx.root,
+            anchor.set_id,
+            hashes["anchor_grids"],
+            labels,
+            review_file=rv.G0B_REVIEW_FILE,
+        )
+        if not rv.review_path(ctx.root, rv.G0B_REVIEW_FILE).is_file() or not rv.complete(
             review, labels, anchor.comment_ids
         ):
             p = rv.progress(review, labels, anchor.comment_ids)
@@ -826,7 +844,7 @@ def score_cmd(split: SplitOpt = SPLIT_ID) -> None:
         }
         reviews = dict(review.comments)
         anchor_files = sorted(set(labels.files.values()))
-        hashes["review"] = sha256_file(rv.review_path(ctx.root))
+        hashes["review"] = sha256_file(rv.review_path(ctx.root, rv.G0B_REVIEW_FILE))
     runs, run_hashes = _validity_runs(ctx.root, dev30.set_id)
     a_metric = sc.agreement(
         dev30.comment_ids,
