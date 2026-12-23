@@ -36,7 +36,7 @@
 
 ## 4. Guard and freeze (design Decision 4)
 
-- [ ] 4.1 Guard: the 28 IDs are dev30 minus -0313 and -0338, every one is in split1's dev30 set, and none is holdout. The split lookup reuses `g0b/guard.py`. Verify: tests show a holdout ID and a long-report ID refused, and the real list passes.
+- [x] 4.1 Guard: the 28 IDs are dev30 minus -0313 and -0338, every one is in split1's dev30 set, and none is holdout. The split lookup reuses `g0b/guard.py`. Verify: tests show a holdout ID and a long-report ID refused, and the real list passes.
 - [ ] 4.2 `freeze.py` and `g1r freeze`: write `data/manifests/g1r/frozen.json` by exclusive create from a clean tree, with the files, settings and thresholds of design Decision 4. Refuse if run 1's outputs or manifest hash differs from the constants (stop criterion 1). Add `check` (current configuration equals the freeze) and `check_committed` (the freeze is tracked by git and unchanged). Verify: tests cover the exclusive create, a dirty tree, a changed input hash, a changed constant, and an uncommitted freeze.
 
 ## 5. The review command and scoring (design Decisions 5 and 6)
