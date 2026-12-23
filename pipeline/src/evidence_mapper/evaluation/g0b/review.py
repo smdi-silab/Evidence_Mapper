@@ -5,8 +5,11 @@
   propositions, each with its kind and statement, or "none".
 - **Marks:** Agree or Disagree on each proposition, with an optional reason from the frozen
   list after Disagree; "+ Missing claim" and "+ Missing recommendation" on every sentence,
-  each press one Missing mark, removable. "Next comment" marks a comment done, and is refused
-  until every proposition on it has a mark. A done comment can be reopened and changed.
+  each press one Missing mark, removable. "Next comment", and → in the header, mark a comment
+  done and move on; both are refused until every proposition on it has a mark. "Previous"
+  moves freely, and the header links every comment not yet done. Opening a comment focuses
+  its first unmarked proposition. A done comment can be reopened and changed (g1r-qwen-review
+  design Decision 3 fixed the header's →, which used to move on without marking done).
 - **Where it goes:** `data/work/g0b/anchor/review.json` (gitignored), saved on every click.
   It is bound to the anchor grids file's hash and to the labels file behind each comment's
   read (`reads.json`): if reader A's labels change, the old review is refused.
@@ -22,7 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -158,14 +161,26 @@ def prop_key(unit_id: str, index: int) -> str:
     return f"{unit_id}/{index}"
 
 
-def review_path(data_dir: Path) -> Path:
-    return data_dir / "work" / "g0b" / "anchor" / "review.json"
+G0B_REVIEW_FILE = Path("work") / "g0b" / "anchor" / "review.json"  # relative to the data dir
 
 
-def load_review(data_dir: Path, set_id: str, grids_sha256: str, labels: ReaderLabels) -> ReviewFile:
+def review_path(data_dir: Path, review_file: Path = G0B_REVIEW_FILE) -> Path:
+    """Where the review is saved: `review_file` under the data directory (G0b's by default;
+    G1r passes its own)."""
+    return data_dir / review_file
+
+
+def load_review(
+    data_dir: Path,
+    set_id: str,
+    grids_sha256: str,
+    labels: ReaderLabels,
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
+) -> ReviewFile:
     """The saved review, or a fresh one (not yet written). Refused if it was made against a
-    different grids file or different reader A labels."""
-    path = review_path(data_dir)
+    different grids file or different labels."""
+    path = review_path(data_dir, review_file)
     if not path.is_file():
         return ReviewFile(
             set_id=set_id,
@@ -192,8 +207,8 @@ def load_review(data_dir: Path, set_id: str, grids_sha256: str, labels: ReaderLa
     return rv
 
 
-def save_review(data_dir: Path, rv: ReviewFile) -> Path:
-    path = review_path(data_dir)
+def save_review(data_dir: Path, rv: ReviewFile, *, review_file: Path = G0B_REVIEW_FILE) -> Path:
+    path = review_path(data_dir, review_file)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(rv.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -292,6 +307,7 @@ button.on{font-weight:700;border-width:2px}
 select{font-size:.85em}
 .nav{margin-top:1em}
 #status{color:#666;font-size:.9em}#status.err{color:#c62828}
+.todo{font-size:.85em;color:#555;margin-top:.2em}.todo a{margin-left:.1em}
 """
 
 SCRIPT = """
@@ -314,14 +330,28 @@ function flush(){if(shownAt===null||!sections.length)return;const now=Date.now()
  post('/time',{comment_id:sections[cur].dataset.cid,seconds:secs},true).catch(()=>{});}
 function props(){return sections.length?[...sections[cur].querySelectorAll('.prop')]:[];}
 function canNext(sec){return [...sec.querySelectorAll('.prop')].every(p=>p.dataset.mark);}
-function refresh(sec){sec.querySelector('.next').disabled=!canNext(sec);}
+function refresh(sec){sec.querySelector('.next').disabled=!canNext(sec);
+ if(sections[cur]===sec)document.getElementById('next').disabled=!canNext(sec);}
+function todo(){const t=document.getElementById('todo');t.textContent='';
+ const left=sections.map((s,i)=>i).filter(i=>sections[i].dataset.done!=='1');
+ if(!left.length){t.textContent='all comments done';return;}
+ t.append('not done:');left.forEach(i=>{const a=document.createElement('a');a.href='#';
+  a.dataset.goto=String(i);a.textContent=String(i+1);
+  a.addEventListener('click',e=>{e.preventDefault();show(i);});t.append(' ',a);});}
 function focusProp(i){const ps=props();if(!ps.length)return;
  focusIdx=Math.max(0,Math.min(ps.length-1,i));ps[focusIdx].focus();}
 function show(i){flush();cur=Math.max(0,Math.min(sections.length-1,i));
  sections.forEach((s,j)=>{s.hidden=j!==cur;});
  document.getElementById('where').textContent=sections.length?
   ('comment '+(cur+1)+' of '+sections.length):'no comments';
- shownAt=vis()?Date.now():null;window.scrollTo(0,0);focusIdx=0;}
+ document.getElementById('next').disabled=!sections.length||!canNext(sections[cur]);
+ shownAt=vis()?Date.now():null;window.scrollTo(0,0);focusIdx=0;
+ const ps=props();const f=ps.findIndex(p=>!p.dataset.mark);if(f>=0)focusProp(f);}
+function markDone(sec){status('saving…');
+ post('/done',{comment_id:sec.dataset.cid}).then(j=>{sec.dataset.done='1';
+  sec.querySelector('h2 .done').hidden=false;progress(j);todo();
+  status(j.done===j.total?'All comments done. Press Ctrl+C in the terminal.':'saved');
+  if(cur<sections.length-1)show(cur+1);}).catch(e=>status(e.message,true));}
 document.addEventListener('visibilitychange',()=>{if(vis())shownAt=Date.now();
  else{flush();shownAt=null;}});
 window.addEventListener('pagehide',flush);
@@ -355,11 +385,7 @@ sections.forEach(sec=>{const cid=sec.dataset.cid;
    status('saving…');post('/missing',{comment_id:cid,sentence:row.dataset.sid,
     kind:b.dataset.kind}).then(j=>{missRow(sec,row,j.missing);status('saved');progress(j);})
     .catch(e=>status(e.message,true));}));});
- sec.querySelector('.next').addEventListener('click',()=>{status('saving…');
-  post('/done',{comment_id:cid}).then(j=>{sec.dataset.done='1';
-   sec.querySelector('h2 .done').hidden=false;progress(j);
-   status(j.done===j.total?'All comments done. Press Ctrl+C in the terminal.':'saved');
-   if(cur<sections.length-1)show(cur+1);}).catch(e=>status(e.message,true));});
+ sec.querySelector('.next').addEventListener('click',()=>markDone(sec));
  const prev=sec.querySelector('.prev');if(prev)prev.addEventListener('click',()=>show(cur-1));
  refresh(sec);
 });
@@ -373,10 +399,22 @@ document.addEventListener('keydown',e=>{
   focusIdx=ps.indexOf(p);setMark(sections[cur],p,k==='a'?'agree':'disagree');
   e.preventDefault();}});
 document.getElementById('prev').addEventListener('click',()=>show(cur-1));
-document.getElementById('next').addEventListener('click',()=>show(cur+1));
-show(cur);progress(state.progress);
+document.getElementById('next').addEventListener('click',()=>{
+ if(sections.length)markDone(sections[cur]);});
+show(cur);progress(state.progress);todo();
 })();
 """
+
+
+@dataclass(frozen=True)
+class PageText:
+    """What the page says that isn't data: its title, the help line (naming the instructions
+    file) and the definitions. G0b's by default; G1r passes its own, from its constants."""
+
+    title: str
+    help: str  # trusted HTML
+    definitions: Mapping[str, str]
+
 
 HELP = (
     "Mark every proposition <b>Agree</b> or <b>Disagree</b> (keys A and D; J and K move). "
@@ -385,16 +423,17 @@ HELP = (
     "<b>Next comment</b> works once every proposition on the screen has a mark. Every click "
     "is saved. Instructions: <code>docs/g0b/lead-review.md</code>."
 )
+G0B_PAGE = PageText(title="G0b review (memoryless U2)", help=HELP, definitions=DEFINITIONS)
 
 
 def _short_id(unit_id: str) -> str:
     return unit_id.rsplit("#", 1)[-1]
 
 
-def _definitions() -> str:
+def _definitions(definitions: Mapping[str, str]) -> str:
     return (
         "<dl class='defs'>"
-        + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in DEFINITIONS.items())
+        + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in definitions.items())
         + "</dl>"
     )
 
@@ -474,6 +513,8 @@ def render_page(
     grids: dict[str, CommentGrid],
     token: str,
     nonce: str,
+    *,
+    page: PageText = G0B_PAGE,
 ) -> str:
     ids = reviewed(labels, comment_ids)
     sections = [
@@ -490,18 +531,31 @@ def render_page(
     state = json.dumps({"token": token, "progress": _reply(rv, labels, comment_ids)}).replace(
         "<", "\\u003c"
     )
-    title = "G0b review (memoryless U2)"
+    title = esc(page.title)
+    first = next((c for c in ids if not rv.comments.get(c, CommentReview()).done), None)
+    first = first if first is not None else (ids[0] if ids else None)
+    disabled = " disabled" if first is None or unmarked(rv, labels, first) else ""
     return (
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
         f"<title>{title}</title><style nonce='{nonce}'>{STYLE}</style></head><body>"
         f"<header><div class='bar'><strong>{title}</strong><span id='progress'></span>"
         "<span class='grow'></span><span id='status'></span>"
-        "<button id='prev'>←</button><span id='where'></span><button id='next'>→</button>"
-        f"</div>{_definitions()}</header><p class='help'>{HELP}</p>"
+        "<button id='prev'>←</button><span id='where'></span>"
+        f"<button id='next' title='Mark this comment done and go to the next'{disabled}>→</button>"
+        f"</div><div class='todo' id='todo'>{_todo(rv, ids)}</div>"
+        f"{_definitions(page.definitions)}</header><p class='help'>{page.help}</p>"
         + "".join(sections)
         + f"<script type='application/json' id='state' nonce='{nonce}'>{state}</script>"
         f"<script nonce='{nonce}'>{SCRIPT}</script></body></html>"
     )
+
+
+def _todo(rv: ReviewFile, ids: list[str]) -> str:
+    """The comments not yet done, each a link to it (by its number on the page)."""
+    left = [i for i, c in enumerate(ids) if not rv.comments.get(c, CommentReview()).done]
+    if not left:
+        return "all comments done"
+    return "not done:" + "".join(f" <a href='#' data-goto='{i}'>{i + 1}</a>" for i in left)
 
 
 def _reply(rv: ReviewFile, labels: ReaderLabels, comment_ids: list[str]) -> dict[str, Any]:
@@ -523,6 +577,8 @@ def make_routes(
     labels: ReaderLabels,
     comment_ids: list[str],
     grids: dict[str, CommentGrid],
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
 ) -> dict[str, Callable[[dict[str, Any]], dict[str, Any]]]:
     """The POST handlers. Each reloads review.json, checks the request against the anchor,
     the grid and reader A's labels, changes one thing and saves. A handler raises
@@ -538,7 +594,7 @@ def make_routes(
 
     def save(rv: ReviewFile, cr: CommentReview, **extra: Any) -> dict[str, Any]:
         cr.updated_at = _now()
-        save_review(data_dir, rv)
+        save_review(data_dir, rv, review_file=review_file)
         return {**_reply(rv, labels, comment_ids), **extra}
 
     def key_of(cid: str, body: dict[str, Any]) -> str:
@@ -610,7 +666,7 @@ def make_routes(
         if not 0 <= secs < float("inf"):
             raise ReviewError("seconds must be a number")
         cr.seconds_open = round(cr.seconds_open + min(secs, MAX_TICK_SECONDS), 1)
-        save_review(data_dir, rv)
+        save_review(data_dir, rv, review_file=review_file)
         return _reply(rv, labels, comment_ids)
 
     return {
@@ -631,6 +687,9 @@ def review_server(
     tasks: dict[str, BuiltTask],
     grids: dict[str, CommentGrid],
     port: int = 0,
+    *,
+    review_file: Path = G0B_REVIEW_FILE,
+    page: PageText = G0B_PAGE,
 ) -> ReviewServer:
     """The review page's server. review.json is written as soon as the page is served, so
     the start is on record."""
@@ -638,9 +697,10 @@ def review_server(
     missing = [c for c in reviewed(labels, comment_ids) if c not in tasks or c not in grids]
     if missing:
         raise ReviewError(f"no text or grid for {', '.join(missing)}")
-    save_review(data_dir, rv)
+    save_review(data_dir, rv, review_file=review_file)
 
     def render(token: str, nonce: str) -> str:
-        return render_page(load(), labels, comment_ids, tasks, grids, token, nonce)
+        return render_page(load(), labels, comment_ids, tasks, grids, token, nonce, page=page)
 
-    return ReviewServer(render, make_routes(data_dir, load, labels, comment_ids, grids), port)
+    routes = make_routes(data_dir, load, labels, comment_ids, grids, review_file=review_file)
+    return ReviewServer(render, routes, port)

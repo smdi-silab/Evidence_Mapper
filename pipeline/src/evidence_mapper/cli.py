@@ -85,6 +85,17 @@ def _register_g0b() -> None:
 _register_g0b()
 
 
+def _register_g1r() -> None:
+    """Change g1r-qwen-review: `g1r ...` (the lead's review of Qwen's output), in its own
+    package."""
+    from evidence_mapper.evaluation.g1r.cli import g1r_app
+
+    app.add_typer(g1r_app, name="g1r")
+
+
+_register_g1r()
+
+
 def _print_version(value: bool) -> None:
     if value:
         typer.echo(f"evidence-mapper {__version__}")

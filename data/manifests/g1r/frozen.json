@@ -1,0 +1,94 @@
+{
+  "version": "v1",
+  "created_at": "2026-12-23T20:40:59+00:00",
+  "code_commit": "d56b5a3b05a83a470448991242cbbee6fb0dc200",
+  "worktree_clean": true,
+  "config": {
+    "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+    "files": [
+      {
+        "role": "outputs:run1",
+        "root": "data",
+        "path": "work/runs/run-20261219T030906Z-g0b-qwen3-32b-u2m-run1/g0-outputs.json",
+        "sha256": "46899e1271453f9bfeccd7fcb584eb17677e0c6918299498e2862ccb1956d96b"
+      },
+      {
+        "role": "manifest:run1",
+        "root": "data",
+        "path": "manifests/runs/run-20261219T030906Z-g0b-qwen3-32b-u2m-run1.json",
+        "sha256": "079727f2ddd6c3a4d8d0bd07d0ce458bfaf6472adbaf91f842009ae3213e5d00"
+      },
+      {
+        "role": "outputs:run2",
+        "root": "data",
+        "path": "work/runs/run-20261219T031242Z-g0b-qwen3-32b-u2m-run2/g0-outputs.json",
+        "sha256": "51443c6f2b5621d847b8afb36c3dd82c212b60e0c120593a30d083c614b8ee65"
+      },
+      {
+        "role": "outputs:run3",
+        "root": "data",
+        "path": "work/runs/run-20261219T031633Z-g0b-qwen3-32b-u2m-run3/g0-outputs.json",
+        "sha256": "ceaaf093a9a204e0fb7aba2fbaf921c893b11ef90fc392a5a83c0b28c0dcf677"
+      },
+      {
+        "role": "dev30_grids",
+        "root": "data",
+        "path": "manifests/g0/EPA-HQ-OW-2023-0222.v1.dev30.grids.json",
+        "sha256": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0"
+      },
+      {
+        "role": "g0b_frozen",
+        "root": "data",
+        "path": "manifests/g0b/frozen.json",
+        "sha256": "744ea94e08e32643443d44a238ac4704f41f5bf86b10665aa89837c57d17732b"
+      },
+      {
+        "role": "instructions:lead-review",
+        "root": "repo",
+        "path": "docs/g1r/lead-review.md",
+        "sha256": "203549e1e74bd230e6cfd3ab70795cbf3be5e0e9e409869c553e93c7eff27d0f"
+      },
+      {
+        "role": "instructions:reader-u2m",
+        "root": "repo",
+        "path": "docs/g0b/reader-u2m.md",
+        "sha256": "5791223f72f49075e0738b14b4fbe92c19b67aa4478e96737787cb32c1a60155"
+      },
+      {
+        "role": "rubric",
+        "root": "repo",
+        "path": "docs/annotation-rubric.md",
+        "sha256": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615"
+      },
+      {
+        "role": "constants",
+        "root": "repo",
+        "path": "pipeline/src/evidence_mapper/evaluation/g1r/constants.py",
+        "sha256": "db07a5776be68a41a7b0a31df5be74d9222aa36635695e7950a7e7ab8c7a5872"
+      }
+    ],
+    "settings": {
+      "split_id": "EPA-HQ-OW-2023-0222.v1.split1",
+      "run_id": "run-20261219T030906Z-g0b-qwen3-32b-u2m-run1",
+      "comparison_run_ids": "run-20261219T031242Z-g0b-qwen3-32b-u2m-run2; run-20261219T031633Z-g0b-qwen3-32b-u2m-run3",
+      "excluded": "EPA-HQ-OW-2023-0222-0313; EPA-HQ-OW-2023-0222-0338",
+      "comment_ids": "EPA-HQ-OW-2023-0222-0436; EPA-HQ-OW-2023-0222-0579; EPA-HQ-OW-2023-0222-0533; EPA-HQ-OW-2023-0222-0650; EPA-HQ-OW-2023-0222-0601; EPA-HQ-OW-2023-0222-0381; EPA-HQ-OW-2023-0222-0477; EPA-HQ-OW-2023-0222-0397; EPA-HQ-OW-2023-0222-0288; EPA-HQ-OW-2023-0222-0637; EPA-HQ-OW-2023-0222-0684; EPA-HQ-OW-2023-0222-0521; EPA-HQ-OW-2023-0222-0609; EPA-HQ-OW-2023-0222-0329; EPA-HQ-OW-2023-0222-0585; EPA-HQ-OW-2023-0222-0704; EPA-HQ-OW-2023-0222-0425; EPA-HQ-OW-2023-0222-0616; EPA-HQ-OW-2023-0222-0623; EPA-HQ-OW-2023-0222-0680; EPA-HQ-OW-2023-0222-0621; EPA-HQ-OW-2023-0222-0632; EPA-HQ-OW-2023-0222-0410; EPA-HQ-OW-2023-0222-0567; EPA-HQ-OW-2023-0222-0527; EPA-HQ-OW-2023-0222-0544; EPA-HQ-OW-2023-0222-0545; EPA-HQ-OW-2023-0222-0412",
+      "n_comments": "28",
+      "rubric_version": "v1.1"
+    },
+    "scoring": {
+      "d_definition": "v1: (Disagree marks + Missing marks) / (the model's propositions on the 28 comments + Missing marks), pooled",
+      "bootstrap_b": "10000",
+      "bootstrap_seed": "20261224",
+      "run_agreement": "2 * sum over (sentence, kind) of min(count_run1, count_runN) / (run 1's + run N's propositions), on the 28 comments; statements not compared",
+      "reasons": "not a proposition; wrong kind; wrong sentence; repeat on this sentence; other"
+    },
+    "thresholds": {
+      "d_max": "0.1",
+      "d_min_propositions": "150",
+      "d_min_comments_reviewed": "28",
+      "d_min_comments_with": "20",
+      "timebox": "2027-01-31"
+    }
+  }
+}

@@ -1,0 +1,499 @@
+{
+  "version": "v1",
+  "created_at": "2026-12-23T21:32:20+00:00",
+  "code_commit": "38807211e29072375d4f04f9f94debd99b1627bd",
+  "worktree_clean": true,
+  "set_id": "EPA-HQ-OW-2023-0222.v1.dev30",
+  "run_id": "run-20261219T030906Z-g0b-qwen3-32b-u2m-run1",
+  "comment_ids": [
+    "EPA-HQ-OW-2023-0222-0436",
+    "EPA-HQ-OW-2023-0222-0579",
+    "EPA-HQ-OW-2023-0222-0533",
+    "EPA-HQ-OW-2023-0222-0650",
+    "EPA-HQ-OW-2023-0222-0601",
+    "EPA-HQ-OW-2023-0222-0381",
+    "EPA-HQ-OW-2023-0222-0477",
+    "EPA-HQ-OW-2023-0222-0397",
+    "EPA-HQ-OW-2023-0222-0288",
+    "EPA-HQ-OW-2023-0222-0637",
+    "EPA-HQ-OW-2023-0222-0684",
+    "EPA-HQ-OW-2023-0222-0521",
+    "EPA-HQ-OW-2023-0222-0609",
+    "EPA-HQ-OW-2023-0222-0329",
+    "EPA-HQ-OW-2023-0222-0585",
+    "EPA-HQ-OW-2023-0222-0704",
+    "EPA-HQ-OW-2023-0222-0425",
+    "EPA-HQ-OW-2023-0222-0616",
+    "EPA-HQ-OW-2023-0222-0623",
+    "EPA-HQ-OW-2023-0222-0680",
+    "EPA-HQ-OW-2023-0222-0621",
+    "EPA-HQ-OW-2023-0222-0632",
+    "EPA-HQ-OW-2023-0222-0410",
+    "EPA-HQ-OW-2023-0222-0567",
+    "EPA-HQ-OW-2023-0222-0527",
+    "EPA-HQ-OW-2023-0222-0544",
+    "EPA-HQ-OW-2023-0222-0545",
+    "EPA-HQ-OW-2023-0222-0412"
+  ],
+  "inputs": {
+    "frozen": "2c25934c280ecf57019db36175a891cb3fb585f68c8924bd4ba83ab361a146fb",
+    "outputs:run1": "46899e1271453f9bfeccd7fcb584eb17677e0c6918299498e2862ccb1956d96b",
+    "manifest:run1": "079727f2ddd6c3a4d8d0bd07d0ce458bfaf6472adbaf91f842009ae3213e5d00",
+    "outputs:run2": "51443c6f2b5621d847b8afb36c3dd82c212b60e0c120593a30d083c614b8ee65",
+    "outputs:run3": "ceaaf093a9a204e0fb7aba2fbaf921c893b11ef90fc392a5a83c0b28c0dcf677",
+    "dev30_grids": "a34775eb960338b119207cda3f638082b6aff8682b205485270b44ff3aa677b0",
+    "g0b_frozen": "744ea94e08e32643443d44a238ac4704f41f5bf86b10665aa89837c57d17732b",
+    "instructions:lead-review": "203549e1e74bd230e6cfd3ab70795cbf3be5e0e9e409869c553e93c7eff27d0f",
+    "instructions:reader-u2m": "5791223f72f49075e0738b14b4fbe92c19b67aa4478e96737787cb32c1a60155",
+    "rubric": "252d1db722e30deefacd32a54d62d6b60ba53bbf5612622f681c7241e2ea5615",
+    "constants": "db07a5776be68a41a7b0a31df5be74d9222aa36635695e7950a7e7ab8c7a5872",
+    "review": "7d41f71ebd9f1c6378e34e15d7ebad2ef90288a2cc2f0c66744c9682ca0e21eb"
+  },
+  "thresholds": {
+    "d_max": "0.1",
+    "d_min_propositions": "150",
+    "d_min_comments_reviewed": "28",
+    "d_min_comments_with": "20",
+    "timebox": "2027-01-31"
+  },
+  "seeds": {
+    "bootstrap_b": 10000,
+    "bootstrap_seed": 20261224
+  },
+  "disagree": {
+    "status": "MEASURED",
+    "reasons": [],
+    "comments_in_set": 28,
+    "comments_reviewed": 28,
+    "comments_with": 26,
+    "d": {
+      "x": 1,
+      "n": 181,
+      "value": 0.0055248618784530384
+    },
+    "interval": {
+      "low": 0.0,
+      "high": 0.0189873417721519,
+      "b": 10000,
+      "seed": 20261224,
+      "degenerate": false,
+      "empty_replicates": 0
+    },
+    "by_kind": {
+      "claim": {
+        "x": 0,
+        "n": 115,
+        "value": 0.0
+      },
+      "recommendation": {
+        "x": 1,
+        "n": 66,
+        "value": 0.015151515151515152
+      }
+    },
+    "split": {
+      "disagree": {
+        "x": 0,
+        "n": 1,
+        "value": 0.0
+      },
+      "missing": {
+        "x": 1,
+        "n": 1,
+        "value": 1.0
+      }
+    },
+    "missing_rate": {
+      "x": 1,
+      "n": 181,
+      "value": 0.0055248618784530384
+    },
+    "reason_counts": {
+      "not a proposition": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      },
+      "wrong kind": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      },
+      "wrong sentence": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      },
+      "repeat on this sentence": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      },
+      "other": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      },
+      "none given": {
+        "x": 0,
+        "n": 0,
+        "value": null
+      }
+    },
+    "minutes_open": 47.0,
+    "per_comment": [
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0436",
+        "stratum": "short",
+        "propositions": {
+          "claim": 4,
+          "recommendation": 6
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 181.9
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0579",
+        "stratum": "short",
+        "propositions": {
+          "claim": 3,
+          "recommendation": 2
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 38.3
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0533",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 8.8
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0650",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 2,
+          "claim": 3
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 45.2
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0601",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 25.7
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0381",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 5,
+          "claim": 4
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 37.4
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0477",
+        "stratum": "short",
+        "propositions": {
+          "claim": 8,
+          "recommendation": 2
+        },
+        "disagree": {},
+        "missing": {
+          "recommendation": 1
+        },
+        "reasons": {},
+        "seconds_open": 84.0
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0397",
+        "stratum": "short",
+        "propositions": {},
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 12.7
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0288",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 3,
+          "claim": 23
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 394.4
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0637",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 5.1
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0684",
+        "stratum": "short",
+        "propositions": {
+          "claim": 1,
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 11.7
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0521",
+        "stratum": "short",
+        "propositions": {
+          "claim": 4,
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 15.5
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0609",
+        "stratum": "short",
+        "propositions": {
+          "claim": 3,
+          "recommendation": 3
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 19.0
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0329",
+        "stratum": "short",
+        "propositions": {
+          "claim": 23,
+          "recommendation": 10
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 462.7
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0585",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1,
+          "claim": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 17.9
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0704",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1,
+          "claim": 6
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 31.9
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0425",
+        "stratum": "short",
+        "propositions": {
+          "claim": 4,
+          "recommendation": 6
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 160.8
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0616",
+        "stratum": "short",
+        "propositions": {
+          "claim": 5,
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 15.9
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0623",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1,
+          "claim": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 6.6
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0680",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 2
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 5.9
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0621",
+        "stratum": "short",
+        "propositions": {
+          "claim": 5,
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 12.5
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0632",
+        "stratum": "short",
+        "propositions": {
+          "claim": 7
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 1152.8
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0410",
+        "stratum": "short",
+        "propositions": {},
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 6.0
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0567",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 3
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 11.6
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0527",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 1
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 4.2
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0544",
+        "stratum": "short",
+        "propositions": {
+          "claim": 5,
+          "recommendation": 5
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 29.7
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0545",
+        "stratum": "short",
+        "propositions": {
+          "claim": 5,
+          "recommendation": 3
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 21.4
+      },
+      {
+        "comment_id": "EPA-HQ-OW-2023-0222-0412",
+        "stratum": "short",
+        "propositions": {
+          "recommendation": 2
+        },
+        "disagree": {},
+        "missing": {},
+        "reasons": {},
+        "seconds_open": 0.0
+      }
+    ],
+    "clears": true
+  },
+  "run_agreement": [
+    {
+      "run_id": "run-20261219T030906Z-g0b-qwen3-32b-u2m-run1",
+      "other_run_id": "run-20261219T031242Z-g0b-qwen3-32b-u2m-run2",
+      "matched": 142,
+      "n_run": 180,
+      "n_other": 160,
+      "agreement": {
+        "x": 284,
+        "n": 340,
+        "value": 0.8352941176470589
+      }
+    },
+    {
+      "run_id": "run-20261219T030906Z-g0b-qwen3-32b-u2m-run1",
+      "other_run_id": "run-20261219T031633Z-g0b-qwen3-32b-u2m-run3",
+      "matched": 157,
+      "n_run": 180,
+      "n_other": 174,
+      "agreement": {
+        "x": 314,
+        "n": 354,
+        "value": 0.8870056497175142
+      }
+    }
+  ],
+  "passes": true
+}
