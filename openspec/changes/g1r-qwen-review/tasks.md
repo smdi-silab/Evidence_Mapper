@@ -32,7 +32,7 @@
 ## 3. Qwen's output as review labels (design Decision 2)
 
 - [x] 3.1 `labels.py`: `qwen_labels(outputs_path, grids, comment_ids)` returns `ReaderLabels`, with propositions from valid calls by `unit_id`, every comment bound to the outputs file's SHA-256, and `failed` empty. It refuses an invalid call, a comment with no call, or a `unit_id` not in the comment's grid. Verify: fixture tests cover each refusal and the binding hash.
-- [ ] 3.2 Check against the real inputs, with a test that skips when `data/work/` is absent: run 1 gives 28 comments, 33 calls, 180 propositions (115 claims, 65 recommendations) and 26 comments with at least one proposition. Verify: the counts match `gate.md`'s Stage and inputs.
+- [x] 3.2 Check against the real inputs, with a test that skips when `data/work/` is absent: run 1 gives 28 comments, 33 calls, 180 propositions (115 claims, 65 recommendations) and 26 comments with at least one proposition. Verify: the counts match `gate.md`'s Stage and inputs.
 
 ## 4. Guard and freeze (design Decision 4)
 
