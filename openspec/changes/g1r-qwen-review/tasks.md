@@ -15,7 +15,7 @@
 
 ## 1. Scaffold and docs
 
-- [ ] 1.1 Create `evaluation/g1r/` with `cli.py`, registered in `pipeline/src/evidence_mapper/cli.py` as `evidence-mapper g1r`, and `constants.py` holding the values from design Decision 1. Copy the page wording from G0b's `DEFINITIONS`; don't import it. Verify: `uv run evidence-mapper g1r --help` lists the group, and a test checks that the constants' run ID, hashes, excluded comments, threshold and minimums equal `gate.md`'s.
+- [x] 1.1 Create `evaluation/g1r/` with `cli.py`, registered in `pipeline/src/evidence_mapper/cli.py` as `evidence-mapper g1r`, and `constants.py` holding the values from design Decision 1. Copy the page wording from G0b's `DEFINITIONS`; don't import it. Verify: `uv run evidence-mapper g1r --help` lists the group, and a test checks that the constants' run ID, hashes, excluded comments, threshold and minimums equal `gate.md`'s.
 - [ ] 1.2 Add a short G1r section to `docs/architecture.md` (the package, its commands and data paths, and what it reuses from G0 and G0b), and add the `g1r` commands to CLAUDE.md's Commands section. Verify: every path and command named matches design.md.
 
 ## 2. The shared review page (design Decision 3)
