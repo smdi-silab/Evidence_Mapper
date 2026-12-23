@@ -48,7 +48,7 @@
 
 ## 6. Instructions and freeze
 
-- [ ] 6.1 Write `docs/g1r/lead-review.md`, adapted from `docs/g0b/lead-review.md` (design Decision 6), with the time estimate and the new navigation. **Stop:** the lead reads it and the branch, and approves it before the freeze. Verify: the lead's approval in session.
+- [x] 6.1 Write `docs/g1r/lead-review.md`, adapted from `docs/g0b/lead-review.md` (design Decision 6), with the time estimate and the new navigation. **Stop:** the lead reads it and the branch, and approves it before the freeze. Verify: the lead's approval in session.
 - [ ] 6.2 Run `g1r freeze` from a clean tree and commit `data/manifests/g1r/frozen.json`. Verify: `g1r review --no-browser` starts, prints 28 comments and 180 propositions, and is stopped with Ctrl+C before any mark.
 
 ## 7. The review (the lead)
