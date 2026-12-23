@@ -127,7 +127,7 @@
 - [x] 9.2 Run `g0b import` for every labels file. A failing comment is re-read once by a fresh agent. Stop criterion 2 applies past its limits. Verify: `reads.json` shows 30 dev30 comments for each reader and every anchor comment for reader A, and the commit holds counts and model IDs only.
 - [x] 9.3 **(Bedrock; the lead approves the budget first)** Run `g0b validity` 3 times on dev30. Stop at $1 or 300 attempts. Verify: 3 run manifests are committed, and the measured total cost is reported.
 - [x] 9.4 **(The lead)** Review reader A's anchor labels with `g0b review`. Verify: `review.json` marks every proposition, and the total time open is reported.
-- [ ] 9.5 Run `g0b score` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the result follows from them.
+- [x] 9.5 Run `g0b score` and commit the scorecard. Apply `gate.md`'s decision rule. Verify: each metric's numerator and denominator are in the scorecard, and the result follows from them.
 - [ ] 9.6 **(Only if triggered)** Apply `gate.md`'s fallbacks:
   - fallback 1: one build fix, then re-measure V once;
   - fallbacks 2 and 3: record STOP and what follows.
