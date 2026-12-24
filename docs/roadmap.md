@@ -7,7 +7,7 @@
 ## Now
 | Item | Kind | Change | Depends on | Status |
 |---|---|---|---|---|
-| Unit implementation: memoryless U2 in the pipeline (the sentence splitter and the proposition grid), chosen by G1r's GO | build | — | G1r: Done (GO); the unit ADR | Not started. First, the ADR named in G1r's `gate.md` (Decision fed): memoryless U2 as the unit (amending rubric §2.3, AM-02 and SiLab §4.4's occurrence counting, with merging repeats moving to G3), "reasonable on the lead's review" as the extraction standard in place of agreement with gold, and long technical reports out of scope for now. The ADR is for the lead's approval. Also detect reference-list fragments (citation details the splitter makes into sentences) and keep them off the proposition grid without losing them as evidence (SiLab §4.6) |
+| Unit implementation: memoryless U2 in the pipeline (the sentence splitter and the proposition grid), chosen by G1r's GO | build | — | G1r: Done (GO); the unit ADR (ADR 0030, Proposed) | Not started. ADR 0030 drafted 2026-12-24, awaiting the lead's approval. First, the ADR named in G1r's `gate.md` (Decision fed): memoryless U2 as the unit (amending rubric §2.3, AM-02 and SiLab §4.4's occurrence counting, with merging repeats moving to G3), "reasonable on the lead's review" as the extraction standard in place of agreement with gold, and long technical reports out of scope for now. The ADR is for the lead's approval. Also detect reference-list fragments (citation details the splitter makes into sentences) and keep them off the proposition grid without losing them as evidence (SiLab §4.6) |
 
 ## Next
 | Item | Kind | Depends on | Note |
