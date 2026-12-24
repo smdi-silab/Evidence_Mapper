@@ -1,6 +1,6 @@
 # ADR 0030: Memoryless U2 is the unit, and extraction is judged by the lead's review
 
-- **Status:** Proposed
+- **Status:** Accepted (lead, 2026-12-24)
 - **Date:** 2026-12-24
 - **Register:** AM-13 (new); amends AM-02 for iteration 2's extraction gates. AM-01 (atomicity) unchanged. Related: MI-04, AM-05, AM-06. ADRs 0023 (Qwen3 32B), 0024 and 0027 (the lead reviewing drafts and judgments), 0028 (NARROW), 0029 (per-stage gates).
 - **Source:** the "Decision fed" table of G1r's `gate.md`, GO row (`openspec/changes/archive/2026-12-23-g1r-qwen-review/`).
